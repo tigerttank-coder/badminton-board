@@ -1323,6 +1323,9 @@ function clearSel(){ sel = {A:[], B:[]}; renderSelection(); }
 function renderSelection(){
   var box = $('#mfix');
   if (!box) return;
+  // 명단에서 사라진 선수(모임 종료·명단 비우기)는 선택에서도 자동으로 뺀다
+  sel.A = sel.A.filter(function(id){ return !!P(id); });
+  sel.B = sel.B.filter(function(id){ return !!P(id); });
   var total = selTotal();
   box.classList.toggle('has', total > 0);
   box.classList.toggle('full', total === 4);
