@@ -120,6 +120,13 @@ h1,p{margin:0}
 #q3{font-variant-numeric:tabular-nums; letter-spacing:.02em}
 .hint{margin-top:9px; font-size:12.5px; font-weight:600; color:var(--ink3); letter-spacing:-.25px}
 
+/* ---------- 이름 · 전화번호 뒷 4자리 (한 줄 2열) ---------- */
+.namepair{display:grid; grid-template-columns:1.2fr 0.9fr; gap:10px; align-items:start}
+.namepair>*{min-width:0}
+.tin.sm{padding:16px 12px; font-size:16.5px; min-width:0; text-overflow:ellipsis}
+.tin.sm::placeholder{font-size:13px; letter-spacing:-.45px}
+.hint.one{margin-top:10px; font-size:11.5px; letter-spacing:-.4px; line-height:1.45; text-align:left; word-break:keep-all}
+
 /* ---------- 선택 버튼 ---------- */
 .pick{display:grid; gap:8px}
 .pick.g2{grid-template-columns:1fr 1fr}
@@ -261,6 +268,12 @@ h1,p{margin:0}
 .toast.err{background:#8f2118}
 @keyframes tin{from{opacity:0; transform:translateY(-8px)}to{opacity:1; transform:none}}
 
+@media (max-width:380px){
+  .namepair{gap:8px}
+  .tin.sm{padding:15px 10px; font-size:16px}
+  .tin.sm::placeholder{font-size:12.5px; letter-spacing:-.5px}
+  .hint.one{font-size:11px; letter-spacing:-.5px}
+}
 @media (max-width:365px){
   .hero h1{font-size:23px}
   .ql{font-size:16.5px}
@@ -285,19 +298,16 @@ h1,p{margin:0}
   <form class="sheet" id="applyForm" novalidate autocomplete="on">
 
     <div class="q">
-      <label class="ql" for="q1">1. 이름 (실명) <em>*필수</em></label>
-      <input class="tin" type="text" id="q1" name="name" inputmode="text" maxlength="12" placeholder="예: 김민수" autocomplete="name" enterkeyhint="next">
-      <p class="hint">현장 네임카드에 그대로 표시됩니다.</p>
+      <span class="ql" id="lbNamePhone">1. 이름 · 전화번호 뒷 4자리 <em>*필수</em></span>
+      <div class="namepair" role="group" aria-labelledby="lbNamePhone">
+        <input class="tin sm" type="text" id="q1" name="name" inputmode="text" maxlength="12" placeholder="이름 (예: 김민수)" aria-label="이름 (실명)" autocomplete="name" enterkeyhint="next">
+        <input class="tin sm" type="text" id="q3" name="phone4" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="뒤 4자리 (예: 4821)" aria-label="전화번호 뒷 4자리" autocomplete="off" enterkeyhint="done">
+      </div>
+      <p class="hint one">현장 네임카드엔 이름만 표시 · 뒤 4자리는 동명이인 구분용(비공개)</p>
     </div>
 
     <div class="q">
-      <label class="ql" for="q3">2. 전화번호 뒷 4자리 <em>*필수</em></label>
-      <input class="tin" type="text" id="q3" name="phone4" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="예: 4821" autocomplete="off" enterkeyhint="done">
-      <p class="hint">중복 제출 방지 및 동명이인 구분용 (화면에 비공개)</p>
-    </div>
-
-    <div class="q">
-      <span class="ql" id="lbGender">3. 성별 <em>*필수</em></span>
+      <span class="ql" id="lbGender">2. 성별 <em>*필수</em></span>
       <div class="pick g2 gender" role="group" aria-labelledby="lbGender">
         <button type="button" class="opt" data-group="gender" data-val="남" aria-pressed="false">남자</button>
         <button type="button" class="opt" data-group="gender" data-val="여" aria-pressed="false">여자</button>
@@ -305,7 +315,7 @@ h1,p{margin:0}
     </div>
 
     <div class="q">
-      <span class="ql" id="lbLevel">4. 급수 <em>*필수</em></span>
+      <span class="ql" id="lbLevel">3. 급수 <em>*필수</em></span>
       <div class="pick g5 level" role="group" aria-labelledby="lbLevel">
         <button type="button" class="opt" data-group="level" data-val="A" aria-pressed="false">A</button>
         <button type="button" class="opt" data-group="level" data-val="B" aria-pressed="false">B</button>
@@ -316,7 +326,7 @@ h1,p{margin:0}
     </div>
 
     <div class="q">
-      <span class="ql" id="lbStrength">5. 희망 운동 강도 <em>*필수</em></span>
+      <span class="ql" id="lbStrength">4. 희망 운동 강도 <em>*필수</em></span>
       <div class="pick g2 strength" role="group" aria-labelledby="lbStrength">
         <button type="button" class="opt" data-group="intensity" data-val="빡시게 빡겜" aria-pressed="false"><span class="em" aria-hidden="true">🔥</span>빡시게 빡겜</button>
         <button type="button" class="opt" data-group="intensity" data-val="슬렁슬렁 즐겜" aria-pressed="false"><span class="em" aria-hidden="true">😊</span>슬렁슬렁 즐겜</button>
