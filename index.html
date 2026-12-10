@@ -95,12 +95,28 @@ h1,h2,h3,p{margin:0}
 .tools .btn.voice.off{color:#a9bccd; border-color:rgba(255,255,255,.16); background:rgba(255,255,255,.08)}
 .tools .btn.check b{font-variant-numeric:tabular-nums}
 .tools .btn.check.hot{color:#ffd591; border-color:rgba(251,191,36,.45); background:rgba(251,191,36,.16)}
-.selcourt{display:flex; align-items:center; gap:5px; font-size:11.5px; color:#c9d8e6; font-weight:700}
-.selcourt select{
-  font-family:inherit; font-size:12px; font-weight:800; color:#fff; background:rgba(255,255,255,.1);
-  border:1px solid rgba(255,255,255,.18); border-radius:8px; padding:4px 4px; appearance:none; text-align:center;
+/* 코트 수 — 상단 바 버튼(설정 옵션임을 한눈에) + 원터치 선택 팝오버 */
+.tools .btn.courtpick{background:rgba(16,185,129,.2); border-color:rgba(52,211,153,.5); color:#fff; font-size:12px; gap:4px}
+.tools .btn.courtpick:hover{background:rgba(16,185,129,.32)}
+.tools .btn.courtpick b{color:#7ff0b5; font-variant-numeric:tabular-nums; font-weight:900}
+.tools .btn.courtpick .car{font-size:9px; opacity:.8; margin-left:1px}
+.tools .btn.courtpick.open{background:rgba(16,185,129,.4); border-color:#7ff0b5}
+.cpick{
+  position:fixed; z-index:95; width:292px; background:var(--panel); border:1px solid var(--line);
+  border-radius:14px; box-shadow:0 24px 50px -14px rgba(3,10,20,.6); padding:10px; animation:tin .12s ease-out;
 }
-.selcourt select option{color:#0d1a2b}
+.cph{display:flex; align-items:baseline; gap:6px; font-size:13px; font-weight:900; letter-spacing:-.3px; padding:1px 2px 8px}
+.cph small{font-size:10.5px; font-weight:800; color:var(--ink3); margin-left:auto}
+.cpgrid{display:grid; grid-template-columns:repeat(4,1fr); gap:6px}
+.cpgrid button{
+  font-family:inherit; font-size:13px; font-weight:800; color:var(--ink); background:var(--panel2);
+  border:1px solid var(--line2); border-radius:10px; padding:9px 0; cursor:pointer; letter-spacing:-.3px;
+  font-variant-numeric:tabular-nums; transition:transform .06s, background .12s, border-color .12s;
+}
+.cpgrid button:hover{border-color:var(--ink3)}
+.cpgrid button:active{transform:scale(.95)}
+.cpgrid button.on{background:var(--green); border-color:var(--greenD); color:#fff; box-shadow:0 2px 8px rgba(14,159,90,.35)}
+.cpnote{font-size:11px; font-weight:600; color:var(--ink3); line-height:1.5; margin:8px 2px 0; border-top:1px solid var(--line2); padding-top:8px; word-break:keep-all}
 
 /* ---------- 공통 버튼 ---------- */
 .btn{
@@ -120,7 +136,7 @@ h1,h2,h3,p{margin:0}
 
 /* ---------- 코트 줄 ---------- */
 .courts{
-  display:grid; grid-template-columns:repeat(var(--courts,6),minmax(0,1fr));
+  display:grid; grid-template-columns:repeat(var(--cols,6),minmax(0,1fr));
   gap:7px; padding:8px 12px; background:var(--panel); border-bottom:1px solid var(--line);
   flex:0 0 auto;
 }
@@ -166,10 +182,18 @@ h1,h2,h3,p{margin:0}
 @media (prefers-color-scheme: dark){ .court.over{border-color:#5a2420} }
 /* 코트가 적을 때(3~4면)는 이름을 한 줄로 펼쳐 넓은 카드를 살린다 */
 @media (min-width:901px){
-  .courts[data-courts="3"] .cn,.courts[data-courts="4"] .cn{display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-height:26px}
-  .courts[data-courts="3"] .cn .tm{font-size:19px}
-  .courts[data-courts="4"] .cn .tm{font-size:16.5px}
+  /* 1~4면: 카드가 넓으니 이름을 한 줄로 펼쳐 크게 */
+  .courts[data-courts="1"] .cn,.courts[data-courts="2"] .cn,
+  .courts[data-courts="3"] .cn,.courts[data-courts="4"] .cn{display:flex; align-items:center; gap:9px; flex-wrap:wrap; min-height:28px}
+  .courts[data-courts="1"] .cn .tm{font-size:clamp(18px,2.1vw,27px)}
+  .courts[data-courts="2"] .cn .tm{font-size:clamp(16px,1.85vw,23px)}
+  .courts[data-courts="3"] .cn .tm{font-size:clamp(15px,1.55vw,20px)}
+  .courts[data-courts="4"] .cn .tm{font-size:clamp(14px,1.3vw,17.5px)}
+  .courts[data-courts="1"] .cn .vs,.courts[data-courts="2"] .cn .vs,
   .courts[data-courts="3"] .cn .vs,.courts[data-courts="4"] .cn .vs{margin:0; font-size:10px}
+  /* 7면 이상은 두 줄로 나뉘므로 이름을 조금 줄여 카드 안에 담는다 */
+  .courts[data-rows="2"] .cn .tm{font-size:clamp(10.5px,1vw,13.5px)}
+  .courts[data-rows="2"] .cn .vs{margin:0; font-size:8.5px}
 }
 
 /* ---------- 본문 2단 ---------- */
@@ -432,7 +456,7 @@ body.has-sel .toastwrap{bottom:calc(86px + env(safe-area-inset-bottom))}
 @media print{
   @page{margin:10mm}
   html,body{height:auto !important; overflow:visible !important; background:#fff !important; color:#000 !important; font-size:12px}
-  .top .tools,.selbar,.toastwrap,#modalRoot,.pmenu,.drawer-head .up,.mini,.end,.selcourt,.qact,.filters,.sortsel,.seg,.autobar{display:none !important}
+  .top .tools,.selbar,.toastwrap,#modalRoot,.pmenu,.drawer-head .up,.mini,.end,.courtpick,.cpick,.qact,.filters,.sortsel,.seg,.autobar{display:none !important}
   .top{background:#fff !important; color:#000 !important; padding:0 0 6px; border-bottom:1.5px solid #000; display:block}
   .top .clock,.quick{display:none !important}
   .qchip{color:#000 !important; background:#f2f2f2 !important; border-color:#bbb !important}
@@ -463,6 +487,7 @@ body.has-sel .toastwrap{bottom:calc(86px + env(safe-area-inset-bottom))}
   .pgrid{max-height:none; overflow:visible}
   .qlist{max-height:none; overflow:visible}
   .courts{grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(146px,1fr); overflow-x:auto; padding:8px}
+  .courts[data-rows="2"]{grid-template-columns:repeat(var(--cols,3),minmax(0,1fr)); grid-auto-flow:row; grid-auto-columns:auto; overflow-x:visible}
   .top{padding:7px 9px; padding-top:max(7px, env(safe-area-inset-top))}
   .bt h1{font-size:14.5px}
   .quick{order:3; width:100%}
@@ -500,9 +525,9 @@ body.has-sel .toastwrap{bottom:calc(86px + env(safe-area-inset-bottom))}
   </div>
   <div class="quick" id="quickStats"></div>
   <div class="tools">
-    <label class="selcourt">코트
-      <select id="courtSelect" aria-label="코트 수"></select>
-    </label>
+    <button class="btn courtpick" id="btnCourt" aria-haspopup="true" aria-expanded="false" title="코트 수 설정 (1~12면)">
+      <span aria-hidden="true">🏟️</span> 코트 <b id="courtBtnNum">6면</b> <span class="car" aria-hidden="true">▾</span>
+    </button>
     <button class="btn" id="btnAdd">+ 선수 추가</button>
     <button class="btn" id="btnEvent">⚡ 이벤트</button>
     <button class="btn check" id="btnCheck" title="사전 설문으로 접수된 회원을 대기 명단으로 옮깁니다">👥 출석 <b id="checkCount">0</b></button>
@@ -823,7 +848,7 @@ function loadState(){
 }
 function normalize(s){
   s.schema = SCHEMA;
-  s.courtCount = clamp(parseInt(s.courtCount,10) || 6, 3, 8);
+  s.courtCount = clamp(parseInt(s.courtCount,10) || 6, 1, 12);
   while (s.courts.length < s.courtCount) s.courts.push(null);
   s.courts.length = s.courtCount;
   s.feedMode = s.feedMode === 'manual' ? 'manual' : 'auto';
@@ -980,8 +1005,11 @@ function render(){
 
 function renderCourts(){
   var wrap = $('#courts');
-  wrap.style.setProperty('--courts', state.courts.length);
-  wrap.dataset.courts = String(state.courts.length);
+  var cn = state.courts.length;
+  wrap.style.setProperty('--courts', cn);
+  wrap.style.setProperty('--cols', courtCols(cn));
+  wrap.dataset.courts = String(cn);
+  wrap.dataset.rows = cn > 6 ? '2' : '1';
   var html = state.courts.map(function(m, i){
     var n = i + 1;
     if (!m){
@@ -1142,15 +1170,13 @@ function renderFeed(){
 }
 
 function syncControls(){
-  var cs = $('#courtSelect');
-  if (!cs.options.length){
-    for (var i=3;i<=8;i++){
-      var o = document.createElement('option');
-      o.value = String(i); o.textContent = i + '면';
-      cs.appendChild(o);
-    }
+  var cbtn = $('#btnCourt');
+  if (cbtn){
+    var cnum = $('#courtBtnNum');
+    if (cnum) cnum.textContent = state.courtCount + '면';
+    cbtn.title = '코트 수 설정 — 지금 ' + state.courtCount + '면 (1~12면)';
+    cbtn.setAttribute('aria-expanded', $('#cpick') ? 'true' : 'false');
   }
-  cs.value = String(state.courtCount);
   $('#sortSel').value = state.ui.sort;
   var vb = $('#btnVoice');
   if (vb){
@@ -2311,11 +2337,77 @@ function openMeetingName(){
   setTimeout(function(){ var el = $('#mtName', body); if (el){ el.focus(); el.select(); } }, 60);
 }
 
+/* ------------------------------ 코트 수 선택 (1~12면) ------------------------------ */
+var COURT_MIN = 1, COURT_MAX = 12;
+/* 코트 수에 따른 열 수 — 태블릿 가로는 6면까지 한 줄, 7면부터 최대 6열 두 줄.
+   폰(≤900px)은 7면부터 3열로 줄바꿈해 옆으로 넘기지 않아도 되게 한다. */
+function courtCols(n){
+  if (n <= 6) return n;
+  var w = window.innerWidth || document.documentElement.clientWidth || 1280;
+  if (w <= 900) return Math.min(3, Math.ceil(n / 3));
+  return Math.min(6, Math.ceil(n / 2));
+}
+function openCourtPicker(anchor){
+  closeCourtPicker();
+  anchor = anchor || $('#btnCourt');
+  if (!anchor) return;
+  var pick = document.createElement('div');
+  pick.className = 'cpick';
+  pick.id = 'cpick';
+  pick.setAttribute('role', 'dialog');
+  pick.setAttribute('aria-label', '코트 수 설정');
+  var cells = '';
+  for (var i=COURT_MIN;i<=COURT_MAX;i++){
+    cells += '<button type="button" data-court-n="' + i + '"' +
+      (i === state.courtCount ? ' class="on" aria-current="true"' : '') + '>' + i + '면</button>';
+  }
+  pick.innerHTML =
+    '<div class="cph">🏟️ 코트 수 <small>지금 ' + state.courtCount + '면</small></div>' +
+    '<div class="cpgrid">' + cells + '</div>' +
+    '<p class="cpnote">1~12면까지 바로 바꿀 수 있어요. 7면부터는 두 줄로 나뉩니다.<br>면을 줄이면 그 코트 경기는 <b>대기열 맨 앞</b>으로 옮겨져요.</p>';
+  document.body.appendChild(pick);
+  var r = anchor.getBoundingClientRect();
+  var w = pick.offsetWidth, h = pick.offsetHeight;
+  var left = clamp(r.right - w, 8, window.innerWidth - w - 8);
+  var top = r.bottom + 6;
+  if (top + h > window.innerHeight - 8) top = Math.max(8, Math.min(r.top - h - 6, window.innerHeight - h - 8));
+  pick.style.left = left + 'px';
+  pick.style.top = top + 'px';
+  anchor.classList.add('open');
+  anchor.setAttribute('aria-expanded', 'true');
+  pick.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-court-n]');
+    if (!b) return;
+    var n = parseInt(b.getAttribute('data-court-n'), 10);
+    closeCourtPicker();
+    changeCourtCount(n);
+  });
+  document.addEventListener('keydown', courtPickerKey, true);
+  setTimeout(function(){ document.addEventListener('pointerdown', courtPickerOutside, true); }, 0);
+}
+function courtPickerOutside(e){
+  var pick = $('#cpick');
+  if (!pick || pick.contains(e.target)) return;
+  var btn = $('#btnCourt');
+  if (btn && btn.contains(e.target)) return;   // 버튼 자체 클릭은 버튼이 열고 닫는다
+  closeCourtPicker();
+}
+function courtPickerKey(e){ if (e.key === 'Escape') closeCourtPicker(); }
+function closeCourtPicker(){
+  var pick = $('#cpick');
+  if (pick) pick.remove();
+  document.removeEventListener('keydown', courtPickerKey, true);
+  document.removeEventListener('pointerdown', courtPickerOutside, true);
+  var btn = $('#btnCourt');
+  if (btn){ btn.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+}
+
 /* ------------------------------ 설정 메뉴 ------------------------------ */
 function openMoreMenu(){
   var body = document.createElement('div');
   body.innerHTML =
     '<div style="display:flex;flex-direction:column;gap:7px">' +
+      '<button class="btn" data-mo="courts" style="justify-content:flex-start;border-color:var(--greenB)">🏟️ 코트 수 설정 <small style="font-weight:700;color:var(--greenD)">(현재 ' + state.courtCount + '면 · 1~12면)</small></button>' +
       '<button class="btn" data-mo="stats" style="justify-content:flex-start">📊 오늘의 통계 <small style="font-weight:600;color:var(--ink3)">(인원·급수·경기 수)</small></button>' +
       '<button class="btn" data-mo="print" style="justify-content:flex-start">🖨 코트·대기열 인쇄 <small style="font-weight:600;color:var(--ink3)">(종이에 붙이기)</small></button>' +
       '<button class="btn" data-mo="expHistory" style="justify-content:flex-start">⬇ 경기 기록 내보내기 <small style="font-weight:600;color:var(--ink3)">(CSV)</small></button>' +
@@ -2336,6 +2428,7 @@ function openMoreMenu(){
     if (!b) return;
     var act = b.dataset.mo;
     m.close();
+    if (act === 'courts'){ openCourtPicker($('#btnCourt')); return; }
     if (act === 'survey'){ openSurveyLink(); return; }
     if (act === 'meeting'){ openMeetingName(); return; }
     if (act === 'stats'){ openStats(); return; }
@@ -2381,7 +2474,7 @@ function openHelp(){
     body:'<div class="note">' +
       '<b>① 위쪽 — 코트 현황</b>' +
       '<ul><li>코트마다 <b>선수 4명 이름(2 vs 2)</b>과 경과 시간, <b>[종료]</b> 버튼.</li>' +
-      '<li>코트 수는 오른쪽 위 <b>코트 3~8면</b>에서 바꿀 수 있어요.</li>' +
+      '<li>코트 수는 위쪽 <b>🏟️ 코트 N면 ▾</b>을 눌러 <b>1~12면</b>에서 바로 고를 수 있어요(설정 ⋯ → <b>코트 수 설정</b>에도 있어요).</li>' +
       '<li>코트를 <b>꾹 누르면(우클릭)</b> 실수로 넣은 경기를 취소할 수 있어요.</li></ul>' +
       '<b>② 왼쪽 — 실시간 대기 명단</b>' +
       '<ul><li>지금 <b>뛸 수 있는 사람만</b> 보입니다. 코트에 있거나 대기열에 들어간 사람은 자동으로 빠져요.</li>' +
@@ -2544,10 +2637,10 @@ function bindEvents(){
     save(); syncControls(); renderWaiting();
   });
 
-  // 코트 수
-  $('#courtSelect').addEventListener('change', function(){
-    var n = parseInt(this.value, 10);
-    changeCourtCount(n);
+  // 코트 수 — 상단 [🏟️ 코트 N면 ▾]을 누르면 1~12면 선택판이 열린다
+  $('#btnCourt').addEventListener('click', function(e){
+    e.stopPropagation();
+    if ($('#cpick')) closeCourtPicker(); else openCourtPicker(this);
   });
 
   // 자동 매칭 모드 버튼
@@ -2610,11 +2703,16 @@ function bindEvents(){
     });
   }, 1000);
   window.addEventListener('beforeprint', fillPrintHead);
+  var rsT = null;
+  window.addEventListener('resize', function(){
+    clearTimeout(rsT);
+    rsT = setTimeout(renderCourts, 120);
+  });
   $('#clock').textContent = fmtClock(new Date());
 }
 
 function changeCourtCount(n){
-  n = clamp(n, 3, 8);
+  n = clamp(n, COURT_MIN, COURT_MAX);
   if (n === state.courts.length){ render(); return; }
   var removed = [];
   if (n < state.courts.length){
