@@ -2,7 +2,7 @@
    - 같은 사이트(깃허브 페이지) 파일만 캐시합니다. 구글 시트 같은 외부 요청은 건드리지 않습니다.
    - 항상 네트워크를 먼저 시도하고, 안 되면(체육관 와이파이 끊김) 캐시로 엽니다.
 */
-const CACHE = 'badminton-board-v14';
+const CACHE = 'badminton-board-v15';
 const ASSETS = [
   './',
   './index.html',
