@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b1b2b">
+<title>배드민턴 모임 참가 신청</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="참가 신청">
+<meta name="description" content="배드민턴 모임 참가 신청서 — 이름, 전화번호 뒤 4자리, 성별, 급수, 희망 운동 강도">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+:root{
+  --navy:#0b1b2b; --navy2:#132a41;
+  --green:#0e9f5a; --greenD:#0a7b45; --greenL:#e7f7ee; --greenB:#bfe6d0;
+  --bg:#eef3f8; --card:#ffffff;
+  --ink:#0d1a2b; --ink2:#546476; --ink3:#8395a8;
+  --line:#dde6ef; --line2:#eef3f8;
+  --blue:#2563eb; --blueL:#eaf0ff;
+  --pink:#db2777; --pinkL:#fdeaf3;
+  --red:#c0261a; --redL:#fff0ee;
+  --r:20px;
+  --sh:0 1px 2px rgba(13,26,43,.05), 0 14px 30px -22px rgba(13,26,43,.55);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --navy:#070e17; --navy2:#0c1927;
+    --green:#2bbd7e; --greenD:#39c98a; --greenL:#0e2a20; --greenB:#1d4a36;
+    --bg:#080f19; --card:#101a29;
+    --ink:#e9eff7; --ink2:#9db0c6; --ink3:#71869e;
+    --line:#223247; --line2:#1a2839;
+    --blue:#7aa2ff; --blueL:#132445;
+    --pink:#f472b6; --pinkL:#2b1124;
+    --red:#f97066; --redL:#3a1412;
+    --sh:0 1px 2px rgba(0,0,0,.45), 0 14px 30px -22px rgba(0,0,0,.9);
+  }
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic","맑은 고딕",sans-serif;
+  font-size:16px; line-height:1.45; -webkit-font-smoothing:antialiased;
+  min-height:100dvh;
+  display:flex; flex-direction:column;
+}
+button{font-family:inherit; touch-action:manipulation}
+button:focus{outline:none}
+button:focus-visible{outline:2px solid var(--green); outline-offset:3px}
+input:focus{outline:none}
+input:focus-visible{outline:2px solid var(--green); outline-offset:-1px}
+h1,h2,p{margin:0}
+
+/* ---------- 상단 ---------- */
+.top{
+  background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 62%,#17364f 100%);
+  color:#fff; padding:calc(18px + env(safe-area-inset-top)) 18px 22px;
+  position:relative; overflow:hidden;
+}
+.top::after{
+  content:""; position:absolute; right:-46px; top:-40px; width:190px; height:190px; border-radius:50%;
+  background:radial-gradient(circle at 34% 36%, rgba(52,211,153,.34), rgba(52,211,153,0) 70%);
+  pointer-events:none;
+}
+.brandrow{display:flex; align-items:center; gap:11px; position:relative}
+.logo{
+  width:44px; height:44px; border-radius:14px; flex:0 0 auto;
+  display:grid; place-items:center; font-size:23px;
+  background:rgba(52,211,153,.16); border:1px solid rgba(52,211,153,.34);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+}
+.eyebrow{font-size:11.5px; font-weight:800; letter-spacing:.10em; color:#7ff0b5; text-transform:uppercase}
+h1{font-size:21px; font-weight:800; letter-spacing:-.5px; line-height:1.25; margin-top:1px}
+.lede{margin-top:14px; font-size:14px; color:#c3d3e2; position:relative; letter-spacing:-.2px}
+.lede b{color:#fff; font-weight:800}
+.steps{display:flex; gap:6px; margin-top:14px; position:relative}
+.steps i{height:4px; flex:1; border-radius:99px; background:rgba(255,255,255,.16)}
+.steps i.on{background:var(--green)}
+
+/* ---------- 본문 ---------- */
+main{flex:1; padding:14px 14px 0; max-width:640px; width:100%; margin:0 auto}
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--r);
+  padding:16px 15px 15px; box-shadow:var(--sh); margin-bottom:12px;
+  animation:pop .34s cubic-bezier(.2,.9,.3,1) both;
+}
+@keyframes pop{from{opacity:0; transform:translateY(7px)}to{opacity:1; transform:none}}
+.cardhead{display:flex; align-items:baseline; gap:9px; margin-bottom:12px}
+.num{
+  width:22px; height:22px; border-radius:8px; flex:0 0 auto; align-self:center;
+  display:grid; place-items:center; font-size:12px; font-weight:800;
+  color:var(--greenD); background:var(--greenL); border:1px solid var(--greenB);
+}
+.cardhead .t{font-size:15.5px; font-weight:800; letter-spacing:-.35px}
+.cardhead .req{font-size:11px; font-weight:800; color:var(--greenD); background:var(--greenL); border:1px solid var(--greenB); padding:1px 6px; border-radius:99px}
+.cardhead .opt{font-size:11px; font-weight:700; color:var(--ink3)}
+.sub{font-size:12.5px; color:var(--ink2); margin:-4px 0 12px; letter-spacing:-.2px}
+
+/* 이름 · 전화번호 */
+.grid2{display:grid; grid-template-columns:1.25fr .95fr; gap:9px}
+.field label{display:block; font-size:12px; font-weight:800; color:var(--ink2); margin-bottom:6px; letter-spacing:-.1px}
+.inpwrap{position:relative}
+input[type=text]{
+  width:100%; font-family:inherit; font-size:17px; font-weight:700; color:var(--ink);
+  background:var(--line2); border:1.5px solid var(--line); border-radius:14px;
+  padding:13px 13px; letter-spacing:-.2px; transition:border-color .15s, background .15s;
+}
+input[type=text]::placeholder{font-weight:600; color:var(--ink3); font-size:15px}
+input[type=text]:focus{border-color:var(--green); background:var(--card)}
+input[type=text].bad{border-color:var(--red); background:var(--redL)}
+#q3{font-size:19px; letter-spacing:.10em; font-variant-numeric:tabular-nums; text-align:center; padding:13px 6px}
+#q3::placeholder{letter-spacing:.04em; color:var(--ink3)}
+
+/* 칩 버튼 */
+.chips{display:grid; gap:8px}
+.chips.g2{grid-template-columns:1fr 1fr}
+.chips.g5{grid-template-columns:repeat(5,1fr)}
+.chip{
+  appearance:none; border:1.5px solid var(--line); background:var(--card); color:var(--ink);
+  border-radius:14px; padding:0 6px; min-height:56px; font-size:17px; font-weight:800; letter-spacing:-.3px;
+  cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+  transition:transform .07s, border-color .15s, background .15s, color .15s, box-shadow .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.chip small{font-size:10.5px; font-weight:700; color:var(--ink3); letter-spacing:0}
+.chip:active{transform:scale(.97)}
+.chip[aria-pressed="true"]{
+  background:var(--greenL); border-color:var(--green); color:var(--greenD);
+  box-shadow:0 0 0 3px var(--greenL), inset 0 0 0 1px var(--green);
+}
+.chip.g-male[aria-pressed="true"]{background:var(--blueL); border-color:var(--blue); color:var(--blue); box-shadow:0 0 0 3px var(--blueL)}
+.chip.g-female[aria-pressed="true"]{background:var(--pinkL); border-color:var(--pink); color:var(--pink); box-shadow:0 0 0 3px var(--pinkL)}
+.chip.bad{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+/* 강도 카드 */
+.intense{display:grid; grid-template-columns:1fr 1fr; gap:9px}
+.icard{
+  appearance:none; border:1.5px solid var(--line); background:var(--card); color:var(--ink);
+  border-radius:16px; padding:14px 10px 13px; min-height:104px; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; text-align:center;
+  transition:transform .07s, border-color .15s, background .15s, box-shadow .15s; -webkit-tap-highlight-color:transparent;
+}
+.icard:active{transform:scale(.98)}
+.icard .em{font-size:25px; line-height:1}
+.icard .t2{font-size:15px; font-weight:800; letter-spacing:-.35px}
+.icard .d{font-size:11.5px; font-weight:700; color:var(--ink3); letter-spacing:-.1px}
+.icard[aria-pressed="true"]{
+  background:var(--greenL); border-color:var(--green); color:var(--greenD);
+  box-shadow:0 0 0 3px var(--greenL), inset 0 0 0 1px var(--green);
+}
+.icard[aria-pressed="true"] .d{color:var(--greenD); opacity:.85}
+.icard.bad{animation:shake .3s}
+
+/* ---------- 보내기 바 ---------- */
+.sendbar{
+  position:sticky; bottom:0; margin-top:4px;
+  padding:12px 14px calc(12px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top, var(--bg) 62%, rgba(238,243,248,0));
+  max-width:640px; width:100%; margin-left:auto; margin-right:auto;
+}
+@media (prefers-color-scheme: dark){
+  .sendbar{background:linear-gradient(to top, var(--bg) 62%, rgba(8,15,25,0))}
+}
+.sendbtn{
+  width:100%; border:0; border-radius:16px; padding:17px 16px; cursor:pointer;
+  font-size:17px; font-weight:800; letter-spacing:-.3px; color:#fff;
+  background:linear-gradient(180deg,#12b268,var(--greenD));
+  box-shadow:0 10px 22px -12px rgba(10,123,69,.85), inset 0 1px 0 rgba(255,255,255,.24);
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  transition:transform .07s, opacity .15s;
+}
+.sendbtn:active{transform:scale(.985)}
+.sendbtn[disabled]{opacity:.62; cursor:progress}
+.spin{width:16px; height:16px; border-radius:50%; border:2.4px solid rgba(255,255,255,.42); border-top-color:#fff; animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.foot{text-align:center; font-size:11.5px; color:var(--ink3); padding:2px 0 calc(14px + env(safe-area-inset-bottom)); letter-spacing:-.1px}
+.foot a{color:var(--ink2); font-weight:700; text-decoration:none; border-bottom:1px solid var(--line)}
+
+/* ---------- 완료 화면 ---------- */
+.done{max-width:640px; margin:0 auto; padding:22px 16px calc(20px + env(safe-area-inset-bottom)); width:100%}
+.donecard{
+  background:var(--card); border:1px solid var(--line); border-radius:24px; padding:28px 20px 22px;
+  box-shadow:var(--sh); text-align:center; animation:pop .4s cubic-bezier(.2,.9,.3,1) both;
+}
+.done .badge{
+  width:74px; height:74px; border-radius:50%; margin:0 auto 14px; display:grid; place-items:center; font-size:35px;
+  background:var(--greenL); border:1.5px solid var(--greenB); color:var(--greenD);
+}
+.done h2{font-size:23px; font-weight:800; letter-spacing:-.7px}
+.done .msg{margin-top:7px; font-size:14.5px; color:var(--ink2); letter-spacing:-.2px}
+.sumlist{
+  margin:20px 0 0; text-align:left; border:1px solid var(--line2); border-radius:16px; overflow:hidden; background:var(--line2);
+}
+.sumrow{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 13px; background:var(--card); border-bottom:1px solid var(--line2)}
+.sumrow:last-child{border-bottom:0}
+.sumrow .k{font-size:12.5px; font-weight:700; color:var(--ink2)}
+.sumrow .v{font-size:15px; font-weight:800; letter-spacing:-.3px}
+.doneacts{display:grid; gap:8px; margin-top:18px}
+.btn2{
+  appearance:none; border:1.5px solid var(--line); background:var(--card); color:var(--ink);
+  border-radius:14px; padding:14px; font-size:14.5px; font-weight:800; letter-spacing:-.2px; cursor:pointer;
+  text-decoration:none; display:block; text-align:center;
+}
+.btn2.primary{background:var(--green); border-color:var(--green); color:#fff}
+.btn2:active{transform:scale(.985)}
+
+/* 토스트 */
+.toasts{position:fixed; left:50%; transform:translateX(-50%); top:calc(12px + env(safe-area-inset-top)); z-index:60; display:flex; flex-direction:column; gap:7px; width:min(92vw,420px)}
+.toast{
+  background:#1b2a3c; color:#fff; font-size:13.5px; font-weight:700; letter-spacing:-.2px;
+  padding:11px 14px; border-radius:13px; box-shadow:0 12px 26px -14px rgba(0,0,0,.7);
+  animation:tin .22s ease both;
+}
+.toast.err{background:#8f2118}
+@keyframes tin{from{opacity:0; transform:translateY(-8px)}to{opacity:1; transform:none}}
+@media (max-width:360px){
+  h1{font-size:19px}
+  .chip{font-size:15.5px; min-height:52px}
+  .chips.g5{gap:6px}
+  .icard .t2{font-size:14px}
+}
+@media (min-width:700px){
+  .top{padding-left:24px; padding-right:24px}
+  main{padding-top:18px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brandrow">
+    <span class="logo" aria-hidden="true">🏸</span>
+    <div>
+      <div class="eyebrow">Badminton Club</div>
+      <h1>배드민턴 모임 참가 신청</h1>
+    </div>
+  </div>
+  <p class="lede">1분이면 끝나요. <b>이름 · 번호 뒤 4자리 · 성별 · 급수 · 강도</b>만 골라 주세요.</p>
+  <div class="steps" aria-hidden="true"><i class="on" id="st1"></i><i id="st2"></i><i id="st3"></i><i id="st4"></i></div>
+</header>
+
+<main id="formView">
+  <form id="applyForm" novalidate autocomplete="on">
+
+    <section class="card">
+      <div class="cardhead"><span class="num">1</span><span class="t">누구신가요?</span><span class="req">필수</span></div>
+      <div class="grid2">
+        <div class="field">
+          <label for="q1">이름</label>
+          <div class="inpwrap"><input type="text" id="q1" name="name" inputmode="text" maxlength="12" placeholder="예: 김도현" autocomplete="name" enterkeyhint="next"></div>
+        </div>
+        <div class="field">
+          <label for="q3">전화번호 뒤 4자리</label>
+          <div class="inpwrap"><input type="text" id="q3" name="phone4" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" autocomplete="off" enterkeyhint="done" aria-label="전화번호 뒤 4자리"></div>
+        </div>
+      </div>
+      <p class="sub" style="margin:9px 0 0">같은 이름이 있어도 뒤 4자리로 구분해요. 명단에는 이름만 보여요.</p>
+    </section>
+
+    <section class="card">
+      <div class="cardhead"><span class="num">2</span><span class="t">성별</span><span class="req">필수</span></div>
+      <div class="chips g2" role="group" aria-label="성별">
+        <button type="button" class="chip g-male" data-group="gender" data-val="남" aria-pressed="false">남<small>male</small></button>
+        <button type="button" class="chip g-female" data-group="gender" data-val="여" aria-pressed="false">여<small>female</small></button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="cardhead"><span class="num">3</span><span class="t">급수</span><span class="req">필수</span></div>
+      <p class="sub">대충 골라 주세요. 매칭할 때 실력을 맞추는 데 써요.</p>
+      <div class="chips g5" role="group" aria-label="급수">
+        <button type="button" class="chip" data-group="level" data-val="A" aria-pressed="false">A</button>
+        <button type="button" class="chip" data-group="level" data-val="B" aria-pressed="false">B</button>
+        <button type="button" class="chip" data-group="level" data-val="C" aria-pressed="false">C</button>
+        <button type="button" class="chip" data-group="level" data-val="D" aria-pressed="false">D</button>
+        <button type="button" class="chip" data-group="level" data-val="초심" aria-pressed="false">초심</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="cardhead"><span class="num">4</span><span class="t">희망 운동 강도</span><span class="req">필수</span></div>
+      <div class="intense" role="group" aria-label="희망 운동 강도">
+        <button type="button" class="icard" data-group="intensity" data-val="빡시게 빡겜" aria-pressed="false">
+          <span class="em" aria-hidden="true">🔥</span>
+          <span class="t2">빡시게 빡겜</span>
+          <span class="d">땀나게, 진지하게</span>
+        </button>
+        <button type="button" class="icard" data-group="intensity" data-val="슬렁슬렁 즐겜" aria-pressed="false">
+          <span class="em" aria-hidden="true">☕</span>
+          <span class="t2">슬렁슬렁 즐겜</span>
+          <span class="d">웃으면서, 가볍게</span>
+        </button>
+      </div>
+    </section>
+
+  </form>
+</main>
+
+<div class="sendbar" id="sendbar">
+  <button type="button" class="sendbtn" id="sendBtn">참가 신청 보내기</button>
+</div>
+<p class="foot" id="footBar">보낸 내용은 모임 명단에 바로 들어가요 · <a href="index.html">게임보드 열기</a></p>
+
+<div class="done" id="doneView" hidden>
+  <div class="donecard">
+    <div class="badge" aria-hidden="true">🏸</div>
+    <h2>참가 신청 완료!</h2>
+    <p class="msg">체육관에서 봬요 🏸<br>이름이 같아도 뒤 4자리로 구분해 두었어요.</p>
+    <div class="sumlist" id="summary"></div>
+    <div class="doneacts">
+      <a class="btn2 primary" href="index.html">게임보드 열기</a>
+      <button type="button" class="btn2" id="againBtn">다시 입력하기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* 구글 폼 — 배드민턴 모임 참가 신청
+   entry 번호는 viewform 의 FB_PUBLIC_LOAD_DATA_ 에서 추출(질문 순서와 함께 확인):
+   0 이름 / 1 전화번호 뒤 4자리 / 2 성별 / 3 급수 / 4 희망 운동 강도 */
+var FORM_ACTION = 'https://docs.google.com/forms/d/e/1FAIpQLSe_m9IWOosjw53IZuhtlFd-D6CcDsngAeSCv2WQKAHUg4sL7g/formResponse';
+var ENTRY = {
+  name:      'entry.1434472592',
+  phone4:    'entry.1360101842',
+  gender:    'entry.1040425022',
+  level:     'entry.673028496',
+  intensity: 'entry.1683039189'
+};
+
+function $(s, r){ return (r || document).querySelector(s); }
+function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function toast(msg, kind){
+  var wrap = $('#toasts');
+  var el = document.createElement('div');
+  el.className = 'toast' + (kind ? ' ' + kind : '');
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(function(){ el.remove(); }, 3200);
+}
+
+var pick = { gender:'', level:'', intensity:'' };
+var sending = false;
+
+/* ---------- 칩 선택 ---------- */
+$$('.chip, .icard').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var g = btn.dataset.group, v = btn.dataset.val;
+    pick[g] = v;
+    $$('[data-group="' + g + '"]').forEach(function(b){
+      b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+      b.classList.remove('bad');
+    });
+    if (navigator.vibrate) { try { navigator.vibrate(8); } catch(e){} }
+    paintSteps();
+  });
+});
+
+/* ---------- 입력 ---------- */
+var q1 = $('#q1'), q3 = $('#q3');
+q1.addEventListener('input', function(){ q1.classList.remove('bad'); paintSteps(); });
+q3.addEventListener('input', function(){
+  var d = q3.value.replace(/[^0-9]/g, '').slice(0, 4);
+  if (q3.value !== d) q3.value = d;
+  q3.classList.remove('bad');
+  paintSteps();
+});
+q1.addEventListener('keydown', function(e){
+  if (e.key === 'Enter'){ e.preventDefault(); q3.focus(); }
+});
+q3.addEventListener('keydown', function(e){
+  if (e.key === 'Enter'){ e.preventDefault(); q3.blur(); }
+});
+
+function paintSteps(){
+  var n = [ q1.value.trim() ? 1 : 0, (q3.value.length === 4) ? 1 : 0, pick.gender ? 1 : 0,
+            (pick.level && pick.intensity) ? 1 : 0 ].reduce(function(a,b){ return a+b; }, 0);
+  for (var i = 1; i <= 4; i++) $('#st' + i).classList.toggle('on', i <= n);
+}
+
+/* ---------- 검증 ---------- */
+function validate(){
+  var name = q1.value.trim(), phone4 = q3.value.trim();
+  q1.classList.remove('bad'); q3.classList.remove('bad');
+  if (!name){ q1.classList.add('bad'); q1.focus(); toast('이름을 적어 주세요.', 'err'); return null; }
+  if (name.length > 12){ q1.classList.add('bad'); q1.focus(); toast('이름은 12자까지예요.', 'err'); return null; }
+  if (!/^[0-9]{4}$/.test(phone4)){ q3.classList.add('bad'); q3.focus(); toast('전화번호 뒤 4자리를 숫자로 적어 주세요.', 'err'); return null; }
+  if (!pick.gender){
+    $$('[data-group="gender"]').forEach(function(b){ b.classList.add('bad'); });
+    toast('성별을 골라 주세요.', 'err'); return null;
+  }
+  if (!pick.level){
+    $$('[data-group="level"]').forEach(function(b){ b.classList.add('bad'); });
+    toast('급수를 골라 주세요.', 'err'); return null;
+  }
+  if (!pick.intensity){
+    $$('[data-group="intensity"]').forEach(function(b){ b.classList.add('bad'); });
+    toast('희망 운동 강도를 골라 주세요.', 'err'); return null;
+  }
+  return { name:name, phone4:phone4, gender:pick.gender, level:pick.level, intensity:pick.intensity };
+}
+
+/* ---------- 보내기 ---------- */
+function setSending(on){
+  sending = on;
+  var b = $('#sendBtn');
+  b.disabled = on;
+  b.innerHTML = on ? '<span class="spin" aria-hidden="true"></span>보내는 중…' : '참가 신청 보내기';
+}
+
+function showDone(rec){
+  $('#formView').hidden = true;
+  $('#sendbar').hidden = true;
+  $('#footBar').hidden = true;
+  var rows = [
+    ['이름', rec.name],
+    ['전화번호 뒤 4자리', rec.phone4],
+    ['성별', rec.gender],
+    ['급수', rec.level],
+    ['희망 강도', rec.intensity]
+  ];
+  $('#summary').innerHTML = rows.map(function(r){
+    return '<div class="sumrow"><span class="k">' + r[0] + '</span><span class="v">' + esc(r[1]) + '</span></div>';
+  }).join('');
+  $('#doneView').hidden = false;
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+  });
+}
+
+function submitForm(){
+  if (sending) return;
+  var rec = validate();
+  if (!rec) return;
+  var body = new URLSearchParams();
+  body.append(ENTRY.name, rec.name);
+  body.append(ENTRY.phone4, rec.phone4);
+  body.append(ENTRY.gender, rec.gender);
+  body.append(ENTRY.level, rec.level);
+  body.append(ENTRY.intensity, rec.intensity);
+  body.append('fvv', '1');
+  body.append('pageHistory', '0');
+
+  setSending(true);
+  fetch(FORM_ACTION, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+    body: body.toString(),
+    keepalive: true
+  }).then(function(){
+    setSending(false);
+    showDone(rec);
+  }).catch(function(){
+    setSending(false);
+    toast('전송이 막혔어요. 잠시 뒤 다시 눌러 주세요.', 'err');
+  });
+}
+
+$('#sendBtn').addEventListener('click', submitForm);
+$('#applyForm').addEventListener('submit', function(e){ e.preventDefault(); submitForm(); });
+q3.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); } });
+
+$('#againBtn').addEventListener('click', function(){
+  pick = { gender:'', level:'', intensity:'' };
+  $$('.chip, .icard').forEach(function(b){ b.setAttribute('aria-pressed', 'false'); b.classList.remove('bad'); });
+  q1.value = ''; q3.value = '';
+  $('#doneView').hidden = true;
+  $('#formView').hidden = false;
+  $('#sendbar').hidden = false;
+  $('#footBar').hidden = false;
+  paintSteps();
+  window.scrollTo({ top:0, behavior:'smooth' });
+  setTimeout(function(){ q1.focus(); }, 220);
+});
+
+paintSteps();
+})();
+</script>
+</body>
+</html>
