@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0f5132">
-<title>인강클럽 정기모임 사전 설문</title>
+<title>내멋대로78 정기모임 사전 설문</title>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="사전 설문">
-<meta name="description" content="인강클럽 배드민턴 정기모임 사전 설문 — 이름, 전화번호 뒷 4자리, 성별, 급수, 희망 운동 강도">
+<meta name="description" content="내멋대로78 배드민턴 정기모임 사전 설문 — 이름, 전화번호 뒷 4자리, 성별, 급수, 희망 운동 강도">
 <style>
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none !important}
@@ -276,8 +276,8 @@ h1,p{margin:0}
 <div class="wrap" id="formWrap">
 
   <header class="hero">
-    <span class="badge">인강클럽 배드민턴 모임</span>
-    <h1>인강클럽 정기모임 사전 설문</h1>
+    <span class="badge">내멋대로78 배드민턴 모임</span>
+    <h1>내멋대로78 정기모임 사전 설문</h1>
     <p class="lede">체크인 10초 완성 · 제출 즉시 현장 매칭 명단에 등록됩니다</p>
     <span class="pill"><i aria-hidden="true"></i>구글 폼 · 시트 실시간 연결됨</span>
   </header>
@@ -384,7 +384,7 @@ h1,p{margin:0}
 (function(){
 'use strict';
 
-/* 구글 폼 — 인강클럽 배드민턴 정기모임 사전 설문
+/* 구글 폼 — 내멋대로78 배드민턴 정기모임 사전 설문
    entry 번호는 viewform 의 FB_PUBLIC_LOAD_DATA_ 에서 추출 (질문 순서와 함께 확인):
    0 이름 / 1 전화번호 뒷 4자리 / 2 성별 / 3 급수 / 4 희망 운동 강도
    / 5 희망 파트너(선택) / 6 뒷풀이 참석 여부(선택, 기본 미정) */
@@ -406,6 +406,8 @@ var LIVE_SHEET = '';
 var LIVE_KEY = 'badminton.survey.sheet';
 var MEETING_TITLE = '';                 // 기본 모임 이름 (비워 두면 ?title= 값이나 저장된 값을 씁니다)
 var TITLE_KEY = 'badminton.survey.title';
+var OLD_CLUB = '인강클럽';               // 옛 모임 이름 — 저장돼 있던 값은 새 이름으로 바꿔서 씁니다
+var CLUB_NAME = '내멋대로78';
 
 function $(s, r){ return (r || document).querySelector(s); }
 function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -428,12 +430,26 @@ var sending = false;
 var liveMembers = null;
 
 /* ---------- 모임 이름 (?title=) ---------- */
+function freshClub(s){
+  return String(s == null ? '' : s).split(OLD_CLUB).join(CLUB_NAME);
+}
 function titleFrom(){
   try {
     var t = new URLSearchParams(location.search).get('title');
-    if (t){ try { localStorage.setItem(TITLE_KEY, t.trim()); } catch(e){} return t.trim(); }
+    if (t){
+      t = freshClub(t.trim());
+      try { localStorage.setItem(TITLE_KEY, t); } catch(e){}
+      return t;
+    }
   } catch(e){}
-  try { var s = localStorage.getItem(TITLE_KEY); if (s) return s; } catch(e){}
+  try {
+    var s = localStorage.getItem(TITLE_KEY);
+    if (s){
+      var n = freshClub(s);
+      if (n !== s){ try { localStorage.setItem(TITLE_KEY, n); } catch(e){} }
+      return n;
+    }
+  } catch(e){}
   return MEETING_TITLE;
 }
 function applyTitle(){

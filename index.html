@@ -81,6 +81,7 @@ h1,h2,h3,p{margin:0}
 .brand{display:flex; align-items:center; gap:9px; min-width:0}
 .logo{font-size:20px; line-height:1}
 .bt h1{font-size:16px; font-weight:800; letter-spacing:-.4px; white-space:nowrap}
+.bt h1 .club{display:inline-block; vertical-align:2px; margin-left:5px; font-size:10.5px; font-weight:800; letter-spacing:0; color:#7ff0b5; background:rgba(16,185,129,.16); border:1px solid rgba(52,211,153,.42); border-radius:999px; padding:1px 7px}
 .clock{font-size:11px; color:#9fb4c9; font-variant-numeric:tabular-nums; letter-spacing:.3px}
 .quick{display:flex; gap:6px; flex-wrap:wrap; align-items:center}
 .qchip{font-size:11.5px; font-weight:700; color:#c9d8e6; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.1); padding:3px 8px; border-radius:20px; white-space:nowrap}
@@ -493,7 +494,7 @@ body.has-sel .toastwrap{bottom:calc(86px + env(safe-area-inset-bottom))}
   <div class="brand">
     <span class="logo" aria-hidden="true">🏸</span>
     <div class="bt">
-      <h1>배드민턴 게임보드</h1>
+      <h1>배드민턴 게임보드 <span class="club">내멋대로78</span></h1>
       <div class="clock" id="clock">--:--</div>
     </div>
   </div>
@@ -512,7 +513,7 @@ body.has-sel .toastwrap{bottom:calc(86px + env(safe-area-inset-bottom))}
   </div>
 </header>
 
-<div class="printhead"><b>인강클럽 배드민턴 게임보드</b> · <span id="printDate"></span> · <span id="printSummary"></span></div>
+<div class="printhead"><b>내멋대로78 배드민턴 게임보드</b> · <span id="printDate"></span> · <span id="printSummary"></span></div>
 
 <section class="courts" id="courts" aria-label="코트 현황"></section>
 
@@ -611,6 +612,8 @@ body.has-sel .toastwrap{bottom:calc(86px + env(safe-area-inset-bottom))}
 
 var LS_KEY = 'badminton.board.v1';
 var SCHEMA = 1;
+var CLUB_NAME = '내멋대로78';          // 모임 이름 — 인쇄 제목에 들어갑니다
+var OLD_CLUB = '인강클럽';             // 옛 모임 이름 — 저장된 모임 이름은 새 이름으로 바꿉니다
 var LEVELS = ['A','B','C','D','초심'];
 var LP = {A:5, B:4, C:3, D:2, '초심':1};
 var MODE_LABEL = {level:'실력별', mixed:'혼복', mixedlevel:'상·하위', manual:'수동', event:'이벤트'};
@@ -826,6 +829,7 @@ function normalize(s){
   s.feedMode = s.feedMode === 'manual' ? 'manual' : 'auto';
   s.lastMode = MODE_LABEL[s.lastMode] ? s.lastMode : 'level';
   if (typeof s.meeting !== 'string') s.meeting = '';
+  s.meeting = s.meeting.split(OLD_CLUB).join(CLUB_NAME);
   s.settings = s.settings || {};
   if (typeof s.settings.voice !== 'boolean') s.settings.voice = true;
   if (typeof s.settings.autoFill !== 'boolean') s.settings.autoFill = false;
@@ -2241,7 +2245,7 @@ function fillPrintHead(){
     ' · 경기 ' + courtMatches().reduce(function(n, m){ return n + m.teamA.length + m.teamB.length; }, 0) + '명' +
     ' · 대기 ' + availablePlayers().length + '명 · 대기열 ' + state.queue.length + '경기';
   var ph = $('.printhead b');
-  if (ph) ph.textContent = (state.meeting ? state.meeting + ' — ' : '') + '배드민턴 게임보드';
+  if (ph) ph.textContent = (state.meeting ? state.meeting + ' — ' : '') + CLUB_NAME + ' 배드민턴 게임보드';
 }
 
 /* ------------------------------ 참가 신청서 링크 ------------------------------ */
@@ -2290,7 +2294,7 @@ function openMeetingName(){
   body.innerHTML =
     '<p class="note">모임 이름을 넣으면 <b>참가 신청서 맨 위</b>와 <b>인쇄 제목</b>에 같이 나옵니다.</p>' +
     '<div class="field" style="margin-top:8px"><label>모임 이름</label>' +
-      '<input id="mtName" maxlength="40" placeholder="예: 12월 19일 인강클럽 정기모임" value="' + esc(state.meeting || '') + '"></div>';
+      '<input id="mtName" maxlength="40" placeholder="예: 12월 19일 내멋대로78 정기모임" value="' + esc(state.meeting || '') + '"></div>';
   openModal({
     title:'🏷 모임 이름',
     sub:'설문 링크를 보낼 때 이 이름이 함께 보입니다.',
