@@ -80,8 +80,8 @@ h1,h2,h3,p{margin:0}
 /* ---------- 상단 헤더 ---------- */
 .top{
   display:flex; align-items:center; gap:10px 14px; flex-wrap:wrap;
-  background:var(--navy); color:#fff; padding:8px 12px;
-  padding-top:max(8px, env(safe-area-inset-top));
+  background:var(--navy); color:#fff; padding:11px 14px;
+  padding-top:max(11px, env(safe-area-inset-top));
 }
 .brand{display:flex; align-items:center; gap:9px; min-width:0}
 .logo{font-size:20px; line-height:1}
@@ -93,26 +93,22 @@ h1,h2,h3,p{margin:0}
 .bt h1 .subtag.empty{color:#9fb4c9; border-color:rgba(255,255,255,.28); background:rgba(255,255,255,.07)}
 .bt h1 .club{display:inline-block; vertical-align:2px; margin-left:5px; font-size:10.5px; font-weight:800; letter-spacing:0; color:#7ff0b5; background:rgba(16,185,129,.16); border:1px solid rgba(52,211,153,.42); border-radius:999px; padding:1px 7px}
 .clock{font-size:11px; color:#9fb4c9; font-variant-numeric:tabular-nums; letter-spacing:.3px}
-.quick{display:flex; gap:6px; flex-wrap:wrap; align-items:center}
-.qchip{font-size:11.5px; font-weight:700; color:#c9d8e6; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.1); padding:3px 8px; border-radius:20px; white-space:nowrap}
-.qchip b{color:#fff; font-weight:800}
-.qchip.live{color:#7ff0b5; border-color:rgba(52,211,153,.4); background:rgba(16,185,129,.14)}
-.tools{margin-left:auto; display:flex; gap:6px; align-items:center; flex-wrap:wrap}
-.tools .btn{background:rgba(255,255,255,.1); color:#fff; border:1px solid rgba(255,255,255,.16)}
-.tools .btn:hover{background:rgba(255,255,255,.18)}
-.tools .btn.icon{width:32px; padding:0; font-size:16px; font-weight:700}
+.tools{margin-left:auto; display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+.tools .btn{background:rgba(255,255,255,.11); color:#fff; border:1px solid rgba(255,255,255,.18); padding:9px 14px; min-height:40px; font-size:13.5px; font-weight:800; border-radius:10px}
+.tools .btn:hover{background:rgba(255,255,255,.19)}
+.tools .btn.icon{width:40px; min-height:40px; padding:0; font-size:18px; font-weight:700}
 .tools .btn.voice{color:#7ff0b5; border-color:rgba(52,211,153,.42); background:rgba(16,185,129,.16)}
 .tools .btn.voice.off{color:#a9bccd; border-color:rgba(255,255,255,.16); background:rgba(255,255,255,.08)}
 .tools .btn.check b{font-variant-numeric:tabular-nums}
 .tools .btn.check.hot{color:#ffd591; border-color:rgba(251,191,36,.45); background:rgba(251,191,36,.16)}
 /* 코트 수 — 상단 바 버튼(설정 옵션임을 한눈에) + 원터치 선택 팝오버 */
-.tools .btn.courtpick{background:rgba(16,185,129,.2); border-color:rgba(52,211,153,.5); color:#fff; font-size:12px; gap:4px}
-.tools .btn.courtpick:hover{background:rgba(16,185,129,.32)}
+.tools .btn.courtpick{background:rgba(16,185,129,.22); border-color:rgba(52,211,153,.52); color:#fff; font-size:13.5px; gap:5px}
+.tools .btn.courtpick:hover{background:rgba(16,185,129,.34)}
 .tools .btn.courtpick b{color:#7ff0b5; font-variant-numeric:tabular-nums; font-weight:900}
-.tools .btn.courtpick .car{font-size:9px; opacity:.8; margin-left:1px}
+.tools .btn.courtpick .car{font-size:10px; opacity:.85; margin-left:1px}
 .tools .btn.courtpick.open{background:rgba(16,185,129,.4); border-color:#7ff0b5}
 /* 상단 원클릭 명단 업데이트 */
-.tools .btn.refresh{color:#cfe7ff; border-color:rgba(96,165,250,.55); background:rgba(59,130,246,.22); font-size:12px; gap:4px}
+.tools .btn.refresh{color:#cfe7ff; border-color:rgba(96,165,250,.55); background:rgba(59,130,246,.22); font-size:13.5px; gap:5px}
 .tools .btn.refresh:hover{background:rgba(59,130,246,.34); border-color:#93c5fd}
 .tools .btn.refresh:disabled{opacity:.75; cursor:progress}
 .tools .btn.refresh.updated{animation:rfpop .5s ease-out}
@@ -262,29 +258,29 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .spacer{flex:1}
 
 /* 필터 */
-.filters{display:flex; align-items:center; gap:5px; flex-wrap:wrap; width:100%}
-.fgrp{display:flex; align-items:center; gap:3px; padding:2px; background:var(--panel2); border:1px solid var(--line2); border-radius:8px}
-.fgrp>span{font-size:10px; font-weight:800; color:var(--ink3); padding:0 3px 0 4px; letter-spacing:-.2px}
+.filters{display:flex; align-items:center; gap:7px; flex-wrap:wrap; width:100%}
+.fgrp{display:flex; align-items:center; gap:4px; padding:3px; background:var(--panel2); border:1px solid var(--line2); border-radius:10px}
+.fgrp>span{font-size:12px; font-weight:800; color:var(--ink3); padding:0 5px 0 6px; letter-spacing:-.2px}
 .chip{
-  font-family:inherit; font-size:11px; font-weight:700; color:var(--ink2); background:transparent;
-  border:0; padding:3px 7px; border-radius:6px; cursor:pointer; letter-spacing:-.2px;
+  font-family:inherit; font-size:13px; font-weight:800; color:var(--ink2); background:transparent;
+  border:0; padding:6px 11px; border-radius:7px; cursor:pointer; letter-spacing:-.2px;
 }
 .chip:hover{color:var(--ink)}
 .chip.on{background:var(--panel); color:var(--ink); box-shadow:0 1px 2px rgba(13,26,43,.12)}
 .chip.on.g-m{color:var(--blue)} .chip.on.g-f{color:var(--pink)}
 .sortsel{
-  font-family:inherit; font-size:11px; font-weight:700; color:var(--ink2); background:var(--panel2);
-  border:1px solid var(--line2); border-radius:8px; padding:4px 6px; cursor:pointer;
+  font-family:inherit; font-size:12.5px; font-weight:700; color:var(--ink2); background:var(--panel2);
+  border:1px solid var(--line2); border-radius:9px; padding:6px 9px; cursor:pointer;
 }
 
 /* 선수 카드 그리드 */
 .pgrid{
-  display:grid; grid-template-columns:repeat(auto-fill,minmax(178px,1fr)); gap:7px;
-  padding:9px; overflow:auto; align-content:start; min-height:0; flex:1 1 auto; overscroll-behavior:contain;
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(136px,1fr)); gap:6px;
+  padding:8px; overflow:auto; align-content:start; min-height:0; flex:1 1 auto; overscroll-behavior:contain;
 }
 .pcard{
-  position:relative; display:grid; grid-template-columns:12px minmax(0,1fr) auto 12px; align-items:center; gap:6px;
-  text-align:left; padding:6px 7px 6px 9px; background:var(--panel); border:1px solid var(--line);
+  position:relative; display:grid; grid-template-columns:12px minmax(0,1fr) auto 10px; align-items:center; gap:4px;
+  text-align:left; padding:6px 6px 6px 8px; background:var(--panel); border:1px solid var(--line);
   border-radius:10px; cursor:pointer; overflow:hidden; min-height:52px;
   user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
   transition:box-shadow .12s, border-color .12s, transform .06s;
@@ -601,7 +597,6 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
       <div class="clock" id="clock">--:--</div>
     </div>
   </div>
-  <div class="quick" id="quickStats"></div>
   <div class="tools">
     <button class="btn courtpick" id="btnCourt" aria-haspopup="true" aria-expanded="false" title="코트 수 설정 (1~12면)">
       <span aria-hidden="true">🏟️</span> 코트 <b id="courtBtnNum">6면</b> <span class="car" aria-hidden="true">▾</span>
@@ -609,11 +604,8 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
     <button class="btn" id="btnAdd">+ 선수 추가</button>
     <button class="btn" id="btnEvent">⚡ 이벤트</button>
     <button class="btn check" id="btnCheck" title="사전 설문으로 접수된 회원을 대기 명단으로 옮깁니다">👥 출석 <b id="checkCount">0</b></button>
-    <button class="btn sv" id="btnSurveySum" title="설문으로 받은 뒷풀이·희망 파트너를 한 화면에 모아 봅니다">📋 설문·뒷풀이</button>
-    <button class="btn" id="btnSheet">시트 연동</button>
     <button class="btn refresh" id="btnRefresh" title="저장된 구글 시트에서 새로 신청한 사람만 다시 불러옵니다"><span aria-hidden="true">↻</span> 명단 업데이트</button>
     <button class="btn voice" id="btnVoice" title="코트 입장을 음성으로 알려줍니다">🔊 음성</button>
-    <button class="btn icon" id="btnUndo" aria-label="되돌리기" title="되돌리기">↩</button>
     <button class="btn icon" id="btnMore" aria-label="설정" title="설정">⋯</button>
   </div>
 </header>
@@ -1149,20 +1141,7 @@ function syncCourtHeights(wrap){
 
 function renderQuick(){
   var avail = availablePlayers().length;
-  var playing = courtMatches().reduce(function(s,m){ return s + m.teamA.length + m.teamB.length; }, 0);
-  var rest = state.players.filter(function(p){ return p.status==='rest'; }).length;
-  var away = state.players.filter(function(p){ return p.status==='away'; }).length;
   var pending = state.players.filter(function(p){ return p.status==='pending'; }).length;
-  var html =
-    '<span class="qchip live"><b>코트 ' + courtMatches().length + '/' + state.courts.length + '</b></span>' +
-    '<span class="qchip">경기 <b>' + playing + '명</b></span>' +
-    '<span class="qchip">대기 <b>' + avail + '명</b></span>' +
-    '<span class="qchip">대기열 <b>' + state.queue.length + '팀</b></span>' +
-    '<span class="qchip">전체 <b>' + state.players.length + '명</b></span>' +
-    (pending ? '<span class="qchip">출석 대기 <b>' + pending + '</b></span>' : '') +
-    (rest ? '<span class="qchip">휴식 <b>' + rest + '</b></span>' : '') +
-    (away ? '<span class="qchip">퇴장 <b>' + away + '</b></span>' : '');
-  $('#quickStats').innerHTML = html;
   $('#waitCount').textContent = String(avail);
   $('#queueCount').textContent = String(state.queue.length);
   var cc = $('#checkCount');
@@ -3026,6 +3005,7 @@ function openMoreMenu(){
       '<button class="btn" data-mo="expHistory" style="justify-content:flex-start">⬇ 경기 기록 내보내기 <small style="font-weight:600;color:var(--ink3)">(CSV)</small></button>' +
       '<button class="btn" data-mo="expRoster" style="justify-content:flex-start">⬇ 명단 내보내기 <small style="font-weight:600;color:var(--ink3)">(CSV)</small></button>' +
       '<button class="btn" data-mo="sheet" style="justify-content:flex-start">📄 시트 연동 <small style="font-weight:600;color:var(--ink3)">(명단 한 번에 가져오기)</small></button>' +
+      '<button class="btn" data-mo="undo" style="justify-content:flex-start">↩ 마지막 작업 되돌리기</button>' +
       '<button class="btn" data-mo="survey" style="justify-content:flex-start">📝 참가 신청서 <small style="font-weight:600;color:var(--ink3)">(설문 주소 복사)</small></button>' +
       '<button class="btn" data-mo="meeting" style="justify-content:flex-start">🏷 모임 부제목 변경 <small style="font-weight:600;color:var(--ink3)">' + (state.meeting ? esc(state.meeting) : '(예: 정기모임·송년회)') + '</small></button>' +
       '<button class="btn" data-mo="help" style="justify-content:flex-start">❓ 사용법 보기</button>' +
@@ -3050,6 +3030,7 @@ function openMoreMenu(){
     if (act === 'expHistory'){ exportHistory(); return; }
     if (act === 'expRoster'){ exportRoster(); return; }
     if (act === 'sheet'){ openSheetModal(); return; }
+    if (act === 'undo'){ undoLast(); return; }
     if (act === 'help'){ openHelp(); return; }
     if (act === 'history'){ openHistory(); return; }
     if (act === 'sample'){
@@ -3277,13 +3258,10 @@ function bindEvents(){
   // 헤더
   $('#btnAdd').addEventListener('click', doAddPlayer);
   $('#btnEvent').addEventListener('click', openEventModal);
-  $('#btnSheet').addEventListener('click', openSheetModal);
   $('#btnRefresh').addEventListener('click', refreshRoster);
   $('#btnMore').addEventListener('click', openMoreMenu);
   $('#btnCheck').addEventListener('click', openCheckIn);
-  $('#btnSurveySum').addEventListener('click', openSurveySummary);
   $('#btnSubtitle').addEventListener('click', openMeetingName);
-  $('#btnUndo').addEventListener('click', undoLast);
   $('#btnVoice').addEventListener('click', toggleVoice);
 
   // 대기열 자동 채우기 스위치
