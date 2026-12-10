@@ -81,6 +81,11 @@ h1,h2,h3,p{margin:0}
 .brand{display:flex; align-items:center; gap:9px; min-width:0}
 .logo{font-size:20px; line-height:1}
 .bt h1{font-size:16px; font-weight:800; letter-spacing:-.4px; white-space:nowrap}
+.bt h1 .subtag{display:inline-block; vertical-align:2px; margin-left:5px; font-family:inherit; font-size:10.5px; font-weight:800; letter-spacing:0;
+  color:#ffd591; background:rgba(251,191,36,.16); border:1px dashed rgba(251,191,36,.55); border-radius:999px; padding:1px 8px; cursor:pointer; max-width:150px;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.bt h1 .subtag:hover{background:rgba(251,191,36,.28)}
+.bt h1 .subtag.empty{color:#9fb4c9; border-color:rgba(255,255,255,.28); background:rgba(255,255,255,.07)}
 .bt h1 .club{display:inline-block; vertical-align:2px; margin-left:5px; font-size:10.5px; font-weight:800; letter-spacing:0; color:#7ff0b5; background:rgba(16,185,129,.16); border:1px solid rgba(52,211,153,.42); border-radius:999px; padding:1px 7px}
 .clock{font-size:11px; color:#9fb4c9; font-variant-numeric:tabular-nums; letter-spacing:.3px}
 .quick{display:flex; gap:6px; flex-wrap:wrap; align-items:center}
@@ -552,7 +557,7 @@ body.has-sel .toastwrap{bottom:calc(86px + env(safe-area-inset-bottom))}
   <div class="brand">
     <span class="logo" aria-hidden="true">🏸</span>
     <div class="bt">
-      <h1>배드민턴 게임보드 <span class="club">내멋대로78</span></h1>
+      <h1>배드민턴 게임보드 <span class="club">내멋대로78</span><button class="subtag empty" id="btnSubtitle" type="button" title="모임 부제목 바꾸기">+ 부제목</button></h1>
       <div class="clock" id="clock">--:--</div>
     </div>
   </div>
@@ -868,6 +873,9 @@ function sampleState(){
   };
 }
 
+/* 상단·인쇄·이미지에 쓰는 제목 — 대제목은 고정, 뒤에 부제목(모임 이름)이 붙는다 */
+function boardTitle(){ return CLUB_NAME + (state && state.meeting ? ' · ' + state.meeting : ''); }
+
 /* ------------------------------ 저장/로드 ------------------------------ */
 function save(){
   try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){ /* 저장 실패는 무시 */ }
@@ -889,7 +897,8 @@ function normalize(s){
   s.feedMode = s.feedMode === 'manual' ? 'manual' : 'auto';
   s.lastMode = MODE_LABEL[s.lastMode] ? s.lastMode : 'level';
   if (typeof s.meeting !== 'string') s.meeting = '';
-  s.meeting = s.meeting.split(OLD_CLUB).join(CLUB_NAME);
+  s.meeting = s.meeting.split(OLD_CLUB).join(CLUB_NAME).trim();
+  if (s.meeting === CLUB_NAME) s.meeting = '';   // 대제목이 들어 있던 옛 값은 부제목이 아니다
   s.settings = s.settings || {};
   if (typeof s.settings.voice !== 'boolean') s.settings.voice = true;
   if (typeof s.settings.autoFill !== 'boolean') s.settings.autoFill = false;
@@ -1118,7 +1127,7 @@ function renderWaiting(){
   var wrap = $('#waiting');
   if (!list.length){
     var msg;
-    if (!state.players.length) msg = '등록된 선수가 없어요.<br>위의 <b>[+ 선수 추가]</b>로 등록하거나<br><b>[⋯ → 샘플 명단 불러오기]</b>로 시작해 보세요.';
+    if (!state.players.length) msg = '등록된 선수가 없어요.<br>위의 <b>[↻ 명단 업데이트]</b>로 구글 시트 명단을 불러오거나<br><b>[+ 선수 추가]</b>로 직접 넣을 수 있어요.';
     else if (!pool.length) msg = '지금 뛸 수 있는 사람이 없어요.<br>코트가 모두 차 있거나 대기열에 들어가 있어요.';
     else msg = '이 조건에 맞는 선수가 없어요.<br>필터를 <b>[전체]</b>로 바꿔 보세요.';
     wrap.innerHTML = '<div class="empty-note">' + msg + '</div>';
@@ -1219,6 +1228,14 @@ function syncControls(){
     vb.innerHTML = von ? '🔊 음성' : '🔇 음성';
     vb.classList.toggle('off', !von);
     vb.title = von ? '코트 입장 음성 안내 켜짐 — 눌러서 끄기' : '코트 입장 음성 안내 꺼짐 — 눌러서 켜기';
+  }
+  var st = $('#btnSubtitle');
+  if (st){
+    var sub = state.meeting || '';
+    st.textContent = sub ? sub : '+ 부제목';
+    st.classList.toggle('empty', !sub);
+    st.title = sub ? '모임 부제목: ' + sub + ' — 눌러서 바꾸기'
+                   : '눌러서 이번 모임 부제목(예: 12월 송년회) 넣기';
   }
   var af = $('#chkAutoFill');
   if (af) af.checked = !!state.settings.autoFill;
@@ -2277,7 +2294,7 @@ function surveyGroups(){
     female: all.filter(function(p){ return p.gender === 'F'; }).length,
     away: all.filter(function(p){ return p.status === 'away'; }).length,
     tag: tag,
-    meeting: (state.meeting || CLUB_NAME)
+    meeting: boardTitle()
   };
 }
 function svChips(list, tag){
@@ -2311,7 +2328,7 @@ function openSurveySummary(){
       '<br><small style="color:var(--ink3)">희망 파트너는 자동 매칭에서 같은 팀 우선으로만 쓰고, 화면·이미지에는 보이지 않아요.</small></p>';
   openModal({
     title: '📋 설문·뒷풀이 현황',
-    sub: '보드에 있는 신청자 전원을 뒷풀이 참석·불참·미정으로 모았어요.',
+    sub: g.meeting + ' — 보드에 있는 신청자 전원을 뒷풀이 참석·불참·미정으로 모았어요.',
     wide: true,
     body: body,
     actions: [
@@ -2322,7 +2339,7 @@ function openSurveySummary(){
 }
 function saveSurveyImage(){
   var g = surveyGroups();
-  var fname = g.meeting + '_참가_뒷풀이_현황.png';
+  var fname = String(g.meeting).replace(/\s*·\s*/g, '_').replace(/[\\/:*?"<>|\s]/g, '') + '_참가_뒷풀이_현황.png';
   var go = function(){
     try {
       var url = buildSurveyCanvas(g).toDataURL('image/png');
@@ -2621,7 +2638,7 @@ function fillPrintHead(){
     ' · 경기 ' + courtMatches().reduce(function(n, m){ return n + m.teamA.length + m.teamB.length; }, 0) + '명' +
     ' · 대기 ' + availablePlayers().length + '명 · 대기열 ' + state.queue.length + '경기';
   var ph = $('.printhead b');
-  if (ph) ph.textContent = (state.meeting ? state.meeting + ' — ' : '') + CLUB_NAME + ' 배드민턴 게임보드';
+  if (ph) ph.textContent = boardTitle() + ' 배드민턴 게임보드';
 }
 
 /* ------------------------------ 참가 신청서 링크 ------------------------------ */
@@ -2633,15 +2650,15 @@ function surveyUrl(){
   } else {
     base = PUBLIC_SURVEY;   // 미니앱·파일로 열었을 때는 공개 주소를 알려 준다
   }
-  return base + (state.meeting ? '?title=' + encodeURIComponent(state.meeting) : '');
+  return base + (state.meeting ? '?sub=' + encodeURIComponent(state.meeting) : '');
 }
 function openSurveyLink(){
   var url = surveyUrl();
   var body = document.createElement('div');
   body.innerHTML =
     '<p class="note">카톡·문자로 보낼 <b>참가 신청 주소</b>입니다. 회원이 이 주소에서 신청하면 구글 폼·시트에 쌓이고, 보드의 <b>[시트 연동]</b>으로 불러오면 <b>출석 대기</b>에 뜽니다.</p>' +
-    (state.meeting ? '<p class="note" style="margin-top:4px">지금 모임 이름 <b>' + esc(state.meeting) + '</b> 이(가) 설문 맨 위에 같이 보입니다.</p>' :
-      '<p class="note" style="margin-top:4px">설정 → <b>모임 이름</b>을 넣어 두면 이 주소로 설문을 열었을 때 맨 위에 그 이름이 나옵니다.</p>') +
+    (state.meeting ? '<p class="note" style="margin-top:4px">설문 제목이 <b>내멋대로78 ' + esc(state.meeting) + ' 사전 설문</b> 으로 열립니다.</p>' :
+      '<p class="note" style="margin-top:4px">⋯ → <b>🏷 모임 부제목 변경</b>을 넣어 두면 설문 제목이 <b>내멋대로78 {부제목} 사전 설문</b> 으로 나옵니다.</p>') +
     '<div class="field" style="margin-top:10px"><label>참가 신청 주소</label>' +
       '<input id="svUrl" readonly value="' + esc(url) + '" style="user-select:text; -webkit-user-select:text"></div>' +
     '<p class="note" id="svHint" style="margin-top:2px">주소를 <b>길게 눌러 전체 선택</b>한 뒤 복사하세요 (컴퓨터는 Ctrl+C).</p>';
@@ -2664,23 +2681,63 @@ function openSurveyLink(){
   setTimeout(function(){ var el = $('#svUrl', body); if (el){ try { el.focus(); el.select(); } catch(e){} } }, 80);
 }
 
-/* ------------------------------ 모임 이름 ------------------------------ */
+/* ------------------------------ 모임 종료(명단 비우기) ------------------------------ */
+/* 코트·대기열·대기 명단·출석 대기·휴식/퇴장·경기 기록을 모두 비운다.
+   구글 시트 연동 ID, 모임 부제목, 코트 수, 음성·자동 채우기 설정은 그대로 남겨
+   다음 모임에서 [↻ 명단 업데이트]만 누르면 바로 쓰게 한다. */
+function endMeeting(){
+  var n = state.players.length;
+  askConfirm({
+    title:'🧹 모임을 끝내고 명단을 비울까요?',
+    body:'지금 ' + n + '명과 코트·대기열·경기 기록이 <b>모두 지워집니다</b>.<br>' +
+         '<b>시트 주소 · 모임 부제목 · 코트 수 · 음성 설정은 그대로</b> 남아서, 다음 모임에는 <b>[↻ 명단 업데이트]</b>만 누르면 됩니다.',
+    ok:'모두 비우기', danger:true
+  }).then(function(yes){
+    if (!yes) return;
+    pushUndo();
+    state.players = [];
+    state.queue = [];
+    state.history = [];
+    state.courts = new Array(state.courtCount).fill(null);
+    save(); render();
+    toast('모임을 마무리했어요 — 명단·기록을 비웠습니다 (시트 주소·부제목 유지)', {undo: undoLast, ms:6500, kind:'ok'});
+  });
+}
+/* 옛 버전이 처음 열 때 넣던 예시 24명 그대로인지 (지우기 안내용) */
+function looksLikeSample(){
+  var names = sampleState().players.map(function(p){ return p.name; });
+  if (!state || state.players.length !== names.length) return false;
+  if (state.history && state.history.length) return false;
+  if (state.sheetId) return false;
+  var set = {};
+  names.forEach(function(n){ set[n] = (set[n] || 0) + 1; });
+  for (var i = 0; i < state.players.length; i++){
+    var n2 = state.players[i].name;
+    if (!set[n2]) return false;
+    set[n2]--;
+  }
+  return true;
+}
+
+/* ------------------------------ 모임 부제목 ------------------------------ */
 function openMeetingName(){
   var body = document.createElement('div');
   body.innerHTML =
-    '<p class="note">모임 이름을 넣으면 <b>참가 신청서 맨 위</b>와 <b>인쇄 제목</b>에 같이 나옵니다.</p>' +
-    '<div class="field" style="margin-top:8px"><label>모임 이름</label>' +
-      '<input id="mtName" maxlength="40" placeholder="예: 12월 19일 내멋대로78 정기모임" value="' + esc(state.meeting || '') + '"></div>';
+    '<p class="note"><b>내멋대로78</b>은 그대로 두고, 이번 모임만의 부제목을 붙입니다.<br>' +
+      '예: <b>정기모임</b> · <b>12월 송년회</b> · <b>번개모임</b> — 인쇄 제목, 설문 제목(<b>내멋대로78 {부제목} 사전 설문</b>), 현황 이미지에 같이 나옵니다.</p>' +
+    '<div class="field" style="margin-top:8px"><label>모임 부제목</label>' +
+      '<input id="mtName" maxlength="24" placeholder="예: 12월 송년회 (비우면 내멋대로78만 표시)" value="' + esc(state.meeting || '') + '"></div>';
   openModal({
-    title:'🏷 모임 이름',
-    sub:'설문 링크를 보낼 때 이 이름이 함께 보입니다.',
+    title:'🏷 모임 부제목 변경',
+    sub:'대제목 내멋대로78 뒤에 붙는 이름입니다.',
     body: body,
     actions: [
       { label:'취소', kind:'ghost', onClick:function(c){ c(); } },
       { label:'저장', kind:'primary', onClick:function(c){
-          var v = ($('#mtName', body).value || '').trim();
-          state.meeting = v; save(); render(); c();
-          toast(v ? '모임 이름을 넣었어요 — 설문 링크에도 같이 나가요' : '모임 이름을 지웠어요', {kind:'ok'});
+          var v = ($('#mtName', body).value || '').trim().split(OLD_CLUB).join('').trim();
+          if (v === CLUB_NAME) v = '';
+          state.meeting = v; save(); render(); syncControls(); c();
+          toast(v ? '부제목을 “' + v + '”로 바꿨어요 — 설문 링크·인쇄에도 같이 나가요' : '부제목을 지웠어요', {kind:'ok'});
         } }
     ]
   });
@@ -2765,14 +2822,15 @@ function openMoreMenu(){
       '<button class="btn" data-mo="expRoster" style="justify-content:flex-start">⬇ 명단 내보내기 <small style="font-weight:600;color:var(--ink3)">(CSV)</small></button>' +
       '<button class="btn" data-mo="sheet" style="justify-content:flex-start">📄 시트 연동 <small style="font-weight:600;color:var(--ink3)">(명단 한 번에 가져오기)</small></button>' +
       '<button class="btn" data-mo="survey" style="justify-content:flex-start">📝 참가 신청서 <small style="font-weight:600;color:var(--ink3)">(설문 주소 복사)</small></button>' +
-      '<button class="btn" data-mo="meeting" style="justify-content:flex-start">🏷 모임 이름 <small style="font-weight:600;color:var(--ink3)">' + (state.meeting ? esc(state.meeting) : '(설문·인쇄 제목)') + '</small></button>' +
+      '<button class="btn" data-mo="meeting" style="justify-content:flex-start">🏷 모임 부제목 변경 <small style="font-weight:600;color:var(--ink3)">' + (state.meeting ? esc(state.meeting) : '(예: 정기모임·송년회)') + '</small></button>' +
       '<button class="btn" data-mo="help" style="justify-content:flex-start">❓ 사용법 보기</button>' +
       '<button class="btn" data-mo="history" style="justify-content:flex-start">📋 최근 종료 기록 <small style="font-weight:600;color:var(--ink3)">(' + state.history.length + '건)</small></button>' +
-      '<button class="btn" data-mo="sample" style="justify-content:flex-start">🔄 샘플 명단으로 초기화 <small style="font-weight:600;color:var(--ink3)">(예시로 되돌리기)</small></button>' +
-      '<button class="btn" data-mo="empty" style="justify-content:flex-start">🧹 전체 비우기 <small style="font-weight:600;color:var(--ink3)">(빈 보드에서 시작)</small></button>' +
+      '<button class="btn" data-mo="sample" style="justify-content:flex-start">🔄 샘플 채우기 <small style="font-weight:600;color:var(--ink3)">(예시 24명 — 시험용)</small></button>' +
+      '<button class="btn" data-mo="endMeeting" style="justify-content:flex-start;border-color:var(--red);color:var(--red)">🧹 모임 종료 · 명단 전체 비우기 <small style="font-weight:600;color:var(--ink3)">(시트 주소는 유지)</small></button>' +
     '</div>' +
     '<p class="note" style="margin-top:10px;border-top:1px solid var(--line2);padding-top:9px">' +
-      '기록은 이 화면에만 저장돼요(새로고침해도 유지). 코트 수·명단·대기열 모두 그대로 남습니다.</p>';
+      '기록은 이 화면에만 저장돼요(새로고침해도 유지). 코트 수·명단·대기열 모두 그대로 남습니다.<br>' +
+      '모임이 끝나면 <b>🧹 모임 종료 · 명단 전체 비우기</b> — 시트 주소·부제목·코트 수는 그대로 두고 명단만 비웁니다.</p>';
   var m = openModal({ title:'설정', body:body, actions:[{ label:'닫기', kind:'ghost' }] });
   body.addEventListener('click', function(e){
     var b = e.target.closest('[data-mo]');
@@ -2795,20 +2853,17 @@ function openMoreMenu(){
         .then(function(yes){
           if (!yes) return;
           pushUndo();
+          var keep = { sheetId: state.sheetId, meeting: state.meeting,
+                       courtCount: state.courtCount, settings: state.settings };
           state = normalize(sampleState());
-          save(); render();
-          toast('샘플로 초기화했어요', {undo: undoLast, ms:5000});
+          state.sheetId = keep.sheetId; state.meeting = keep.meeting;
+          state.courtCount = keep.courtCount; state.settings = keep.settings;
+          state = normalize(state);
+          save(); render(); syncControls();
+          toast('샘플 24명을 채웠어요 (시트 주소·부제목은 그대로)', {undo: undoLast, ms:5000});
         });
-    } else if (act === 'empty'){
-      askConfirm({ title:'전체 비울까요?', body:'선수 명단과 모든 경기·대기열·기록을 지우고 <b>빈 보드</b>로 시작합니다.', ok:'전체 비우기', danger:true })
-        .then(function(yes){
-          if (!yes) return;
-          pushUndo();
-          state = normalize({ schema:SCHEMA, courtCount:state.courtCount, courts:new Array(state.courtCount).fill(null),
-                              queue:[], players:[], feedMode:'auto', history:[], sheetId:'', ui:{sort:'games',gender:'all',level:'all',intensity:'all'} });
-          save(); render();
-          toast('비웠어요', {undo: undoLast, ms:5000});
-        });
+    } else if (act === 'endMeeting'){
+      endMeeting();
     } else if (act === 'sheet'){
       openSheetModal();
     } else if (act === 'help'){
@@ -3022,6 +3077,7 @@ function bindEvents(){
   $('#btnMore').addEventListener('click', openMoreMenu);
   $('#btnCheck').addEventListener('click', openCheckIn);
   $('#btnSurveySum').addEventListener('click', openSurveySummary);
+  $('#btnSubtitle').addEventListener('click', openMeetingName);
   $('#btnUndo').addEventListener('click', undoLast);
   $('#btnVoice').addEventListener('click', toggleVoice);
 
@@ -3104,13 +3160,28 @@ function changeCourtCount(n){
 }
 
 /* ------------------------------ 시작 ------------------------------ */
+function emptyState(){
+  return {
+    schema: SCHEMA, courtCount: 6, courts: new Array(6).fill(null), queue: [], players: [],
+    feedMode: 'auto', lastMode: 'level', meeting: '',
+    settings: { voice: true, autoFill: false }, history: [], sheetId: '',
+    ui: { sort:'games', gender:'all', level:'all', intensity:'all', drawerOpen:false }
+  };
+}
+/* 처음 접속은 빈 보드 — 예시 24명은 ⋯ → [샘플 채우기]로만 들어간다 */
 function boot(){
   var loaded = loadState();
-  state = loaded || normalize(sampleState());
+  state = loaded || normalize(emptyState());
   rebuildIndex();
   bindEvents();
   render();
   if (!loaded) save();  // 처음 한 번만 씨앗 저장
+  // 옛 버전이 저장해 둔 '예시 24명' 그대로인 보드는 지울 방법을 알려 준다
+  if (loaded && looksLikeSample()){
+    setTimeout(function(){
+      toast('예시 24명이 들어 있는 옛 샘플 보드예요 — ⋯ → 🧹 모임 종료 · 명단 전체 비우기로 지우면 빈 보드가 됩니다', {ms:9000});
+    }, 700);
+  }
   // 대기열 자동 채우기를 켜 둔 기기는 열 때도 6경기까지 채워 둔다
   if (state.settings.autoFill){
     var added = fillQueue(6);

@@ -406,7 +406,8 @@ var ENTRY = {
 var LIVE_SHEET = '';
 var LIVE_KEY = 'badminton.survey.sheet';
 var MEETING_TITLE = '';                 // 기본 모임 이름 (비워 두면 ?title= 값이나 저장된 값을 씁니다)
-var TITLE_KEY = 'badminton.survey.title';
+var TITLE_KEY = 'badminton.survey.title';    // 옛 방식(전체 제목) — 부제목만 뽑아 씁니다
+var SUB_KEY = 'badminton.survey.sub';        // 모임 부제목 (예: 정기모임·송년회)
 var OLD_CLUB = '인강클럽';               // 옛 모임 이름 — 저장돼 있던 값은 새 이름으로 바꿔서 씁니다
 var CLUB_NAME = '내멋대로78';
 
@@ -430,35 +431,43 @@ var pick = { gender:'', level:'', intensity:'', after:'미정' };
 var sending = false;
 var liveMembers = null;
 
-/* ---------- 모임 이름 (?title=) ---------- */
+/* ---------- 모임 부제목 (?sub=) — 제목은 항상 '내멋대로78 {부제목} 사전 설문' ---------- */
 function freshClub(s){
   return String(s == null ? '' : s).split(OLD_CLUB).join(CLUB_NAME);
 }
-function titleFrom(){
+/* ?sub=·?title=로 온 값이나 저장된 값에서 부제목만 뽑는다 (대제목·'사전 설문'은 떼어 낸다) */
+function cleanSub(v){
+  var t = freshClub(String(v == null ? '' : v).trim());
+  t = t.split(CLUB_NAME).join(' ')
+       .replace(/사전\s*설문/g, ' ')
+       .replace(/배드민턴\s*모임/g, ' ')
+       .replace(/[·|]+/g, ' ')
+       .replace(/\s+/g, ' ')
+       .replace(/^[\s\-—]+|[\s\-—]+$/g, '')
+       .trim();
+  return t.slice(0, 24);
+}
+function subFrom(){
   try {
-    var t = new URLSearchParams(location.search).get('title');
-    if (t){
-      t = freshClub(t.trim());
-      try { localStorage.setItem(TITLE_KEY, t); } catch(e){}
-      return t;
-    }
+    var q = new URLSearchParams(location.search);
+    var sub = cleanSub(q.get('sub') || '');
+    if (!sub && q.get('title')) sub = cleanSub(q.get('title'));
+    if (sub){ try { localStorage.setItem(SUB_KEY, sub); } catch(e){} return sub; }
   } catch(e){}
   try {
-    var s = localStorage.getItem(TITLE_KEY);
-    if (s){
-      var n = freshClub(s);
-      if (n !== s){ try { localStorage.setItem(TITLE_KEY, n); } catch(e){} }
-      return n;
-    }
+    var saved = cleanSub(localStorage.getItem(SUB_KEY));
+    if (saved) return saved;
+    var legacy = cleanSub(localStorage.getItem(TITLE_KEY));   // 옛 방식(전체 제목 저장)에서 부제목만 꺼내기
+    if (legacy){ try { localStorage.setItem(SUB_KEY, legacy); } catch(e){} return legacy; }
   } catch(e){}
-  return MEETING_TITLE;
+  return cleanSub(MEETING_TITLE) || '정기모임';
 }
 function applyTitle(){
-  var t = titleFrom();
-  if (!t) return;
+  var sub = subFrom();
+  var full = CLUB_NAME + (sub ? ' ' + sub : '') + ' 사전 설문';
   var h1 = $('.hero h1');
-  if (h1) h1.textContent = t;
-  document.title = t;
+  if (h1) h1.textContent = full;
+  document.title = full;
 }
 
 /* ---------- 동명이인 이름 다듬기 ---------- */
