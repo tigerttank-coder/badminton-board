@@ -676,6 +676,7 @@ body.has-sel .toastwrap{bottom:calc(86px + env(safe-area-inset-bottom))}
    ===================================================================== */
 
 var LS_KEY = 'badminton.board.v1';
+var LS_SEED_CLEAN = 'badminton.migrate.v2_clean_seed';   // 옛 예시 24명 자동 정리 1회 플래그
 var SCHEMA = 1;
 var CLUB_NAME = '내멋대로78';          // 모임 이름 — 인쇄 제목에 들어갑니다
 var OLD_CLUB = '인강클럽';             // 옛 모임 이름 — 저장된 모임 이름은 새 이름으로 바꿉니다
@@ -1023,7 +1024,7 @@ function askConfirm(opt){
     var done = false;
     var m = openModal({
       title: opt.title,
-      body: '<p class="note">' + opt.body + '</p>',
+      body: opt.bodyHtml ? opt.bodyHtml : '<p class="note">' + opt.body + '</p>',
       actions: [
         { label: opt.cancel || '취소', kind:'ghost', onClick: function(c){ if(!done){done=true;resolve(false);} c(); } },
         { label: opt.ok || '확인', kind: opt.danger ? 'danger' : 'primary', onClick: function(c){ if(!done){done=true;resolve(true);} c(); } }
@@ -1408,6 +1409,36 @@ function endCourt(idx){
   } else {
     toast('경기 종료 · ' + (counted ? '게임 수 +1' : '게임 수 제외') + ' · 4명 대기 명단 복귀', {undo: undoLast, ms: 5000});
   }
+}
+
+/* [종료] 실수 방지 — 코트 번호·4명 이름·경과 시간을 보여 주고 [경기 종료]를 눌러야 실제로 끝난다 */
+function confirmEndCourt(idx){
+  var m = state.courts[idx];
+  if (!m) return;
+  var nm = function(ids){ return ids.map(function(id){ return esc(P(id) ? P(id).name : '?'); }).join(' · '); };
+  var html =
+    '<div style="display:flex;flex-direction:column;gap:10px">' +
+      '<div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);padding:13px 10px">' +
+        '<div style="font-size:16px;font-weight:800;color:var(--ink)">' + nm(m.teamA) + '</div>' +
+        '<div style="font-size:11px;font-weight:900;color:var(--ink3)">VS</div>' +
+        '<div style="font-size:16px;font-weight:800;color:var(--ink)">' + nm(m.teamB) + '</div>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--ink2)">' +
+        '<span>⏱ 경과 <b style="color:var(--ink)">' + fmtElapsed(now() - m.startedAt) + '</b></span>' +
+        (m.event ? '<span>⚡ 이벤트 경기</span>' : '') +
+        '<span>' + (m.countGame === false ? '게임 수 제외' : '게임 수 +1') + '</span>' +
+      '</div>' +
+      '<p class="note" style="margin:0;text-align:center">' +
+        (state.feedMode === 'auto' && state.queue.length
+          ? '종료하면 <b>대기열 1순위가 ' + (idx+1) + '번 코트로 바로 입장</b>합니다.'
+          : '종료하면 이 4명은 대기 명단으로 돌아갑니다.') +
+      '</p>' +
+    '</div>';
+  askConfirm({
+    title: (idx+1) + '번 코트 경기를 종료할까요?',
+    bodyHtml: html,
+    ok: '경기 종료', cancel: '취소', danger: true
+  }).then(function(yes){ if (yes) endCourt(idx); });
 }
 
 function cancelCourt(idx){
@@ -2703,20 +2734,47 @@ function endMeeting(){
     toast('모임을 마무리했어요 — 명단·기록을 비웠습니다 (시트 주소·부제목 유지)', {undo: undoLast, ms:6500, kind:'ok'});
   });
 }
-/* 옛 버전이 처음 열 때 넣던 예시 24명 그대로인지 (지우기 안내용) */
-function looksLikeSample(){
-  var names = sampleState().players.map(function(p){ return p.name; });
-  if (!state || state.players.length !== names.length) return false;
-  if (state.history && state.history.length) return false;
-  if (state.sheetId) return false;
+/* ------------------------------ 옛 예시 24명 자동 정리 ------------------------------ */
+/* 옛 버전이 처음 열 때 넣던 예시 명단. 이 이름들이 보드 대부분을 차지하면
+   '아직 손대지 않은 시험용 샘플 보드'로 본다. */
+var SAMPLE_NAMES = ['김도현','서예린','박준영','이수민','이강민','정우성','최민석','한상우',
+  '김나연','박지혜','오하영','최유진','정다은','한소미','강미래','윤서아',
+  '오세훈','윤태호','서동현','장민재','임재현','강태윤','조은비','신하늘'];
+/* 시트에서 불러온 실전 명단(sheetId 있음)이나 직접 넣은 사람이 섞인 보드는 건드리지 않는다. */
+function looksLikeSample(s){
+  s = s || state;
+  if (!s || !Array.isArray(s.players) || !s.players.length) return false;
+  if (s.sheetId && String(s.sheetId).trim()) return false;
   var set = {};
-  names.forEach(function(n){ set[n] = (set[n] || 0) + 1; });
-  for (var i = 0; i < state.players.length; i++){
-    var n2 = state.players[i].name;
-    if (!set[n2]) return false;
-    set[n2]--;
+  SAMPLE_NAMES.forEach(function(n){ set[n] = 1; });
+  var hits = 0, others = 0;
+  s.players.forEach(function(p){
+    var n = String((p && p.name) || '').trim();
+    if (set[n]) hits += 1; else others += 1;
+  });
+  if (hits < 8) return false;                                  // 샘플 이름이 다수여야 함
+  if (others > 2) return false;                                // 직접 추가한 사람이 여럿이면 실전 명단
+  return hits / s.players.length >= 0.8;
+}
+/* 이 기기에서 처음 한 번만 — 옛 샘플 보드를 0명 빈 보드로 바꾼다.
+   시트 주소·부제목·코트 수·설정은 그대로 둔다. */
+function cleanSeedOnce(){
+  var done = false;
+  try { done = localStorage.getItem(LS_SEED_CLEAN) === 'done'; } catch(e){}
+  if (done) return false;
+  var wiped = false;
+  if (looksLikeSample(state)){
+    var n = state.players.length;
+    pushUndo();
+    state.players = [];
+    state.queue = [];
+    state.history = [];
+    state.courts = new Array(state.courtCount).fill(null);
+    save();
+    wiped = n;
   }
-  return true;
+  try { localStorage.setItem(LS_SEED_CLEAN, 'done'); } catch(e){}
+  return wiped;
 }
 
 /* ------------------------------ 모임 부제목 ------------------------------ */
@@ -2814,6 +2872,8 @@ function openMoreMenu(){
   var body = document.createElement('div');
   body.innerHTML =
     '<div style="display:flex;flex-direction:column;gap:7px">' +
+      '<button class="btn" data-mo="endMeeting" style="justify-content:flex-start;border:2px solid var(--red);background:var(--redL);color:var(--red);font-weight:800;font-size:13px;padding:11px 12px">🧹 모임 종료 · 명단 전체 비우기 <small style="font-weight:700;color:var(--red)">(명단·기록 삭제)</small></button>' +
+      '<div style="border-top:1px solid var(--line2);margin:1px 0 2px"></div>' +
       '<button class="btn" data-mo="courts" style="justify-content:flex-start;border-color:var(--greenB)">🏟️ 코트 수 설정 <small style="font-weight:700;color:var(--greenD)">(현재 ' + state.courtCount + '면 · 1~12면)</small></button>' +
       '<button class="btn" data-mo="stats" style="justify-content:flex-start">📊 오늘의 통계 <small style="font-weight:600;color:var(--ink3)">(인원·급수·경기 수)</small></button>' +
       '<button class="btn" data-mo="surveySum" style="justify-content:flex-start">📋 설문·뒷풀이 현황 <small style="font-weight:600;color:var(--ink3)">(누가 오고 누가 뒤풀이 가는지)</small></button>' +
@@ -2826,11 +2886,10 @@ function openMoreMenu(){
       '<button class="btn" data-mo="help" style="justify-content:flex-start">❓ 사용법 보기</button>' +
       '<button class="btn" data-mo="history" style="justify-content:flex-start">📋 최근 종료 기록 <small style="font-weight:600;color:var(--ink3)">(' + state.history.length + '건)</small></button>' +
       '<button class="btn" data-mo="sample" style="justify-content:flex-start">🔄 샘플 채우기 <small style="font-weight:600;color:var(--ink3)">(예시 24명 — 시험용)</small></button>' +
-      '<button class="btn" data-mo="endMeeting" style="justify-content:flex-start;border-color:var(--red);color:var(--red)">🧹 모임 종료 · 명단 전체 비우기 <small style="font-weight:600;color:var(--ink3)">(시트 주소는 유지)</small></button>' +
     '</div>' +
     '<p class="note" style="margin-top:10px;border-top:1px solid var(--line2);padding-top:9px">' +
       '기록은 이 화면에만 저장돼요(새로고침해도 유지). 코트 수·명단·대기열 모두 그대로 남습니다.<br>' +
-      '모임이 끝나면 <b>🧹 모임 종료 · 명단 전체 비우기</b> — 시트 주소·부제목·코트 수는 그대로 두고 명단만 비웁니다.</p>';
+      '맨 위 <b>🧹 모임 종료 · 명단 전체 비우기</b> — 시트 주소·부제목·코트 수는 그대로 두고 명단만 비웁니다.</p>';
   var m = openModal({ title:'설정', body:body, actions:[{ label:'닫기', kind:'ghost' }] });
   body.addEventListener('click', function(e){
     var b = e.target.closest('[data-mo]');
@@ -2900,7 +2959,7 @@ function openHelp(){
       '<li>대기열 <b>맨 앞(원하는 순서)</b>에 넣거나 빈 코트에 바로 투입.</li>' +
       '<li><b>게임 수 카운트(+1) 포함/제외</b>를 스위치로 정합니다.</li></ul>' +
       '<b>⑥ 경기 종료</b>' +
-      '<ul><li>[종료]를 누르면 4명이 명단으로 돌아오고 <b>게임 수 +1</b>, 파트너·상대 이력이 기록됩니다.</li>' +
+      '<ul><li>[종료]를 누르면 <b>“N번 코트 경기를 종료할까요?” 확인 창</b>이 뜨고, 4명 이름·경과 시간을 보고 <b>[경기 종료]</b>를 눌러야 끝납니다. 4명이 명단으로 돌아오고 <b>게임 수 +1</b>, 파트너·상대 이력이 기록됩니다.</li>' +
       '<li>실수로 종료했다면 잠깐 뜨는 <b>[되돌리기]</b>를 누르세요.</li></ul>' +
       '<b>⑦ 음성 안내 · 코트 반짝임</b>' +
       '<ul><li>코트에 선수가 들어갈 때 <b>“3번 코트, 김민수 박성호 대 이재훈 정대현 입장하세요”</b>처럼 읽어 줍니다.</li>' +
@@ -2942,7 +3001,7 @@ function bindEvents(){
     var b = e.target.closest('[data-act="end"]');
     if (!b) return;
     if (wasCourtLong()) return;
-    endCourt(parseInt(b.dataset.court, 10));
+    confirmEndCourt(parseInt(b.dataset.court, 10));
   });
 
   // 선수 카드
@@ -3173,14 +3232,14 @@ function boot(){
   var loaded = loadState();
   state = loaded || normalize(emptyState());
   rebuildIndex();
+  var cleaned = cleanSeedOnce();   // 옛 예시 24명이 남은 기기는 처음 한 번만 자동으로 비운다
+  if (!loaded) save();  // 처음 한 번만 씨앗 저장
   bindEvents();
   render();
-  if (!loaded) save();  // 처음 한 번만 씨앗 저장
-  // 옛 버전이 저장해 둔 '예시 24명' 그대로인 보드는 지울 방법을 알려 준다
-  if (loaded && looksLikeSample()){
+  if (cleaned){
     setTimeout(function(){
-      toast('예시 24명이 들어 있는 옛 샘플 보드예요 — ⋯ → 🧹 모임 종료 · 명단 전체 비우기로 지우면 빈 보드가 됩니다', {ms:9000});
-    }, 700);
+      toast('테스트용 예시 ' + cleaned + '명을 자동으로 비웠어요 — 0명 빈 보드로 시작합니다', {undo: undoLast, ms:9000, kind:'ok'});
+    }, 600);
   }
   // 대기열 자동 채우기를 켜 둔 기기는 열 때도 6경기까지 채워 둔다
   if (state.settings.autoFill){
