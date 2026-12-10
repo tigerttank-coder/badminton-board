@@ -680,6 +680,9 @@ var LS_SEED_CLEAN = 'badminton.migrate.v2_clean_seed';   // 옛 예시 24명 자
 var SCHEMA = 1;
 var CLUB_NAME = '내멋대로78';          // 모임 이름 — 인쇄 제목에 들어갑니다
 var OLD_CLUB = '인강클럽';             // 옛 모임 이름 — 저장된 모임 이름은 새 이름으로 바꿉니다
+/* 기본 응답 시트 — 구글 폼 응답이 쌓이는 실제 시트.
+   [시트 연동]에서 다른 주소를 저장하지 않는 한 이 시트를 그대로 씁니다. */
+var DEFAULT_SHEET_ID = '1KObCGvWqmZXwGjDpaFg_8WgwHDEZzmGJjG-95AJe6DQ';
 var LEVELS = ['A','B','C','D','초심'];
 var LP = {A:5, B:4, C:3, D:2, '초심':1};
 var MODE_LABEL = {level:'실력별', mixed:'혼복', mixedlevel:'상·하위', manual:'수동', event:'이벤트'};
@@ -2003,7 +2006,7 @@ var REFRESH_LABEL = '<span aria-hidden="true">↻</span> 명단 업데이트';
 var sheetRefreshing = false;
 function refreshRoster(){
   if (sheetRefreshing) return;
-  var raw = String(state.sheetId || '').trim();
+  var raw = sheetIdRaw();
   var id = extractSheetId(raw);
   if (!id){
     openSheetModal();
@@ -2042,10 +2045,12 @@ function openSheetModal(){
   var body = document.createElement('div');
   body.innerHTML =
     '<p class="note">구글 폼 응답이 쌓인 시트의 <b>ID(주소)만 넣으면 명단을 통째로 불러옵니다.</b><br>' +
+      '이미 <b>기본 응답 시트</b>가 연결돼 있어서, 주소를 넣지 않아도 상단 <b>[↻ 명단 업데이트]</b> 한 번이면 새 신청자가 들어옵니다.<br>' +
       '새로 제출된 사람만 추가되고, 이미 명단에 있는 사람은 건너뜁니다. 들어온 사람은 <b>👥 출석 대기</b>에 쌓이니 도착하면 출석 처리해 주세요.<br>' +
       '시트 오른쪽 위 <b>[공유] → 일반 액세스 “링크가 있는 모든 사용자 · 뷰어”</b>로 되어 있어야 읽을 수 있어요. (아래 붙여넣기로도 언제든 가져올 수 있습니다)</p>' +
     '<div class="field" style="margin-top:10px"><label>구글 시트 ID 또는 주소</label>' +
-      '<input id="shId" placeholder="예: 1AbC... 또는 https://docs.google.com/spreadsheets/d/..." value="' + esc(state.sheetId || '') + '"></div>' +
+      '<input id="shId" placeholder="비워 두면 기본 응답 시트: 1KObCGvWqmZXwGjDpaFg_8WgwHDEZzmGJjG-95AJe6DQ" value="' + esc(state.sheetId || '') + '"></div>' +
+    '<p class="note" style="margin:-2px 0 6px;font-size:12px">비워 두면 <b>기본 응답 시트</b>에서 바로 불러옵니다. 다른 모임 시트를 쓰려면 주소를 넣고 <b>[시트에서 불러오기]</b>를 누르세요.</p>' +
     '<div class="frow" style="margin:-2px 0 10px"><button class="btn" id="shLoad" type="button">시트에서 불러오기</button></div>' +
     '<p class="note" style="border-top:1px solid var(--line2);padding-top:10px"><b>지금 바로: 명단 붙여넣기</b><br>' +
       '시트에서 <b>이름 · 전화번호 뒤 4자리 · 성별 · 급수 · 강도</b> 순서로 복사해 붙여넣으세요. (탭·쉼표 구분, 머리글 줄은 자동으로 건너뜁니다.)</p>' +
@@ -2075,7 +2080,7 @@ function openSheetModal(){
 
   $('#shLoad', body).addEventListener('click', function(){
     var raw = ($('#shId', body).value || '').trim();
-    var id = extractSheetId(raw);
+    var id = extractSheetId(raw || DEFAULT_SHEET_ID);
     if (!id){ toast('시트 ID나 주소를 넣어 주세요.', {kind:'err'}); return; }
     state.sheetId = raw; save();
     var btn = this;
@@ -2105,6 +2110,11 @@ function openSheetModal(){
       '됩니다. 이름만 같고 뒤 4자리가 다르면 김민수2처럼 번호를 붙여요.';
   });
   void m;
+}
+/* 지금 쓸 시트 — [시트 연동]에서 저장한 주소가 있으면 그것, 없으면 기본 응답 시트 */
+function sheetIdRaw(){
+  var saved = String(state.sheetId || '').trim();
+  return saved || DEFAULT_SHEET_ID;
 }
 function extractSheetId(raw){
   var m = String(raw).match(/\/spreadsheets\/d\/([A-Za-z0-9_-]{10,})/);

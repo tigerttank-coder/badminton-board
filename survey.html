@@ -404,6 +404,8 @@ var ENTRY = {
    이 화면에 현재 신청 인원·이름이 보입니다.
    시트 주소 뒤에 survey.html?sheet=시트ID 로 한 번 열면 그 기기에 기억됩니다. */
 var LIVE_SHEET = '';
+/* 기본 응답 시트 — ?sheet=·저장값이 없어도 이 시트의 현황을 읽습니다 (시트가 '링크가 있는 모든 사용자 · 뷰어'일 때). */
+var DEFAULT_SHEET_ID = '1KObCGvWqmZXwGjDpaFg_8WgwHDEZzmGJjG-95AJe6DQ';
 var LIVE_KEY = 'badminton.survey.sheet';
 var MEETING_TITLE = '';                 // 기본 모임 이름 (비워 두면 ?title= 값이나 저장된 값을 씁니다)
 var TITLE_KEY = 'badminton.survey.title';    // 옛 방식(전체 제목) — 부제목만 뽑아 씁니다
@@ -477,6 +479,25 @@ function baseName(n){
   return (b && b.length < s.length) ? b : s;
 }
 
+/* 같은 사람(이름 + 전화번호 뒤 4자리)의 중복 제출은 마지막 한 건만 남기고,
+   이름만 같고 뒤 4자리가 다르면 동명이인 → 김민수2 처럼 번호를 붙여 구분한다. */
+function dedupeMembers(list){
+  var map = {}, order = [];
+  (list || []).forEach(function(m){
+    var key = baseName(m.name) + '|' + String(m.phone4 || '');
+    if (!order.length || order.indexOf(key) < 0) order.push(key);
+    map[key] = m;                     // 같은 사람이 다시 냈으면 나중 제출로 갱신
+  });
+  var used = {}, out = [];
+  order.forEach(function(k){
+    var m = map[k], base = baseName(m.name), n = (used[base] || 0) + 1;
+    used[base] = n;
+    out.push({ name: n > 1 ? base + n : m.name, gender: m.gender, level: m.level,
+               intensity: m.intensity, phone4: m.phone4, partner: m.partner, after: m.after });
+  });
+  return out;
+}
+
 /* ---------- 실시간 현황 (공개 응답 시트) ---------- */
 function sheetIdFrom(){
   try {
@@ -484,7 +505,7 @@ function sheetIdFrom(){
     if (q){ try { localStorage.setItem(LIVE_KEY, q.trim()); } catch(e){} return q.trim(); }
   } catch(e){}
   try { var s = localStorage.getItem(LIVE_KEY); if (s) return s; } catch(e){}
-  return LIVE_SHEET || '';
+  return LIVE_SHEET || DEFAULT_SHEET_ID;
 }
 function csvRows(text){
   var rows = [], row = [], cur = '', q = false;
@@ -528,7 +549,7 @@ function rowsToMembers(text){
       after: ai >= 0 ? String(cells[ai] || '').trim() : ''
     });
   }
-  return out;
+  return dedupeMembers(out);
 }
 function renderLive(list){
   liveMembers = list;
