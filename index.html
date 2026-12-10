@@ -1374,17 +1374,23 @@ function fillQueue(goal){
   return added;
 }
 
-/* 경기 종료 */
+/* 경기 종료 — 잘못 투입해 바로 내린 경기는 게임 수에 넣지 않는다(5분 미만) */
+var MIN_GAME_SEC = 300;          // 경기 경과 5분(300초) 이상일 때만 게임 수 +1
 function endCourt(idx){
   var m = state.courts[idx];
   if (!m) return;
   pushUndo();
   var t = now();
   var ids = m.teamA.concat(m.teamB);
-  var counted = m.countGame !== false;
+  var elapsedSec = Math.max(0, Math.floor((t - (m.startedAt || t)) / 1000));
+  var tooShort = elapsedSec < MIN_GAME_SEC;        // 0~299초: 게임 수 변동 없음
+  var excluded = m.countGame === false;            // 이벤트 '게임 수 제외'
+  var counted = !tooShort && !excluded;
+  var countLabel = excluded ? '게임 수 제외' : (tooShort ? '게임 수 변동 없음 (5분 미만)' : '게임 수 +1');
   ids.forEach(function(id){
     var p = P(id);
     if (!p) return;
+    if (tooShort) return;      // 5분 미만은 취소·재배정으로 보고 게임 수·연속경기 쿨타임·파트너 이력 모두 건드리지 않는다
     var mates = m.teamA.indexOf(id) >= 0 ? m.teamA : m.teamB;
     var opps = m.teamA.indexOf(id) >= 0 ? m.teamB : m.teamA;
     if (counted) p.games += 1;
@@ -1394,6 +1400,7 @@ function endCourt(idx){
   });
   state.history.push({
     id: uid('h'), court: idx+1, at: t, event: !!m.event, counted: counted,
+    short: tooShort, elapsedSec: elapsedSec,
     teamA: m.teamA.slice(), teamB: m.teamB.slice(), startedAt: m.startedAt
   });
   if (state.history.length > 200) state.history = state.history.slice(-200);
@@ -1408,9 +1415,9 @@ function endCourt(idx){
   save(); render();
   if (filled >= 0){
     var nm = state.courts[filled].teamA.map(function(id){ return P(id).name; }).join('·');
-    toast('경기 종료 · ' + (counted ? '게임 수 +1' : '게임 수 제외') + ' → 대기열 1순위 ' + nm + ' 코트 ' + (filled+1) + ' 입장', {undo: undoLast, ms: 6000, kind:'ok'});
+    toast('경기 종료 · ' + countLabel + ' → 대기열 1순위 ' + nm + ' 코트 ' + (filled+1) + ' 입장', {undo: undoLast, ms: 6000, kind:'ok'});
   } else {
-    toast('경기 종료 · ' + (counted ? '게임 수 +1' : '게임 수 제외') + ' · 4명 대기 명단 복귀', {undo: undoLast, ms: 5000});
+    toast('경기 종료 · ' + countLabel + ' · 4명 대기 명단 복귀', {undo: undoLast, ms: 5000});
   }
 }
 
@@ -1419,6 +1426,8 @@ function confirmEndCourt(idx){
   var m = state.courts[idx];
   if (!m) return;
   var nm = function(ids){ return ids.map(function(id){ return esc(P(id) ? P(id).name : '?'); }).join(' · '); };
+  var elapsedSec = Math.max(0, Math.floor((now() - (m.startedAt || now())) / 1000));
+  var tooShort = elapsedSec < MIN_GAME_SEC;
   var html =
     '<div style="display:flex;flex-direction:column;gap:10px">' +
       '<div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);padding:13px 10px">' +
@@ -1427,9 +1436,10 @@ function confirmEndCourt(idx){
         '<div style="font-size:16px;font-weight:800;color:var(--ink)">' + nm(m.teamB) + '</div>' +
       '</div>' +
       '<div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--ink2)">' +
-        '<span>⏱ 경과 <b style="color:var(--ink)">' + fmtElapsed(now() - m.startedAt) + '</b></span>' +
+        '<span style="word-break:keep-all;text-align:center">⏱ 경과 <b style="color:var(--ink)">' + fmtElapsed(elapsedSec * 1000) + '</b>' +
+          (m.countGame === false ? ' · 게임 수 제외'
+            : (tooShort ? '<br>5분 미만이라 게임 수에 포함되지 않아요' : ' · 게임 수 +1')) + '</span>' +
         (m.event ? '<span>⚡ 이벤트 경기</span>' : '') +
-        '<span>' + (m.countGame === false ? '게임 수 제외' : '게임 수 +1') + '</span>' +
       '</div>' +
       '<p class="note" style="margin:0;text-align:center">' +
         (state.feedMode === 'auto' && state.queue.length
@@ -2650,7 +2660,7 @@ function exportHistory(){
       d.getFullYear() + '-' + two(d.getMonth()+1) + '-' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes()),
       h.court,
       h.event ? '이벤트' : (MODE_LABEL[h.mode] || '경기'),
-      h.counted ? '포함' : '제외',
+      h.short ? '제외(5분 미만)' : (h.counted ? '포함' : '제외'),
       h.teamA.map(function(id){ return P(id) ? P(id).name : '?'; }).join(' / '),
       h.teamB.map(function(id){ return P(id) ? P(id).name : '?'; }).join(' / ')
     ]);
@@ -2994,7 +3004,7 @@ function openHistory(){
     var d = new Date(x.at);
     var hh = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
     return '<li>' + hh + ' · 코트 ' + x.court + (x.event ? ' ⚡' : '') + ' — ' + names(x.teamA) + ' vs ' + names(x.teamB) +
-      (x.counted ? '' : ' <span style="color:var(--ink3)">(게임수 제외)</span>') + '</li>';
+      (x.counted ? '' : ' <span style="color:var(--ink3)">' + (x.short ? '(5분 미만·게임수 제외)' : '(게임수 제외)') + '</span>') + '</li>';
   }).join('') + '</ul></div>' : '<p class="note">아직 종료된 경기가 없어요.</p>';
   openModal({ title:'최근 종료 기록', sub:'최근 40건 (최신 순)', wide:true, body:html, actions:[{ label:'닫기', kind:'ghost' }] });
 }
