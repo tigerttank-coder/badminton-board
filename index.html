@@ -191,18 +191,18 @@ h1,h2,h3,p{margin:0}
 }
 .court.live{background:var(--greenL); border-color:#10b981}
 .court.ev{background:var(--purpleL); border-color:#a78bfa}
-.ch{display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--ink2); font-weight:700}
-.cnum{font-size:13.5px; font-weight:900; color:#fff; background:var(--green); padding:2px 9px; border-radius:7px; letter-spacing:-.2px; white-space:nowrap; line-height:1.35}
+.ch{display:flex; align-items:center; gap:4px; font-size:11.5px; color:var(--ink2); font-weight:700}
+.cnum{font-size:13px; font-weight:900; color:#fff; background:var(--green); padding:2px 8px; border-radius:7px; letter-spacing:-.2px; white-space:nowrap; line-height:1.35}
 .court.empty .cnum{background:#64748b}
 .court.ev .cnum{background:var(--purple)}
-.livedot{width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 0 0 rgba(14,159,90,.5); animation:pulse 1.9s infinite}
+.livedot{width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 0 0 rgba(14,159,90,.5); animation:pulse 1.9s infinite; flex:0 0 auto}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(14,159,90,.45)}70%{box-shadow:0 0 0 6px rgba(14,159,90,0)}100%{box-shadow:0 0 0 0 rgba(14,159,90,0)}}
-.et{margin-left:auto; font-variant-numeric:tabular-nums; font-weight:900; color:var(--greenD); font-size:12.5px; letter-spacing:.2px}
+.et{margin-left:auto; font-variant-numeric:tabular-nums; font-weight:900; color:var(--greenD); font-size:14.5px; letter-spacing:-.2px; white-space:nowrap}
 .et.warn{color:var(--amber)}
 .et.late{color:var(--red)}
 .end{
-  font-family:inherit; font-size:11.5px; font-weight:800; color:var(--red); background:#fff;
-  border:1.5px solid #f0b3ac; border-radius:7px; padding:3px 8px; cursor:pointer; letter-spacing:-.2px;
+  font-family:inherit; font-size:13px; font-weight:900; color:var(--red); background:#fff;
+  border:1.5px solid #f0b3ac; border-radius:7px; padding:4px 10px; cursor:pointer; letter-spacing:-.2px; white-space:nowrap; line-height:1.25;
 }
 .end:hover{background:var(--redL)}
 @media (prefers-color-scheme: dark){
