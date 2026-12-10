@@ -130,6 +130,7 @@ h1,p{margin:0}
 .pick.g2{grid-template-columns:1fr 1fr}
 .pick.g3{grid-template-columns:repeat(3,1fr)}
 .pick.g5{grid-template-columns:repeat(5,1fr)}
+.pick.g6{grid-template-columns:repeat(6,1fr)}
 .opt{
   appearance:none; min-height:35px; height:35px; padding:5px 8px;
   background:var(--card); border:1.3px solid var(--line); border-radius:9px;
@@ -153,10 +154,12 @@ h1,p{margin:0}
   display:inline-grid; place-items:center; min-width:20px; height:20px; padding:0 5px;
   border-radius:6px; font-size:11.5px; font-weight:900; line-height:1;
 }
+.lv-s{background:#ede9fe; color:#5b21b6; box-shadow:inset 0 0 0 1.3px #c4b5fd}
 .lv-a{background:#f6d8d8; color:#b91c1c}
 .lv-b{background:#fbe6c4; color:#b45309}
 .lv-c{background:#fcf0c0; color:#a16207}
 .lv-d{background:#fde0c8; color:#c2410c}
+.lv-e{background:#eef1f5; color:#475467}
 .pick.level .opt[aria-pressed="true"]{
   background:var(--gL); border-color:var(--gB); color:var(--gT);
 }
@@ -371,12 +374,13 @@ h1,p{margin:0}
 
     <div class="q">
       <span class="ql" id="lbLevel">3. 급수 <em>*필수</em></span>
-      <div class="pick g5 level" role="group" aria-labelledby="lbLevel">
+      <div class="pick g6 level" role="group" aria-labelledby="lbLevel">
+        <button type="button" class="opt" data-group="level" data-val="S" aria-pressed="false" aria-label="S조 (최상위 급수)"><span class="lv-badge lv-s">S</span></button>
         <button type="button" class="opt" data-group="level" data-val="A" aria-pressed="false"><span class="lv-badge lv-a">A</span></button>
         <button type="button" class="opt" data-group="level" data-val="B" aria-pressed="false"><span class="lv-badge lv-b">B</span></button>
         <button type="button" class="opt" data-group="level" data-val="C" aria-pressed="false"><span class="lv-badge lv-c">C</span></button>
         <button type="button" class="opt" data-group="level" data-val="D" aria-pressed="false"><span class="lv-badge lv-d">D</span></button>
-        <button type="button" class="opt" data-group="level" data-val="초심" aria-pressed="false">🌱 초심</button>
+        <button type="button" class="opt" data-group="level" data-val="E" aria-pressed="false" aria-label="E조 (초심)"><span class="lv-badge lv-e">E</span></button>
       </div>
     </div>
 
@@ -469,7 +473,7 @@ var ENTRY = {
   name:      'entry.1434472592',
   phone4:    'entry.1360101842',
   gender:    'entry.1040425022',
-  level:     'entry.673028496',
+  level:     'entry.1544609472',
   intensity: 'entry.1683039189',
   partner:   'entry.361339880',
   dues:      'entry.1344007753',
@@ -600,6 +604,15 @@ function csvRows(text){
   if (cur !== '' || row.length){ row.push(cur); rows.push(row); }
   return rows;
 }
+/* 급수 표기 정리 — S·A·B·C·D·E. 옛 표기(초심·입문 등)와 'S조'·'3급' 같은 표기도 받아준다. */
+function normLv(v){
+  var s = String(v == null ? '' : v).trim();
+  var u = s.toUpperCase().replace(/\s*조\s*$/, '').replace(/\s*급\s*$/, '').trim();
+  if (u === 'S' || /^S[0-9]$/.test(u)) return 'S';
+  if (u === 'A' || u === 'B' || u === 'C' || u === 'D' || u === 'E') return u;
+  if (/초심|입문|왕초|비기너|BEGINNER/i.test(s)) return 'E';
+  return s;
+}
 function rowsToMembers(text){
   if (!text || /^\s*<(!doctype|html)/i.test(text)) return null;
   var rows = csvRows(text);
@@ -618,7 +631,7 @@ function rowsToMembers(text){
     out.push({
       name: name,
       gender: gi >= 0 ? (/여/.test(cells[gi] || '') ? '여' : '남') : '',
-      level: li >= 0 ? String(cells[li] || '').trim() : '',
+      level: li >= 0 ? normLv(cells[li]) : '',
       intensity: ii >= 0 ? String(cells[ii] || '').trim() : '',
       phone4: pi >= 0 ? String(cells[pi] || '').replace(/[^0-9]/g, '').slice(-4) : '',
       partner: ti >= 0 ? String(cells[ti] || '').trim() : '',
@@ -632,7 +645,7 @@ function renderLive(list){
   $('#liveTotal').textContent = String(list.length);
   var male = list.filter(function(m){ return m.gender !== '여'; }).length;
   var female = list.length - male;
-  var LV = ['A','B','C','D','초심'];
+  var LV = ['S','A','B','C','D','E'];
   var levels = LV.map(function(l){
     var c = list.filter(function(m){ return m.level === l; }).length;
     return c ? l + ' ' + c : '';
