@@ -407,8 +407,9 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
   background:var(--panel); border:1px solid var(--line2); border-radius:999px; padding:1px 5px;
 }
 .mfix-hint{font-size:10.5px; font-weight:700; color:var(--ink3); letter-spacing:-.2px; line-height:1.35; min-height:14px}
-.mfix-acts{display:grid; grid-template-columns:auto 1fr 1fr; gap:5px}
-.mfix-acts .btn{justify-content:center; padding:9px 6px; font-size:12px}
+.mfix-acts{display:grid; grid-template-columns:auto 1fr; gap:7px}
+.mfix-acts .btn{justify-content:center; padding:10px 12px; font-size:13px}
+.mfix-acts .btn.primary{font-size:14.5px; font-weight:900}
 @media (prefers-color-scheme: dark){ .mslot{border-color:#2c4058} }
 
 /* ---------- 토스트 ---------- */
@@ -671,8 +672,7 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
       <div class="mfix-hint" id="mfixHint">대기 명단에서 4명을 누르면 A1→A2→B1→B2에 차례로 들어갑니다.</div>
       <div class="mfix-acts">
         <button class="btn" type="button" data-act="selClear">초기화</button>
-        <button class="btn" type="button" data-act="selQueue">대기열 등록</button>
-        <button class="btn primary" type="button" data-act="selCourt">빈 코트 투입</button>
+        <button class="btn primary" type="button" data-act="selQueue">게임 등록</button>
       </div>
     </section>
 
@@ -1330,12 +1330,10 @@ function renderSelection(){
   if (hint){
     if (total === 0) hint.textContent = '대기 명단에서 4명을 누르면 A1→A2→B1→B2에 차례로 들어갑니다.';
     else if (total < 4) hint.innerHTML = '<b>' + total + '명</b> 선택 — ' + (4 - total) + '명 더 고르세요.';
-    else hint.innerHTML = '<b>팀 A 2명 · 팀 B 2명</b> 준비됨 — 등록하거나 빈 코트에 넣으세요.';
+    else hint.innerHTML = '<b>팀 A 2명 · 팀 B 2명</b> 준비됨 — <b>게임 등록</b>을 누르세요.';
   }
   var qBtn = $('#mfix .btn[data-act="selQueue"]');
-  var cBtn = $('#mfix .btn[data-act="selCourt"]');
   if (qBtn) qBtn.disabled = total !== 4;
-  if (cBtn) cBtn.disabled = total !== 4 || !state.courts.some(function(m){ return !m; });
 }
 function togglePlayerSel(id){
   var at = slotIndexOf(id);
@@ -3067,7 +3065,7 @@ function openHelp(){
       '<li>코트를 <b>꾹 누르면(우클릭)</b> 실수로 넣은 경기를 취소할 수 있어요.</li></ul>' +
       '<b>② 왼쪽 — 실시간 대기 명단</b>' +
       '<ul><li>지금 <b>뛸 수 있는 사람만</b> 보입니다. 코트에 있거나 대기열에 들어간 사람은 자동으로 빠져요.</li>' +
-      '<li>카드에서 <b>4명을 차례로 누르면</b> 오른쪽 <b>수동 매칭 2×2 박스</b>(A1·A2 vs B1·B2)에 차례로 차고, <b>[대기열 등록]</b> 또는 <b>[빈 코트 투입]</b>을 누릅니다.</li>' +
+      '<li>카드에서 <b>4명을 차례로 누르면</b> 오른쪽 <b>수동 매칭 2×2 박스</b>(A1·A2 vs B1·B2)에 차례로 차고, 녹색 <b>[게임 등록]</b>을 누릅니다.</li>' +
       '<li>카드를 <b>꾹 누르면(우클릭)</b> <b>휴식 · 퇴장 · 정보 수정</b> 메뉴가 열립니다. 휴식·퇴장한 사람은 아래 서랍에서 <b>[복귀]</b>.</li>' +
       '<li>필터(성별·급수·강도)와 정렬(게임 수 적은 순 등)은 보기만 바꿔요.</li></ul>' +
       '<b>③ 오른쪽 — 매칭 대기열</b>' +
