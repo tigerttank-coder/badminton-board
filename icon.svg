@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="배드민턴 게임보드">
+  <title>배드민턴 게임보드</title>
+  <rect width="512" height="512" rx="113" ry="113" fill="#0b1b2b"/>
+  <!-- 깃털 부채 -->
+  <path d="M212.5 320 L125.4 102 L386.6 102 L299.5 320 Z" fill="#f2f7fb"/>
+  <path d="M212.5 320 L125.4 102 L165 102 L232 320 Z" fill="#ffffff"/>
+  <path d="M299.5 320 L386.6 102 L347 102 L280 320 Z" fill="#ffffff"/>
+  <path d="M256 320 L256 102" stroke="#c8d6e4" stroke-width="3"/>
+  <path d="M234 320 L196 102" stroke="#c8d6e4" stroke-width="3"/>
+  <path d="M278 320 L316 102" stroke="#c8d6e4" stroke-width="3"/>
+  <!-- 깃 끝 그린 밴드 -->
+  <path d="M123 104 L389 104" stroke="#0e9f5a" stroke-width="12" stroke-linecap="round"/>
+  <!-- 코르크 -->
+  <ellipse cx="256" cy="358" rx="69" ry="69" fill="#ffffff"/>
+  <path d="M187 358 a69 69 0 0 0 138 0 a69 42 0 0 1 -138 0 Z" fill="#e2eef8"/>
+  <!-- 스매시 모션 라인 -->
+  <path d="M90 155 L62 138" stroke="#0e9f5a" stroke-width="11" stroke-linecap="round"/>
+  <path d="M82 197 L40 170" stroke="#0e9f5a" stroke-width="11" stroke-linecap="round"/>
+</svg>
