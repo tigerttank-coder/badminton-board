@@ -2234,37 +2234,53 @@ function fillPrintHead(){
 }
 
 /* ------------------------------ 참가 신청서 링크 ------------------------------ */
+var PUBLIC_SURVEY = 'https://tigerttank-coder.github.io/badminton-board/survey.html';
+function surveyUrl(){
+  var base;
+  if (/^https?:$/.test(location.protocol)){
+    try { base = new URL('survey.html', location.href).href; } catch(e){ base = PUBLIC_SURVEY; }
+  } else {
+    base = PUBLIC_SURVEY;   // 미니앱·파일로 열었을 때는 공개 주소를 알려 준다
+  }
+  return base + (state.meeting ? '?title=' + encodeURIComponent(state.meeting) : '');
+}
 function openSurveyLink(){
-  var url = 'survey.html';
-  try {
-    url = new URL('survey.html', location.href).href + (state.meeting ? '?title=' + encodeURIComponent(state.meeting) : '');
-  } catch(e){}
+  var url = surveyUrl();
   var body = document.createElement('div');
   body.innerHTML =
     '<p class="note">카톡·문자로 보낼 <b>참가 신청 주소</b>입니다. 회원이 이 주소에서 신청하면 구글 폼·시트에 쌓이고, 보드의 <b>[시트 연동]</b>으로 불러오면 <b>출석 대기</b>에 뜽니다.</p>' +
     (state.meeting ? '<p class="note" style="margin-top:4px">지금 모임 이름 <b>' + esc(state.meeting) + '</b> 이(가) 설문 맨 위에 같이 보입니다.</p>' :
       '<p class="note" style="margin-top:4px">설정 → <b>모임 이름</b>을 넣어 두면 이 주소로 설문을 열었을 때 맨 위에 그 이름이 나옵니다.</p>') +
     '<div class="field" style="margin-top:10px"><label>참가 신청 주소</label>' +
-      '<input id="svUrl" readonly value="' + esc(url) + '"></div>' +
-    '<p class="note" style="margin-top:2px">아래 <b>[주소 복사]</b>를 누르거나 입력칸을 길게 눌러 복사하세요.</p>';
-  openModal({
+      '<input id="svUrl" readonly value="' + esc(url) + '" style="user-select:text; -webkit-user-select:text"></div>' +
+    '<p class="note" id="svHint" style="margin-top:2px">입력칸을 길게 누르면 주소를 통째로 골라 복사할 수 있어요.</p>';
+  var m = openModal({
     title:'📝 참가 신청서',
     sub:'회원에게 보낼 설문 페이지',
     wide:true,
     body: body,
     actions: [
       { label:'닫기', kind:'ghost', onClick:function(c){ c(); } },
-      { label:'주소 복사', kind:'primary', onClick:function(c, btn){
+      { label:'주소 복사', kind:'primary', onClick:function(c){
           var input = $('#svUrl', body);
-          var ok = function(){ toast('주소를 복사했어요', {kind:'ok'}); c(); };
-          var manual = function(){ try { input.focus(); input.select(); } catch(e){} toast('입력칸을 길게 눌러 복사해 주세요.'); };
+          var hint = $('#svHint', body);
+          var manual = function(msg){
+            try { input.focus(); input.select(); } catch(e){}
+            if (hint) hint.textContent = msg || '입력칸을 길게 눌러 복사해 주세요.';
+            toast(msg || '입력칸을 길게 눌러 복사해 주세요.', {ms:3200});
+          };
           if (navigator.clipboard && navigator.clipboard.writeText){
-            navigator.clipboard.writeText(url).then(ok).catch(manual);
-          } else manual();
-          void btn;
+            navigator.clipboard.writeText(url).then(function(){
+              toast('주소를 복사했어요', {kind:'ok'}); c();
+            }).catch(function(){ manual(); });
+          } else {
+            manual();
+          }
         } }
     ]
   });
+  void m;
+  setTimeout(function(){ var el = $('#svUrl', body); if (el){ try { el.focus(); el.select(); } catch(e){} } }, 80);
 }
 
 /* ------------------------------ 모임 이름 ------------------------------ */
