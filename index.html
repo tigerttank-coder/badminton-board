@@ -1737,9 +1737,9 @@ function splitRow(line){
 }
 function headerMap(cells){
   var find = function(re){ for (var i = 0; i < cells.length; i++) if (re.test(cells[i])) return i; return -1; };
-  var nm = find(/^(이름|성명|참가자|선수|name)/i);
+  var nm = find(/이름|성명|성함|참가자|선수|student name|full name|^name$/i);
   if (nm < 0) return null;
-  var map = { name: nm, gender: find(/성별|gender/i), level: find(/급수|level|실력/i), intensity: find(/강도|intensity|희망/i) };
+  var map = { name: nm, gender: find(/성별|gender|^sex$/i), level: find(/급수|level|실력|^class/i), intensity: find(/강도|intensity|희망/i) };
   if (map.gender < 0 && map.level < 0) return null;
   return map;
 }
