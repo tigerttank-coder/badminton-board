@@ -90,6 +90,10 @@ h1,h2,h3,p{margin:0}
 .tools .btn{background:rgba(255,255,255,.1); color:#fff; border:1px solid rgba(255,255,255,.16)}
 .tools .btn:hover{background:rgba(255,255,255,.18)}
 .tools .btn.icon{width:32px; padding:0; font-size:16px; font-weight:700}
+.tools .btn.voice{color:#7ff0b5; border-color:rgba(52,211,153,.42); background:rgba(16,185,129,.16)}
+.tools .btn.voice.off{color:#a9bccd; border-color:rgba(255,255,255,.16); background:rgba(255,255,255,.08)}
+.tools .btn.check b{font-variant-numeric:tabular-nums}
+.tools .btn.check.hot{color:#ffd591; border-color:rgba(251,191,36,.45); background:rgba(251,191,36,.16)}
 .selcourt{display:flex; align-items:center; gap:5px; font-size:11.5px; color:#c9d8e6; font-weight:700}
 .selcourt select{
   font-family:inherit; font-size:12px; font-weight:800; color:#fff; background:rgba(255,255,255,.1);
@@ -150,6 +154,15 @@ h1,h2,h3,p{margin:0}
 .cn .vs{font-size:9px; font-weight:800; color:var(--ink3); letter-spacing:.6px; line-height:1.1; margin:1px 0}
 .court.empty .cn{color:var(--ink3); font-weight:700; font-size:11.5px}
 .court .evbadge{font-size:9px; font-weight:800; color:var(--purple); background:#fff; border:1px solid var(--purpleB); padding:1px 4px; border-radius:5px}
+/* 코트 투입 반짝임 · 경과 초과(overtime) 경고 — 첨부 admin 보드의 flash/overtime 흡수 */
+.court.flash{animation:courtFlash 1.6s ease-out}
+@keyframes courtFlash{
+  0%{box-shadow:0 0 0 4px rgba(45,190,120,.85), 0 0 20px rgba(45,190,120,.5); background:#d9f7e4}
+  100%{box-shadow:0 0 0 0 rgba(45,190,120,0)}
+}
+.court.over{background:var(--redL); border-color:#efb9b2}
+.court.over .et{color:var(--red)}
+@media (prefers-color-scheme: dark){ .court.over{border-color:#5a2420} }
 /* 코트가 적을 때(3~4면)는 이름을 한 줄로 펼쳐 넓은 카드를 살린다 */
 @media (min-width:901px){
   .courts[data-courts="3"] .cn,.courts[data-courts="4"] .cn{display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-height:26px}
@@ -191,7 +204,7 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
   padding:9px; overflow:auto; align-content:start; min-height:0; flex:1 1 auto; overscroll-behavior:contain;
 }
 .pcard{
-  position:relative; display:grid; grid-template-columns:12px minmax(0,1fr) auto; align-items:center; gap:6px;
+  position:relative; display:grid; grid-template-columns:12px minmax(0,1fr) auto 12px; align-items:center; gap:6px;
   text-align:left; padding:6px 7px 6px 9px; background:var(--panel); border:1px solid var(--line);
   border-radius:10px; cursor:pointer; overflow:hidden; min-height:52px;
   user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
@@ -222,6 +235,8 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
   color:var(--ink2); font-variant-numeric:tabular-nums; letter-spacing:-.2px; white-space:nowrap;
 }
 .games.zero{background:var(--greenL); color:var(--greenD)}
+.pcard .more{font-size:14px; line-height:1; color:var(--ink3); font-weight:900; padding:0 1px 3px; cursor:pointer}
+.pcard .more:hover{color:var(--ink)}
 .pgrid .empty-note{grid-column:1/-1; text-align:center; color:var(--ink3); font-size:12.5px; font-weight:600; padding:28px 10px; line-height:1.7}
 
 /* 휴식·퇴장 서랍 */
@@ -241,6 +256,8 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .seg button.on.auto{color:var(--greenD)}
 .autobar{display:flex; flex-direction:column; gap:6px; padding:8px 10px; border-bottom:1px solid var(--line2); background:var(--panel2)}
 .autobar .albl{font-size:10.5px; font-weight:800; color:var(--ink3); letter-spacing:.2px; display:flex; align-items:center; gap:5px}
+.autofill{display:flex; align-items:center; gap:6px; font-size:10.5px; font-weight:800; color:var(--ink2); cursor:pointer; letter-spacing:-.2px; user-select:none}
+.autofill input{width:15px; height:15px; accent-color:var(--green); margin:0; flex:0 0 auto}
 .modes{display:grid; grid-template-columns:repeat(3,1fr); gap:5px}
 .mode{
   font-family:inherit; font-size:11.5px; font-weight:800; letter-spacing:-.3px; color:var(--ink);
@@ -393,6 +410,49 @@ body.has-sel .toastwrap{bottom:calc(86px + env(safe-area-inset-bottom))}
 .pmenu button small{font-size:10px; font-weight:600; color:var(--ink3)}
 .pmenu button:hover{background:var(--panel2)}
 
+/* 통계 */
+.statrow{display:flex; align-items:center; gap:8px; margin-bottom:7px}
+.statrow .sk{font-size:11.5px; font-weight:800; color:var(--ink2); width:64px; flex:0 0 auto}
+.statbar{flex:1; height:16px; border-radius:6px; background:var(--line2); overflow:hidden; display:flex}
+.statbar i{display:block; height:100%; background:var(--green)}
+.statbar i.m{background:var(--blue)} .statbar i.f{background:var(--pink)}
+.statbar i.a{background:#e0483a} .statbar i.b{background:#d99a00} .statbar i.c{background:#1f9d61}
+.statbar i.d{background:#3b6fd4} .statbar i.x{background:#8b98a7}
+.statbar i.hard{background:var(--amber)} .statbar i.fun{background:var(--green)}
+.statrow .sv{font-size:11.5px; font-weight:800; color:var(--ink); width:62px; text-align:right; flex:0 0 auto; font-variant-numeric:tabular-nums}
+.statgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:12px}
+.statbox{background:var(--panel2); border:1px solid var(--line2); border-radius:10px; padding:8px 9px}
+.statbox .n{font-size:19px; font-weight:900; letter-spacing:-.6px; font-variant-numeric:tabular-nums}
+.statbox .l{font-size:10.5px; font-weight:800; color:var(--ink3); margin-top:1px}
+.stath{font-size:11px; font-weight:900; color:var(--ink3); letter-spacing:.2px; margin:2px 0 8px}
+
+/* ---------- 인쇄 ---------- */
+.printhead{display:none}
+@media print{
+  @page{margin:10mm}
+  html,body{height:auto !important; overflow:visible !important; background:#fff !important; color:#000 !important; font-size:12px}
+  .top .tools,.selbar,.toastwrap,#modalRoot,.pmenu,.drawer-head .up,.mini,.end,.selcourt,.qact,.filters,.sortsel,.seg,.autobar{display:none !important}
+  .top{background:#fff !important; color:#000 !important; padding:0 0 6px; border-bottom:1.5px solid #000; display:block}
+  .top .clock,.quick{display:none !important}
+  .qchip{color:#000 !important; background:#f2f2f2 !important; border-color:#bbb !important}
+  .printhead{display:block; font-size:11px; color:#333; margin:6px 0 0}
+  .courts{grid-template-columns:repeat(3,1fr) !important; gap:6px; padding:6px 0; border:0; background:#fff}
+  .court{border:1px solid #666 !important; background:#fff !important; box-shadow:none !important; break-inside:avoid}
+  .court.over{border-color:#c00 !important; background:#fff !important}
+  .cn .tm{white-space:normal !important; overflow:visible !important; font-size:12px !important}
+  main{display:block !important; padding:6px 0 !important}
+  .panel{border:1px solid #666 !important; box-shadow:none !important; margin-bottom:8px; break-inside:auto; overflow:visible !important; max-height:none !important}
+  .pgrid,.qlist{overflow:visible !important; max-height:none !important; display:block !important}
+  .pgrid{columns:3; column-gap:8px}
+  .pcard{break-inside:avoid; border:1px solid #999 !important; margin-bottom:4px; min-height:0; padding:4px 6px}
+  .pcard .more{display:none}
+  .qcard{border:1px solid #999 !important; background:#fff !important; margin-bottom:4px}
+  .drawer{border-top:0 !important}
+  .drawer-body{display:block !important; padding:0}
+  .dchip{border:1px solid #999 !important}
+}
+
+
 /* ---------- 좁은 화면 ---------- */
 @media (max-width:900px){
   body{height:auto; min-height:100dvh; overflow:auto}
@@ -444,10 +504,15 @@ body.has-sel .toastwrap{bottom:calc(86px + env(safe-area-inset-bottom))}
     </label>
     <button class="btn" id="btnAdd">+ 선수 추가</button>
     <button class="btn" id="btnEvent">⚡ 이벤트</button>
+    <button class="btn check" id="btnCheck" title="사전 설문으로 접수된 회원을 대기 명단으로 옮깁니다">👥 출석 <b id="checkCount">0</b></button>
     <button class="btn" id="btnSheet">시트 연동</button>
+    <button class="btn voice" id="btnVoice" title="코트 입장을 음성으로 알려줍니다">🔊 음성</button>
+    <button class="btn icon" id="btnUndo" aria-label="되돌리기" title="되돌리기">↩</button>
     <button class="btn icon" id="btnMore" aria-label="설정" title="설정">⋯</button>
   </div>
 </header>
+
+<div class="printhead"><b>인강클럽 배드민턴 게임보드</b> · <span id="printDate"></span> · <span id="printSummary"></span></div>
 
 <section class="courts" id="courts" aria-label="코트 현황"></section>
 
@@ -502,6 +567,7 @@ body.has-sel .toastwrap{bottom:calc(86px + env(safe-area-inset-bottom))}
         <button class="mode" data-mode="mixedlevel">상·하위<small>급수 섞어 균형</small></button>
       </div>
       <div class="hint" id="modeHint"></div>
+      <label class="autofill"><input type="checkbox" id="chkAutoFill"> 코트가 비면 대기열을 6경기까지 자동으로 채우기</label>
     </div>
     <div class="qlist" id="queue"></div>
   </aside>
@@ -570,6 +636,48 @@ function fmtClock(d){
   var w = ['일','월','화','수','목','금','토'][d.getDay()];
   var hh = d.getHours(), mm = d.getMinutes();
   return (d.getMonth()+1) + '월 ' + d.getDate() + '일 (' + w + ')  ' + (hh<10?'0':'') + hh + ':' + (mm<10?'0':'') + mm;
+}
+
+/* ------------------------------ 음성 안내(TTS) · 코트 반짝임 ------------------------------ */
+var canSpeak = ('speechSynthesis' in window) && (typeof SpeechSynthesisUtterance === 'function');
+function voiceOn(){ return !!(state && state.settings && state.settings.voice) && canSpeak; }
+function speak(text){
+  if (!voiceOn()) return;
+  try {
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ko-KR'; u.rate = 1.02;
+    window.speechSynthesis.speak(u);
+  } catch(e){ /* 음성 실패는 화면 동작과 무관 */ }
+}
+function namesOf(ids){ return ids.map(function(id){ return P(id) ? P(id).name : ''; }).filter(Boolean).join(' '); }
+/* 코트 입장 호명 — “1번 코트, 김민수 박성호 대 이재훈 정대현 입장하세요.” */
+function announce(idx, m){
+  if (!m) return;
+  speak((idx + 1) + '번 코트, ' + namesOf(m.teamA) + ' 대 ' + namesOf(m.teamB) + ' 입장하세요.');
+}
+/* 코트가 새로 채워질 때: 초록 테두리 반짝임 + 음성 호명 */
+var flashTimers = {};
+function courtEntered(idx, m){
+  ui.flash = ui.flash || {};
+  ui.flash[idx] = now();
+  announce(idx, m);
+  clearTimeout(flashTimers[idx]);
+  flashTimers[idx] = setTimeout(function(){
+    if (ui.flash) delete ui.flash[idx];
+    renderCourts();
+  }, 1650);
+}
+function toggleVoice(){
+  if (!canSpeak){ toast('이 브라우저에서는 음성 안내를 쓸 수 없어요.', {kind:'err'}); return; }
+  state.settings.voice = !state.settings.voice;
+  save(); syncControls();
+  if (state.settings.voice){
+    toast('음성 안내를 켰어요 — 코트 입장을 소리로 읽어 줍니다', {kind:'ok', ms:3000});
+    speak('음성 안내를 켰습니다.');
+  } else {
+    toast('음성 안내를 꿼어요', {ms:2600});
+  }
 }
 
 /* ------------------------------ 상태 ------------------------------ */
@@ -672,6 +780,13 @@ function sampleState(){
     p.recent = p.recent || [];
   });
 
+  // 사전 설문으로 접수는 됐고 아직 체크인 전인 회원 예시 (상단 [👥 출석]에서 대기 명단으로)
+  var busy = {};
+  courts.forEach(function(m){ if (m) m.teamA.concat(m.teamB).forEach(function(id){ busy[id] = 1; }); });
+  queue.forEach(function(q){ q.teamA.concat(q.teamB).forEach(function(id){ busy[id] = 1; }); });
+  players.filter(function(p){ return p.status === 'idle' && !busy[p.id]; }).slice(-3)
+    .forEach(function(p){ p.status = 'pending'; });
+
   return {
     schema: SCHEMA,
     courtCount: 6,
@@ -679,6 +794,9 @@ function sampleState(){
     queue: queue,
     players: players,
     feedMode: 'auto',
+    lastMode: 'level',
+    meeting: '',
+    settings: { voice: true, autoFill: false },
     history: [],
     sheetId: '',
     ui: { sort:'games', gender:'all', level:'all', intensity:'all', drawerOpen:false }
@@ -704,6 +822,11 @@ function normalize(s){
   while (s.courts.length < s.courtCount) s.courts.push(null);
   s.courts.length = s.courtCount;
   s.feedMode = s.feedMode === 'manual' ? 'manual' : 'auto';
+  s.lastMode = MODE_LABEL[s.lastMode] ? s.lastMode : 'level';
+  if (typeof s.meeting !== 'string') s.meeting = '';
+  s.settings = s.settings || {};
+  if (typeof s.settings.voice !== 'boolean') s.settings.voice = true;
+  if (typeof s.settings.autoFill !== 'boolean') s.settings.autoFill = false;
   if (!Array.isArray(s.history)) s.history = [];
   s.ui = s.ui || {};
   s.ui.sort = s.ui.sort || 'games';
@@ -716,7 +839,7 @@ function normalize(s){
     p.intensity = p.intensity === '즐겜' ? '즐겜' : '빡겜';
     p.games = parseInt(p.games,10) || 0;
     p.phone4 = normPhone4(p.phone4);
-    p.status = (p.status === 'rest' || p.status === 'away') ? p.status : 'idle';
+    p.status = (p.status === 'rest' || p.status === 'away' || p.status === 'pending') ? p.status : 'idle';
     p.recent = Array.isArray(p.recent) ? p.recent : [];
     return p;
   });
@@ -752,6 +875,12 @@ function toast(msg, opt){
   }
   wrap.appendChild(el);
   while (wrap.children.length > 3) wrap.removeChild(wrap.firstChild);
+  if (opt.action){
+    var ab = document.createElement('button');
+    ab.textContent = opt.action.label;
+    ab.onclick = function(){ try { opt.action.onClick(); } catch(e){} el.remove(); };
+    el.appendChild(ab);
+  }
   setTimeout(function(){
     el.classList.add('out');
     setTimeout(function(){ if (el.parentNode) el.remove(); }, 260);
@@ -765,7 +894,7 @@ function pushUndo(){
 }
 function undoLast(){
   var s = undoStack.pop();
-  if (!s) return;
+  if (!s){ toast('되돌릴 기록이 없어요.'); return; }
   state = normalize(JSON.parse(s));
   rebuildIndex();
   clearSel();
@@ -857,7 +986,10 @@ function renderCourts(){
     }
     var a = m.teamA.map(function(id){ return P(id) ? P(id).name : '?'; }).join(' <em>·</em> ');
     var b = m.teamB.map(function(id){ return P(id) ? P(id).name : '?'; }).join(' <em>·</em> ');
-    return '<div class="court live' + (m.event ? ' ev' : '') + '" data-court="' + i + '">' +
+    var mins = Math.floor((now() - m.startedAt) / 60000);
+    var over = mins >= 15;
+    var flash = !!(ui.flash && ui.flash[i] && (now() - ui.flash[i]) < 1700);
+    return '<div class="court live' + (m.event ? ' ev' : '') + (over ? ' over' : '') + (flash ? ' flash' : '') + '" data-court="' + i + '">' +
       '<div class="ch">' +
         '<span class="cnum">코트 ' + n + '</span>' +
         (m.event ? '<span class="evbadge">⚡이벤트</span>' : '<span class="livedot"></span>') +
@@ -875,17 +1007,24 @@ function renderQuick(){
   var playing = courtMatches().reduce(function(s,m){ return s + m.teamA.length + m.teamB.length; }, 0);
   var rest = state.players.filter(function(p){ return p.status==='rest'; }).length;
   var away = state.players.filter(function(p){ return p.status==='away'; }).length;
+  var pending = state.players.filter(function(p){ return p.status==='pending'; }).length;
   var html =
     '<span class="qchip live"><b>코트 ' + courtMatches().length + '/' + state.courts.length + '</b></span>' +
     '<span class="qchip">경기 <b>' + playing + '명</b></span>' +
     '<span class="qchip">대기 <b>' + avail + '명</b></span>' +
     '<span class="qchip">대기열 <b>' + state.queue.length + '팀</b></span>' +
     '<span class="qchip">전체 <b>' + state.players.length + '명</b></span>' +
+    (pending ? '<span class="qchip">출석 대기 <b>' + pending + '</b></span>' : '') +
     (rest ? '<span class="qchip">휴식 <b>' + rest + '</b></span>' : '') +
     (away ? '<span class="qchip">퇴장 <b>' + away + '</b></span>' : '');
   $('#quickStats').innerHTML = html;
   $('#waitCount').textContent = String(avail);
   $('#queueCount').textContent = String(state.queue.length);
+  var cc = $('#checkCount');
+  if (cc){
+    cc.textContent = String(pending);
+    $('#btnCheck').classList.toggle('hot', pending > 0);
+  }
 }
 
 function matchFilter(p){
@@ -927,6 +1066,7 @@ function renderWaiting(){
         '<span class="it' + (p.intensity === '빡겜' ? ' hard' : '') + '">' + esc(p.intensity) + '</span></span>' +
       '</span>' +
       '<span class="games' + (p.games === 0 ? ' zero' : '') + '">' + p.games + '<span style="font-size:8.5px;font-weight:700">게임</span></span>' +
+      '<span class="more" data-more="' + p.id + '" title="휴식・퇴장・정보 수정">⋯</span>' +
     '</button>';
   }).join('');
 }
@@ -1006,6 +1146,15 @@ function syncControls(){
   }
   cs.value = String(state.courtCount);
   $('#sortSel').value = state.ui.sort;
+  var vb = $('#btnVoice');
+  if (vb){
+    var von = !!state.settings.voice && canSpeak;
+    vb.innerHTML = von ? '🔊 음성' : '🔇 음성';
+    vb.classList.toggle('off', !von);
+    vb.title = von ? '코트 입장 음성 안내 켜짐 — 눌러서 끄기' : '코트 입장 음성 안내 꺼짐 — 눌러서 켜기';
+  }
+  var af = $('#chkAutoFill');
+  if (af) af.checked = !!state.settings.autoFill;
   $$('#filters .fgrp').forEach(function(g){
     var key = g.dataset.filter;
     $$('.chip', g).forEach(function(c){ c.classList.toggle('on', c.dataset.v === state.ui[key]); });
@@ -1078,6 +1227,8 @@ function injectToCourt(qid, courtIdx){
   if (state.courts[idx]){ toast('그 코트는 이미 경기 중이에요.', {kind:'err'}); return false; }
   state.queue.splice(qi, 1);
   state.courts[idx] = courtFromQueueItem(q);
+  courtEntered(idx, state.courts[idx]);
+  if (state.settings.autoFill) fillQueue(6);
   save(); render();
   toast('코트 ' + (idx+1) + '에 투입했어요.', {kind:'ok'});
   return true;
@@ -1109,11 +1260,30 @@ function reconcile(){
   for (var i=0;i<state.courts.length;i++){
     if (!state.courts[i] && state.queue.length){
       state.courts[i] = courtFromQueueItem(state.queue.shift());
+      courtEntered(i, state.courts[i]);
       moved = true;
     }
   }
   if (moved){ save(); render(); }
   return moved;
+}
+
+/* 대기열을 goal경기까지 자동으로 채운다 (첨부 admin 보드의 “6경기 미만 자동 보충”) */
+function fillQueue(goal){
+  if (!state.settings || !state.settings.autoFill) return 0;
+  var target = goal || 6, added = 0, guard = 0;
+  while (state.queue.length < target && guard++ < 12){
+    var r = generateMatch(state.lastMode || 'level');
+    if (r.error) break;
+    state.queue.push({
+      id: uid('q'),
+      teamA: r.A.map(function(p){ return p.id; }),
+      teamB: r.B.map(function(p){ return p.id; }),
+      mode: state.lastMode || 'level', event:false, countGame:true, createdAt: now()
+    });
+    added++;
+  }
+  return added;
 }
 
 /* 경기 종료 */
@@ -1143,8 +1313,10 @@ function endCourt(idx){
   var filled = -1;
   if (state.feedMode === 'auto' && state.queue.length){
     state.courts[idx] = courtFromQueueItem(state.queue.shift());
+    courtEntered(idx, state.courts[idx]);
     filled = idx;
   }
+  if (state.settings.autoFill) fillQueue(6);
   save(); render();
   if (filled >= 0){
     var nm = state.courts[filled].teamA.map(function(id){ return P(id).name; }).join('·');
@@ -1299,6 +1471,7 @@ function generateMatch(mode){
 function runAutoMatch(mode){
   var r = generateMatch(mode);
   if (r.error){ toast(r.error, {kind:'err', ms:3200}); return; }
+  state.lastMode = mode;
   var item = addMatchToQueue({ teamA:r.A, teamB:r.B, mode:mode, event:false, countGame:true });
   var names = r.A.map(function(p){ return p.name; }).join('·') + ' vs ' + r.B.map(function(p){ return p.name; }).join('·');
   reconcile();
@@ -1588,6 +1761,7 @@ function openEventModal(){
           if (idx < 0){ toast('빈 코트가 없어요.', {kind:'err'}); return; }
           state.courts[idx] = { teamA:m.teamA.map(function(p){return p.id;}), teamB:m.teamB.map(function(p){return p.id;}),
                                 startedAt: now(), event:true, countGame:countGame, mode:'event' };
+          courtEntered(idx, state.courts[idx]);
           save(); render(); c();
           toast('이벤트 경기를 코트 ' + (idx+1) + '에 넣었어요 ⚡', {kind:'ok'});
         } },
@@ -1632,7 +1806,9 @@ function importRows(rows){
     }
     var nm = uniqueName(r.name, taken);
     if (nm !== r.name) renamed++;
-    state.players.push(makePlayer({ name: nm, phone4: normPhone4(r.phone4), gender: r.gender, level: r.level, intensity: r.intensity, games: 0 }));
+    var np = makePlayer({ name: nm, phone4: normPhone4(r.phone4), gender: r.gender, level: r.level, intensity: r.intensity, games: 0 });
+    np.status = 'pending';   // 사전 설문으로 접수된 사람 — 상단 [👥 출석]에서 체크인
+    state.players.push(np);
     taken[nm] = 1;
     known.push({ name: nm, phone4: r.phone4 });
     added++;
@@ -1641,16 +1817,28 @@ function importRows(rows){
   return { added: added, dup: dup, renamed: renamed };
 }
 function importMsg(res){
-  var s = res.added + '명 추가';
+  var s = res.added + '명 출석 대기로 추가';
   if (res.dup) s += ' · 중복 ' + res.dup + '명 제외';
   if (res.renamed) s += ' · 동명이인 ' + res.renamed + '명은 뒤에 번호 붙임';
   return s;
+}
+/* 가져온 뒤 알림 — [모두 출석]을 누르면 바로 대기 명단으로 */
+function importAfter(res, src){
+  toast((src ? src + ' ' : '') + importMsg(res), {
+    kind:'ok', ms:5200,
+    action: res.added ? { label:'모두 출석', onClick:function(){
+      var n = checkInAll();
+      save(); render();
+      toast(n + '명을 대기 명단으로 옮겼어요', {kind:'ok'});
+    } } : null
+  });
 }
 
 function openSheetModal(){
   var body = document.createElement('div');
   body.innerHTML =
     '<p class="note">구글 폼 응답이 쌓인 시트의 <b>ID(주소)만 넣으면 명단을 통째로 불러옵니다.</b><br>' +
+      '새로 제출된 사람만 추가되고, 이미 명단에 있는 사람은 건너뜁니다. 들어온 사람은 <b>👥 출석 대기</b>에 쌓이니 도착하면 출석 처리해 주세요.<br>' +
       '시트 오른쪽 위 <b>[공유] → 일반 액세스 “링크가 있는 모든 사용자 · 뷰어”</b>로 되어 있어야 읽을 수 있어요. (아래 붙여넣기로도 언제든 가져올 수 있습니다)</p>' +
     '<div class="field" style="margin-top:10px"><label>구글 시트 ID 또는 주소</label>' +
       '<input id="shId" placeholder="예: 1AbC... 또는 https://docs.google.com/spreadsheets/d/..." value="' + esc(state.sheetId || '') + '"></div>' +
@@ -1676,7 +1864,7 @@ function openSheetModal(){
           if (!rows.length){ toast('읽을 수 있는 줄이 없어요.', {kind:'err'}); return; }
           var res = importRows(rows);
           c();
-          toast(importMsg(res), {kind:'ok', ms:3200});
+          importAfter(res, '');
         } }
     ]
   });
@@ -1695,7 +1883,8 @@ function openSheetModal(){
     };
     var useRows = function(rows, src){
       var out = importRows(rows);
-      done(src + ' ' + importMsg(out), 'ok');
+      done(null);
+      importAfter(out, src);
     };
     var hint = function(){
       done('공개 시트를 읽지 못했어요. [공유]가 “링크가 있는 모든 사용자”인지 확인하거나, 아래 붙여넣기로 가져와 주세요.', 'err');
@@ -1867,17 +2056,256 @@ function parseRoster(text){
   return out;
 }
 
+/* ------------------------------ 출석 체크인 (사전 설문 접수 → 대기 명단) ------------------------------ */
+function pendingIds(){
+  return state.players.filter(function(p){ return p.status === 'pending'; }).map(function(p){ return p.id; });
+}
+function checkInAll(){
+  var n = 0;
+  state.players.forEach(function(p){
+    if (p.status === 'pending'){ p.status = 'idle'; p.jo = now(); n++; }
+  });
+  return n;
+}
+function openCheckIn(){
+  var body = document.createElement('div');
+  function draw(){
+    var pend = state.players.filter(function(p){ return p.status === 'pending'; });
+    if (!pend.length){
+      body.innerHTML = '<p class="note">출석 대기 중인 회원이 없어요.<br>시트에서 새로 불러오면 이곳에 차곡차곡 쌓입니다.</p>';
+      return;
+    }
+    body.innerHTML =
+      '<p class="note" style="margin-bottom:9px"><b>' + pend.length + '명</b> 대기 중 — 도착한 회원을 눌러 주세요.</p>' +
+      '<div style="display:flex;flex-direction:column;gap:6px">' + pend.map(function(p){
+        return '<div style="display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:10px;padding:7px 9px">' +
+          '<span style="width:6px;height:28px;border-radius:4px;flex:0 0 auto;background:' + (p.gender === 'F' ? 'var(--pink)' : 'var(--blue)') + '"></span>' +
+          '<span style="min-width:0;flex:1"><b style="font-size:13.5px">' + esc(p.name) + '</b>' +
+            '<small style="display:block;color:var(--ink3);font-size:10.5px;font-weight:700">' + esc(p.level) + ' · ' + esc(p.intensity) + (p.phone4 ? ' · ' + esc(p.phone4) : '') + '</small></span>' +
+          '<button class="mini inject" data-check="' + p.id + '">출석</button>' +
+        '</div>';
+      }).join('') + '</div>';
+  }
+  body.addEventListener('click', function(e){
+    var b = e.target.closest('[data-check]');
+    if (!b) return;
+    var p = P(b.dataset.check);
+    if (!p) return;
+    p.status = 'idle'; p.jo = now();
+    save(); render(); draw();
+    toast(p.name + ' 님 출석 — 대기 명단에 올렸어요', {kind:'ok'});
+  });
+  draw();
+  openModal({
+    title:'👥 출석 대기',
+    sub:'사전 설문으로 접수된 회원입니다. 체육관에 도착한 회원을 출석 처리하면 대기 명단으로 올라갑니다.',
+    wide:true,
+    body: body,
+    actions: [
+      { label:'닫기', kind:'ghost', onClick:function(c){ c(); } },
+      { label:'전체 출석', kind:'primary', onClick:function(c){
+          var n = checkInAll();
+          save(); render(); c();
+          toast(n ? n + '명을 한번에 출석 처리했어요' : '출석 대기 중인 회원이 없어요', {kind: n ? 'ok' : ''});
+        } }
+    ]
+  });
+}
+
+/* ------------------------------ 통계 ------------------------------ */
+function statRows(items){
+  var total = items.reduce(function(s, it){ return s + it.count; }, 0) || 1;
+  return items.map(function(it){
+    var pct = it.count ? (it.count / total * 100) : 0;
+    return '<div class="statrow"><span class="sk">' + it.label + '</span>' +
+      '<span class="statbar">' + (it.count ? '<i class="' + it.cls + '" style="width:' + pct.toFixed(1) + '%"></i>' : '') + '</span>' +
+      '<span class="sv">' + it.count + '명</span></div>';
+  }).join('');
+}
+function openStats(){
+  var ps = state.players;
+  var byStatus = function(st){ return ps.filter(function(p){ return p.status === st; }).length; };
+  var playing = courtMatches().reduce(function(s, m){ return s + m.teamA.length + m.teamB.length; }, 0);
+  var queued = state.queue.reduce(function(s, q){ return s + q.teamA.length + q.teamB.length; }, 0);
+  var avail = availablePlayers().length;
+  var cnt = function(fn){ return ps.filter(fn).length; };
+  var totalGames = ps.reduce(function(s, p){ return s + (p.games || 0); }, 0);
+  var maxGames = ps.reduce(function(s, p){ return Math.max(s, p.games || 0); }, 0);
+  var today = new Date(); today.setHours(0,0,0,0);
+  var todayMatches = state.history.filter(function(h){ return h.at >= today.getTime(); }).length;
+
+  var body =
+    '<div class="statgrid">' +
+      '<div class="statbox"><div class="n">' + ps.length + '</div><div class="l">전체 회원</div></div>' +
+      '<div class="statbox"><div class="n">' + playing + '</div><div class="l">코트에서 경기 중</div></div>' +
+      '<div class="statbox"><div class="n">' + avail + '</div><div class="l">지금 대기 중</div></div>' +
+      '<div class="statbox"><div class="n">' + state.queue.length + '</div><div class="l">대기열 경기</div></div>' +
+      '<div class="statbox"><div class="n">' + todayMatches + '</div><div class="l">오늘 끝난 경기</div></div>' +
+      '<div class="statbox"><div class="n">' + totalGames + '</div><div class="l">누적 게임 수</div></div>' +
+    '</div>' +
+    '<p class="stath">성별 <span style="font-weight:700;color:var(--ink2)">· 대기열에 들어간 ' + queued + '명 포함</span></p>' +
+    statRows([
+      { label:'남', count: cnt(function(p){ return p.gender === 'M'; }), cls:'m' },
+      { label:'여', count: cnt(function(p){ return p.gender === 'F'; }), cls:'f' }
+    ]) +
+    '<p class="stath" style="margin-top:12px">급수</p>' +
+    statRows(LEVELS.map(function(l, i){
+      return { label:l, count: cnt(function(p){ return p.level === l; }), cls:['a','b','c','d','x'][i] };
+    })) +
+    '<p class="stath" style="margin-top:12px">운동 강도</p>' +
+    statRows([
+      { label:'빡겜', count: cnt(function(p){ return p.intensity === '빡겜'; }), cls:'hard' },
+      { label:'즐겜', count: cnt(function(p){ return p.intensity === '즐겜'; }), cls:'fun' }
+    ]) +
+    '<p class="stath" style="margin-top:12px">상태</p>' +
+    statRows([
+      { label:'경기 중', count: playing, cls:'c' },
+      { label:'대기열', count: queued, cls:'a' },
+      { label:'대기 명단', count: avail, cls:'c' },
+      { label:'출석 대기', count: byStatus('pending'), cls:'b' },
+      { label:'휴식', count: byStatus('rest'), cls:'b' },
+      { label:'퇴장', count: byStatus('away'), cls:'x' }
+    ]) +
+    '<p class="note" style="margin-top:12px">가장 많이 뛴 회원 <b>' + maxGames + '게임</b> · 회원당 평균 <b>' +
+      (ps.length ? (totalGames / ps.length).toFixed(1) : '0') + '게임</b></p>';
+  openModal({ title:'📊 오늘의 통계', sub:'지금 보드에 올라와 있는 명단 기준입니다.', wide:true, body: body, actions:[{ label:'닫기', kind:'ghost' }] });
+}
+
+/* ------------------------------ 내보내기 · 인쇄 ------------------------------ */
+function two(n){ return (n < 10 ? '0' : '') + n; }
+function stamp(){
+  var d = new Date();
+  return d.getFullYear() + two(d.getMonth()+1) + two(d.getDate()) + '_' + two(d.getHours()) + two(d.getMinutes());
+}
+function csvCell(v){
+  var s = String(v == null ? '' : v);
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function downloadFile(name, text){
+  try {
+    var blob = new Blob(['\ufeff' + text], { type:'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name; a.style.display = 'none';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); if (a.parentNode) a.remove(); }, 1500);
+    toast(name + ' — 저장을 시작했어요', {kind:'ok'});
+  } catch(e){ toast('내보내기에 실패했어요.', {kind:'err'}); }
+}
+function exportHistory(){
+  if (!state.history.length){ toast('아직 끝난 경기가 없어요.'); return; }
+  var rows = [['시각','코트','구분','게임수반영','팀A','팀B']];
+  state.history.forEach(function(h){
+    var d = new Date(h.at);
+    rows.push([
+      d.getFullYear() + '-' + two(d.getMonth()+1) + '-' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes()),
+      h.court,
+      h.event ? '이벤트' : (MODE_LABEL[h.mode] || '경기'),
+      h.counted ? '포함' : '제외',
+      h.teamA.map(function(id){ return P(id) ? P(id).name : '?'; }).join(' / '),
+      h.teamB.map(function(id){ return P(id) ? P(id).name : '?'; }).join(' / ')
+    ]);
+  });
+  downloadFile('배드민턴_경기기록_' + stamp() + '.csv', rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n'));
+}
+function exportRoster(){
+  if (!state.players.length){ toast('명단이 비어 있어요.'); return; }
+  var STATUS = { idle:'대기', pending:'출석 대기', rest:'휴식', away:'퇴장' };
+  var rows = [['이름','성별','급수','운동강도','게임수','상태','전화뒤4자리']];
+  state.players.forEach(function(p){
+    var st = p.status;
+    if (st === 'idle' && busyIds()[p.id]) st = '경기·대기열';
+    rows.push([p.name, p.gender === 'F' ? '여' : '남', p.level, p.intensity, p.games, STATUS[st] || st, p.phone4 || '']);
+  });
+  downloadFile('배드민턴_명단_' + stamp() + '.csv', rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n'));
+}
+function printBoard(){
+  fillPrintHead();
+  setTimeout(function(){ try { window.print(); } catch(e){} }, 80);
+}
+function fillPrintHead(){
+  var d = $('#printDate'), s = $('#printSummary');
+  if (d) d.textContent = fmtClock(new Date());
+  if (s) s.textContent = '코트 ' + courtMatches().length + '/' + state.courts.length +
+    ' · 경기 ' + courtMatches().reduce(function(n, m){ return n + m.teamA.length + m.teamB.length; }, 0) + '명' +
+    ' · 대기 ' + availablePlayers().length + '명 · 대기열 ' + state.queue.length + '경기';
+  var ph = $('.printhead b');
+  if (ph) ph.textContent = (state.meeting ? state.meeting + ' — ' : '') + '배드민턴 게임보드';
+}
+
+/* ------------------------------ 참가 신청서 링크 ------------------------------ */
+function openSurveyLink(){
+  var url = 'survey.html';
+  try {
+    url = new URL('survey.html', location.href).href + (state.meeting ? '?title=' + encodeURIComponent(state.meeting) : '');
+  } catch(e){}
+  var body = document.createElement('div');
+  body.innerHTML =
+    '<p class="note">카톡·문자로 보낼 <b>참가 신청 주소</b>입니다. 회원이 이 주소에서 신청하면 구글 폼·시트에 쌓이고, 보드의 <b>[시트 연동]</b>으로 불러오면 <b>출석 대기</b>에 뜽니다.</p>' +
+    (state.meeting ? '<p class="note" style="margin-top:4px">지금 모임 이름 <b>' + esc(state.meeting) + '</b> 이(가) 설문 맨 위에 같이 보입니다.</p>' :
+      '<p class="note" style="margin-top:4px">설정 → <b>모임 이름</b>을 넣어 두면 이 주소로 설문을 열었을 때 맨 위에 그 이름이 나옵니다.</p>') +
+    '<div class="field" style="margin-top:10px"><label>참가 신청 주소</label>' +
+      '<input id="svUrl" readonly value="' + esc(url) + '"></div>' +
+    '<p class="note" style="margin-top:2px">아래 <b>[주소 복사]</b>를 누르거나 입력칸을 길게 눌러 복사하세요.</p>';
+  openModal({
+    title:'📝 참가 신청서',
+    sub:'회원에게 보낼 설문 페이지',
+    wide:true,
+    body: body,
+    actions: [
+      { label:'닫기', kind:'ghost', onClick:function(c){ c(); } },
+      { label:'주소 복사', kind:'primary', onClick:function(c, btn){
+          var input = $('#svUrl', body);
+          var ok = function(){ toast('주소를 복사했어요', {kind:'ok'}); c(); };
+          var manual = function(){ try { input.focus(); input.select(); } catch(e){} toast('입력칸을 길게 눌러 복사해 주세요.'); };
+          if (navigator.clipboard && navigator.clipboard.writeText){
+            navigator.clipboard.writeText(url).then(ok).catch(manual);
+          } else manual();
+          void btn;
+        } }
+    ]
+  });
+}
+
+/* ------------------------------ 모임 이름 ------------------------------ */
+function openMeetingName(){
+  var body = document.createElement('div');
+  body.innerHTML =
+    '<p class="note">모임 이름을 넣으면 <b>참가 신청서 맨 위</b>와 <b>인쇄 제목</b>에 같이 나옵니다.</p>' +
+    '<div class="field" style="margin-top:8px"><label>모임 이름</label>' +
+      '<input id="mtName" maxlength="40" placeholder="예: 12월 19일 인강클럽 정기모임" value="' + esc(state.meeting || '') + '"></div>';
+  openModal({
+    title:'🏷 모임 이름',
+    sub:'설문 링크를 보낼 때 이 이름이 함께 보입니다.',
+    body: body,
+    actions: [
+      { label:'취소', kind:'ghost', onClick:function(c){ c(); } },
+      { label:'저장', kind:'primary', onClick:function(c){
+          var v = ($('#mtName', body).value || '').trim();
+          state.meeting = v; save(); render(); c();
+          toast(v ? '모임 이름을 넣었어요 — 설문 링크에도 같이 나가요' : '모임 이름을 지웠어요', {kind:'ok'});
+        } }
+    ]
+  });
+  setTimeout(function(){ var el = $('#mtName', body); if (el){ el.focus(); el.select(); } }, 60);
+}
+
 /* ------------------------------ 설정 메뉴 ------------------------------ */
 function openMoreMenu(){
   var body = document.createElement('div');
   body.innerHTML =
     '<div style="display:flex;flex-direction:column;gap:7px">' +
-      '<button class="btn" data-mo="sample" style="justify-content:flex-start">🔄 샘플 명단으로 초기화 <small style="font-weight:600;color:var(--ink3)">(24명 예시로 되돌리기)</small></button>' +
-      '<button class="btn" data-mo="empty" style="justify-content:flex-start">🧹 전체 비우기 <small style="font-weight:600;color:var(--ink3)">(빈 보드에서 시작)</small></button>' +
+      '<button class="btn" data-mo="stats" style="justify-content:flex-start">📊 오늘의 통계 <small style="font-weight:600;color:var(--ink3)">(인원·급수·경기 수)</small></button>' +
+      '<button class="btn" data-mo="print" style="justify-content:flex-start">🖨 코트·대기열 인쇄 <small style="font-weight:600;color:var(--ink3)">(종이에 붙이기)</small></button>' +
+      '<button class="btn" data-mo="expHistory" style="justify-content:flex-start">⬇ 경기 기록 내보내기 <small style="font-weight:600;color:var(--ink3)">(CSV)</small></button>' +
+      '<button class="btn" data-mo="expRoster" style="justify-content:flex-start">⬇ 명단 내보내기 <small style="font-weight:600;color:var(--ink3)">(CSV)</small></button>' +
       '<button class="btn" data-mo="sheet" style="justify-content:flex-start">📄 시트 연동 <small style="font-weight:600;color:var(--ink3)">(명단 한 번에 가져오기)</small></button>' +
-      '<button class="btn" data-mo="survey" style="justify-content:flex-start">📝 참가 신청서 <small style="font-weight:600;color:var(--ink3)">(설문 페이지 열기 · 공유 링크)</small></button>' +
+      '<button class="btn" data-mo="survey" style="justify-content:flex-start">📝 참가 신청서 <small style="font-weight:600;color:var(--ink3)">(설문 주소 복사)</small></button>' +
+      '<button class="btn" data-mo="meeting" style="justify-content:flex-start">🏷 모임 이름 <small style="font-weight:600;color:var(--ink3)">' + (state.meeting ? esc(state.meeting) : '(설문·인쇄 제목)') + '</small></button>' +
       '<button class="btn" data-mo="help" style="justify-content:flex-start">❓ 사용법 보기</button>' +
       '<button class="btn" data-mo="history" style="justify-content:flex-start">📋 최근 종료 기록 <small style="font-weight:600;color:var(--ink3)">(' + state.history.length + '건)</small></button>' +
+      '<button class="btn" data-mo="sample" style="justify-content:flex-start">🔄 샘플 명단으로 초기화 <small style="font-weight:600;color:var(--ink3)">(예시로 되돌리기)</small></button>' +
+      '<button class="btn" data-mo="empty" style="justify-content:flex-start">🧹 전체 비우기 <small style="font-weight:600;color:var(--ink3)">(빈 보드에서 시작)</small></button>' +
     '</div>' +
     '<p class="note" style="margin-top:10px;border-top:1px solid var(--line2);padding-top:9px">' +
       '기록은 이 화면에만 저장돼요(새로고침해도 유지). 코트 수·명단·대기열 모두 그대로 남습니다.</p>';
@@ -1887,10 +2315,15 @@ function openMoreMenu(){
     if (!b) return;
     var act = b.dataset.mo;
     m.close();
-    if (act === 'survey'){
-      window.open('survey.html', '_blank');
-      return;
-    }
+    if (act === 'survey'){ openSurveyLink(); return; }
+    if (act === 'meeting'){ openMeetingName(); return; }
+    if (act === 'stats'){ openStats(); return; }
+    if (act === 'print'){ printBoard(); return; }
+    if (act === 'expHistory'){ exportHistory(); return; }
+    if (act === 'expRoster'){ exportRoster(); return; }
+    if (act === 'sheet'){ openSheetModal(); return; }
+    if (act === 'help'){ openHelp(); return; }
+    if (act === 'history'){ openHistory(); return; }
     if (act === 'sample'){
       askConfirm({ title:'샘플 명단으로 초기화할까요?', body:'지금 보드의 <b>모든 경기·대기열·기록이 사라지고</b> 예시 24명으로 되돌아갑니다.', ok:'초기화', danger:true })
         .then(function(yes){
@@ -1948,6 +2381,17 @@ function openHelp(){
       '<b>⑥ 경기 종료</b>' +
       '<ul><li>[종료]를 누르면 4명이 명단으로 돌아오고 <b>게임 수 +1</b>, 파트너·상대 이력이 기록됩니다.</li>' +
       '<li>실수로 종료했다면 잠깐 뜨는 <b>[되돌리기]</b>를 누르세요.</li></ul>' +
+      '<b>⑦ 음성 안내 · 코트 반짝임</b>' +
+      '<ul><li>코트에 선수가 들어갈 때 <b>“3번 코트, 김민수 박성호 대 이재훈 정대현 입장하세요”</b>처럼 읽어 줍니다.</li>' +
+      '<li>위쪽 <b>[🔊 음성]</b>을 누르면 끄고 켤 수 있어요(끈 상태는 이 기기에 저장).</li>' +
+      '<li>입장한 코트는 <b>초록 테두리로 반짝</b>이고, 15분이 넘으면 <b>빨간 테두리</b>로 바뀍니다.</li></ul>' +
+      '<b>⑧ 출석 대기 👥</b>' +
+      '<ul><li>시트에서 불러온 사람은 바로 뛰지 않고 <b>[👥 출석]</b>에 쌓입니다. 도착한 회원을 눌러 출석 처리하세요.</li>' +
+      '<li><b>[전체 출석]</b>으로 한 번에 옮길 수도 있어요.</li></ul>' +
+      '<b>⑨ 자동 채우기 · 통계 · 인쇄 · 내보내기</b>' +
+      '<ul><li>오른쪽 <b>대기열을 6경기까지 자동으로 채우기</b>를 켜면, 코트가 빌 때마다 다음 경기를 미리 만들어 둡니다.</li>' +
+      '<li>선수 카드의 <b>⋯</b>를 눌러도 휴식·퇴장·수정 메뉴가 열립니다.</li>' +
+      '<li>설정에서 <b>오늘의 통계 · 코트·대기열 인쇄 · CSV 내보내기</b>를 쿨 수 있어요.</li></ul>' +
       '</div>',
     actions:[{ label:'알겠어요', kind:'primary' }]
   });
@@ -1985,6 +2429,8 @@ function bindEvents(){
     openPlayerMenu(el.dataset.pid, el);
   });
   $('#waiting').addEventListener('click', function(e){
+    var more = e.target.closest('[data-more]');
+    if (more){ openPlayerMenu(more.dataset.more, more); return; }
     var c = e.target.closest('.pcard');
     if (!c) return;
     if (wasCardLong()) return;
@@ -2004,6 +2450,7 @@ function bindEvents(){
     } else if (act === 'qDel'){
       pushUndo();
       var q = state.queue.splice(qi, 1)[0];
+      if (state.settings.autoFill) fillQueue(6);
       save(); render();
       var names = q.teamA.concat(q.teamB).map(function(id){ return P(id).name; }).join('·');
       toast(names + ' 대기열에서 뺐어요 — 명단 복귀', {undo: undoLast, ms:5000});
@@ -2058,6 +2505,7 @@ function bindEvents(){
       var idx2 = emptyCourtIndex();
       if (idx2 < 0){ toast('빈 코트가 없어요.', {kind:'err'}); return; }
       state.courts[idx2] = { teamA: sel.A.slice(), teamB: sel.B.slice(), startedAt: now(), event:false, countGame:true, mode:'manual' };
+      courtEntered(idx2, state.courts[idx2]);
       clearSel(); save(); render();
       toast('코트 ' + (idx2+1) + '에 바로 투입했어요.', {kind:'ok'});
     }
@@ -2105,6 +2553,23 @@ function bindEvents(){
   $('#btnEvent').addEventListener('click', openEventModal);
   $('#btnSheet').addEventListener('click', openSheetModal);
   $('#btnMore').addEventListener('click', openMoreMenu);
+  $('#btnCheck').addEventListener('click', openCheckIn);
+  $('#btnUndo').addEventListener('click', undoLast);
+  $('#btnVoice').addEventListener('click', toggleVoice);
+
+  // 대기열 자동 채우기 스위치
+  $('#chkAutoFill').addEventListener('change', function(){
+    state.settings.autoFill = this.checked;
+    if (this.checked){
+      var added = fillQueue(6);
+      save(); render();
+      toast(added ? '대기열을 ' + state.queue.length + '경기로 채웠어요 (+' + added + ')' : '대기열 자동 채우기를 켰어요',
+            {kind:'ok', ms:3000});
+    } else {
+      save(); render();
+      toast('대기열 자동 채우기를 꿼어요', {ms:2600});
+    }
+  });
 
   // 바깥 클릭 시 팝업 닫기
   document.addEventListener('pointerdown', function(e){
@@ -2119,8 +2584,11 @@ function bindEvents(){
       el.textContent = fmtElapsed(ms);
       el.classList.toggle('warn', ms > 15*60000 && ms <= 25*60000);
       el.classList.toggle('late', ms > 25*60000);
+      var card = el.closest('.court');
+      if (card) card.classList.toggle('over', ms >= 15*60000);   // 15분 넘으면 빨간 테두리
     });
   }, 1000);
+  window.addEventListener('beforeprint', fillPrintHead);
   $('#clock').textContent = fmtClock(new Date());
 }
 
@@ -2170,6 +2638,11 @@ function boot(){
   bindEvents();
   render();
   if (!loaded) save();  // 처음 한 번만 씨앗 저장
+  // 대기열 자동 채우기를 켜 둔 기기는 열 때도 6경기까지 채워 둔다
+  if (state.settings.autoFill){
+    var added = fillQueue(6);
+    if (added){ save(); render(); }
+  }
 }
 
 boot();
