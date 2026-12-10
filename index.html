@@ -101,6 +101,39 @@ h1,h2,h3,p{margin:0}
 .tools .btn.courtpick b{color:#7ff0b5; font-variant-numeric:tabular-nums; font-weight:900}
 .tools .btn.courtpick .car{font-size:9px; opacity:.8; margin-left:1px}
 .tools .btn.courtpick.open{background:rgba(16,185,129,.4); border-color:#7ff0b5}
+/* 상단 원클릭 명단 업데이트 */
+.tools .btn.refresh{color:#cfe7ff; border-color:rgba(96,165,250,.55); background:rgba(59,130,246,.22); font-size:12px; gap:4px}
+.tools .btn.refresh:hover{background:rgba(59,130,246,.34); border-color:#93c5fd}
+.tools .btn.refresh:disabled{opacity:.75; cursor:progress}
+.tools .btn.refresh.updated{animation:rfpop .5s ease-out}
+.tools .btn.refresh .sp{display:inline-block; width:11px; height:11px; border:2px solid rgba(255,255,255,.35); border-top-color:#fff; border-radius:50%; animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rfpop{0%{box-shadow:0 0 0 0 rgba(127,240,181,.7)} 100%{box-shadow:0 0 0 9px rgba(127,240,181,0)}}
+/* 상단 설문·뒷풀이 버튼 */
+.tools .btn.sv{color:#e9dcff; border-color:rgba(167,139,250,.55); background:rgba(124,58,237,.24); font-size:12px}
+.tools .btn.sv:hover{background:rgba(124,58,237,.36); border-color:#c4b5fd}
+
+/* ---------- 설문·뒷풀이 현황 ---------- */
+.svsum{display:grid; grid-template-columns:repeat(auto-fit,minmax(78px,1fr)); gap:6px; margin-bottom:10px}
+.svbox{background:var(--panel2); border:1px solid var(--line2); border-radius:11px; padding:8px 9px; min-width:0}
+.svbox .n{font-size:21px; font-weight:900; letter-spacing:-.6px; font-variant-numeric:tabular-nums; line-height:1.1}
+.svbox .l{font-size:10.5px; font-weight:800; color:var(--ink3); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.svbox.m .n{color:var(--blue)} .svbox.f .n{color:var(--pink)}
+.svbox.ok{background:var(--greenL); border-color:var(--greenB)} .svbox.ok .n{color:var(--greenD)}
+.svbox.no{background:var(--redL); border-color:#f3c9c4} .svbox.no .n{color:var(--red)}
+.svbox.mb{background:var(--amberL); border-color:#f0d9b5} .svbox.mb .n{color:var(--amber)}
+.svsec{margin-top:11px}
+.svsec h3{font-size:12px; font-weight:900; color:var(--ink2); letter-spacing:-.2px; margin:0 0 6px; display:flex; align-items:center; gap:6px}
+.svsec h3 span{font-size:10.5px; font-weight:900; color:var(--ink3); background:var(--panel2); border:1px solid var(--line2); border-radius:999px; padding:1px 7px}
+.svchips{display:flex; flex-wrap:wrap; gap:5px}
+.svchip{display:inline-flex; align-items:center; gap:5px; font-size:12.5px; font-weight:800; letter-spacing:-.3px;
+  border:1px solid var(--line); background:var(--panel); border-radius:999px; padding:4px 9px 4px 8px; max-width:100%}
+.svchip .g{width:7px; height:7px; border-radius:50%; background:var(--blue); flex:0 0 auto}
+.svchip.f .g{background:var(--pink)}
+.svchip .lv{font-size:10px; font-weight:900; color:var(--ink3)}
+.svchip .st{font-size:9.5px; font-weight:800; color:var(--ink2); background:var(--line2); border-radius:5px; padding:1px 5px; white-space:nowrap}
+.svchip.away{opacity:.7} .svchip.away .st{background:transparent; border:1px dashed var(--line); color:var(--ink3)}
+.svempty{font-size:12px; font-weight:600; color:var(--ink3); margin:0}
 .cpick{
   position:fixed; z-index:95; width:292px; background:var(--panel); border:1px solid var(--line);
   border-radius:14px; box-shadow:0 24px 50px -14px rgba(3,10,20,.6); padding:10px; animation:tin .12s ease-out;
@@ -531,7 +564,9 @@ body.has-sel .toastwrap{bottom:calc(86px + env(safe-area-inset-bottom))}
     <button class="btn" id="btnAdd">+ 선수 추가</button>
     <button class="btn" id="btnEvent">⚡ 이벤트</button>
     <button class="btn check" id="btnCheck" title="사전 설문으로 접수된 회원을 대기 명단으로 옮깁니다">👥 출석 <b id="checkCount">0</b></button>
+    <button class="btn sv" id="btnSurveySum" title="설문으로 받은 뒷풀이·희망 파트너를 한 화면에 모아 봅니다">📋 설문·뒷풀이</button>
     <button class="btn" id="btnSheet">시트 연동</button>
+    <button class="btn refresh" id="btnRefresh" title="저장된 구글 시트에서 새로 신청한 사람만 다시 불러옵니다"><span aria-hidden="true">↻</span> 명단 업데이트</button>
     <button class="btn voice" id="btnVoice" title="코트 입장을 음성으로 알려줍니다">🔊 음성</button>
     <button class="btn icon" id="btnUndo" aria-label="되돌리기" title="되돌리기">↩</button>
     <button class="btn icon" id="btnMore" aria-label="설정" title="설정">⋯</button>
@@ -1415,6 +1450,19 @@ function repeatPenalty(a, b, sameTeam){
 
 var SPLITS = [[[0,1],[2,3]], [[0,2],[1,3]], [[0,3],[1,2]]];
 
+/* 희망 파트너 가점 — 설문에서 서로(또는 한쪽만) 이름을 적어 두면 같은 팀에 묶을 때만 우선한다.
+   값은 작게 잡아 게임 수 적은 사람 우선·직전 파트너/상대 회피·연속 경기 방지·혼복 성별 조건을 이기지 못하게 한다.
+   (희망 파트너는 화면·이미지에 보이지 않고, 매칭에서만 쓰인다) */
+function partnerBonus(a, b){
+  if (!a || !b) return 0;
+  var na = baseName(a.partner || ''), nb = baseName(b.partner || '');
+  if (!na && !nb) return 0;
+  var aw = !!na && na === baseName(b.name);
+  var bw = !!nb && nb === baseName(a.name);
+  if (!aw && !bw) return 0;
+  return (aw && bw) ? 2.6 : 1.6;    // 쌍방향이 조금 더 세게 — 한 게임 차(3점)보다 작게 잡아 게임 수 우선을 지킨다
+}
+
 function evaluateCombo(four, mode){
   var best = null;
   var t = now();
@@ -1442,6 +1490,8 @@ function evaluateCombo(four, mode){
     }
     var sa = A[0] ? lvl(A[0]) + lvl(A[1]) : 0;
     var sb = B[0] ? lvl(B[0]) + lvl(B[1]) : 0;
+    // 희망 파트너 — 같은 팀일 때만 가점 (기본 원칙을 뒤집지 않을 만큼 작게)
+    pen -= partnerBonus(A[0], A[1]) + partnerBonus(B[0], B[1]);
     var bal = Math.abs(sa - sb);
     var hard = four.filter(function(p){ return p.intensity === '빡겜'; }).length;
     var mix = (hard === 0 || hard === 4) ? 0 : Math.min(hard, 4-hard);
@@ -1544,9 +1594,7 @@ function openPlayerForm(p){
         '<option value="즐겜"' + (cur.intensity === '즐겜' ? ' selected' : '') + '>즐겜</option></select></div>' +
     '</div>' +
     (isNew ? '<p class="note" style="margin-top:4px">현장 게스트도 이렇게 바로 넣을 수 있어요. 누적 게임 수는 0부터 시작합니다.</p>'
-           : ((cur.partner || (cur.after && cur.after !== '미정')) ? '<p class="note" style="margin-top:4px">사전 설문에서 받은 내용 — ' +
-               (cur.partner ? '희망 파트너 <b>' + esc(cur.partner) + '</b>' : '') +
-               (cur.partner && cur.after ? ' · ' : '') +
+           : ((cur.after && cur.after !== '미정') ? '<p class="note" style="margin-top:4px">사전 설문에서 받은 내용 — ' +
                (cur.after && cur.after !== '미정' ? '뒷풀이 <b>' + esc(cur.after) + '</b>' : '') + '</p>' : ''));
 
   var m = openModal({
@@ -1870,6 +1918,78 @@ function importAfter(res, src){
   });
 }
 
+/* 공개 시트에서 CSV를 읽어 명단 줄로 돌려준다 — [시트 연동] 모달과 상단 [↻ 명단 업데이트]가 함께 쓴다.
+   · 1) 브라우저에서 공개 시트 CSV 직접 읽기(CORS 허용 시)
+   · 2) 같은 서버에 백엔드(app.py)가 있으면 그쪽으로(로컬 실행용) */
+function fetchSheetRows(id){
+  var csvUrls = [
+    'https://docs.google.com/spreadsheets/d/' + id + '/gviz/tq?tqx=out:csv',
+    'https://docs.google.com/spreadsheets/d/' + id + '/export?format=csv'
+  ];
+  var tryBackend = function(){
+    return fetch('api/sheet/players?sheet_id=' + encodeURIComponent(id))
+      .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+      .then(function(res){
+        if (res.ok && res.j && res.j.ok && res.j.players && res.j.players.length) return res.j.players;
+        throw new Error('backend 없음');
+      });
+  };
+  var tryCsv = function(i){
+    if (i >= csvUrls.length) return tryBackend();
+    return fetch(csvUrls[i], { mode:'cors', cache:'no-store', credentials:'omit' })
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function(text){
+        if (/^\s*<(!doctype|html)/i.test(text)) throw new Error('not csv');
+        var rows = parseRoster(text);
+        if (!rows.length) throw new Error('empty');
+        return rows;
+      })
+      .catch(function(){ return tryCsv(i + 1); });
+  };
+  return tryCsv(0);
+}
+
+/* 상단 [↻ 명단 업데이트] — 저장된 시트에서 새로 신청한 사람만 원클릭으로 불러온다.
+   중복(이름+뒤 4자리)은 건너뛰고, 새로 온 사람만 [출석 대기]로 넣으며 동명이인은 김민수2 규칙 그대로. */
+var REFRESH_LABEL = '<span aria-hidden="true">↻</span> 명단 업데이트';
+var sheetRefreshing = false;
+function refreshRoster(){
+  if (sheetRefreshing) return;
+  var raw = String(state.sheetId || '').trim();
+  var id = extractSheetId(raw);
+  if (!id){
+    openSheetModal();
+    toast('먼저 시트 주소를 한 번 저장해 주세요. [시트에서 불러오기]를 누르면, 그다음부터는 이 버튼 한 번으로 새 신청자만 들어옵니다.', {ms:5600});
+    return;
+  }
+  var btn = $('#btnRefresh');
+  sheetRefreshing = true;
+  if (btn){
+    btn.disabled = true; btn.classList.add('busy'); btn.setAttribute('aria-busy', 'true');
+    btn.innerHTML = '<span class="sp" aria-hidden="true"></span> 불러오는 중…';
+  }
+  var done = function(){
+    sheetRefreshing = false;
+    if (btn){ btn.disabled = false; btn.classList.remove('busy'); btn.removeAttribute('aria-busy'); btn.innerHTML = REFRESH_LABEL; }
+  };
+  fetchSheetRows(id).then(function(rows){
+    var res = importRows(rows);
+    done();
+    if (res.added){
+      if (btn){ btn.classList.add('updated'); setTimeout(function(){ btn.classList.remove('updated'); }, 600); }
+      toast('새 신청자 ' + res.added + '명 불러왔어요', {
+        kind:'ok', ms:4600,
+        action: { label:'출석 대기 보기', onClick: openCheckIn }
+      });
+    } else {
+      toast('새로 추가된 신청자가 없어요 (최신 상태)', {ms:3200});
+    }
+  }).catch(function(){
+    done();
+    toast('시트를 읽지 못했어요. 시트 [공유]가 “링크가 있는 모든 사용자”인지 확인하거나, [시트 연동]에서 붙여넣기로 가져와 주세요.', {kind:'err', ms:6000});
+  });
+}
+
 function openSheetModal(){
   var body = document.createElement('div');
   body.innerHTML =
@@ -1925,34 +2045,8 @@ function openSheetModal(){
     var hint = function(){
       done('공개 시트를 읽지 못했어요. [공유]가 “링크가 있는 모든 사용자”인지 확인하거나, 아래 붙여넣기로 가져와 주세요.', 'err');
     };
-    // 1) 서버 없이 브라우저에서 공개 시트 CSV를 직접 읽는다 (CORS 허용 시)
-    var csvUrls = [
-      'https://docs.google.com/spreadsheets/d/' + id + '/gviz/tq?tqx=out:csv',
-      'https://docs.google.com/spreadsheets/d/' + id + '/export?format=csv'
-    ];
-    var tryCsv = function(i){
-      if (i >= csvUrls.length){ tryBackend(); return; }
-      fetch(csvUrls[i], { mode:'cors', cache:'no-store', credentials:'omit' })
-        .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-        .then(function(text){
-          if (/^\s*<(!doctype|html)/i.test(text)) throw new Error('not csv');
-          var rows = parseRoster(text);
-          if (!rows.length) throw new Error('empty');
-          useRows(rows, '시트에서');
-        })
-        .catch(function(){ tryCsv(i + 1); });
-    };
-    // 2) 같은 서버에 백엔드(app.py)가 있으면 그쪽으로 (로컬 실행용)
-    var tryBackend = function(){
-      fetch('api/sheet/players?sheet_id=' + encodeURIComponent(id))
-        .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
-        .then(function(res){
-          if (res.ok && res.j && res.j.ok && res.j.players && res.j.players.length){ useRows(res.j.players, '시트에서'); }
-          else hint();
-        })
-        .catch(hint);
-    };
-    tryCsv(0);
+    // 1) 공개 시트 CSV 직접 읽기 → 2) 백엔드(app.py) — fetchSheetRows가 순서대로 시도
+    fetchSheetRows(id).then(function(rows){ useRows(rows, '시트에서'); }).catch(hint);
   });
   $('#shText', body).addEventListener('input', function(){
     var rows = parseRoster(this.value || '');
@@ -2151,6 +2245,262 @@ function openCheckIn(){
         } }
     ]
   });
+}
+
+/* ------------------------------ 설문·뒷풀이 현황 ------------------------------ */
+/* 설문에서 받은 뒷풀이 참석 여부·희망 파트너를 한 화면에 모아 본다.
+   (보드에 있는 신청자 전원 = 대기·경기 중·대기열·출석 대기·휴식 포함, 퇴장은 이름 옆에 표시) */
+function afterBucket(p){
+  var a = String(p.after || '').trim();
+  if (a === '참석') return '참석';
+  if (a === '불참' || a === '불참석' || a === '불가') return '불참';
+  return '미정';
+}
+function surveyGroups(){
+  var busy = busyIds();
+  var tag = function(p){
+    if (p.status === 'away') return '퇴장';
+    if (p.status === 'pending') return '출석 대기';
+    if (p.status === 'rest') return '휴식';
+    if (busy[p.id]) return '경기·대기열';
+    return '대기';
+  };
+  var all = state.players.slice();
+  var yes = [], no = [], maybe = [];
+  all.forEach(function(p){
+    var b = afterBucket(p);
+    (b === '참석' ? yes : b === '불참' ? no : maybe).push(p);
+  });
+  return {
+    all: all, yes: yes, no: no, maybe: maybe,
+    male: all.filter(function(p){ return p.gender !== 'F'; }).length,
+    female: all.filter(function(p){ return p.gender === 'F'; }).length,
+    away: all.filter(function(p){ return p.status === 'away'; }).length,
+    tag: tag,
+    meeting: (state.meeting || CLUB_NAME)
+  };
+}
+function svChips(list, tag){
+  if (!list.length) return '<p class="svempty">아직 없어요.</p>';
+  return '<div class="svchips">' + list.map(function(p){
+    return '<span class="svchip' + (p.gender === 'F' ? ' f' : '') + (p.status === 'away' ? ' away' : '') + '">' +
+      '<i class="g" aria-hidden="true"></i>' + esc(p.name) +
+      '<b class="lv">' + esc(p.level) + '</b>' +
+      '<b class="st">' + esc(tag(p)) + '</b></span>';
+  }).join('') + '</div>';
+}
+function openSurveySummary(){
+  var g = surveyGroups();
+  var body = document.createElement('div');
+  body.innerHTML =
+    '<div class="svsum">' +
+      '<div class="svbox"><div class="n">' + g.all.length + '</div><div class="l">총 신청</div></div>' +
+      '<div class="svbox m"><div class="n">' + g.male + '</div><div class="l">남</div></div>' +
+      '<div class="svbox f"><div class="n">' + g.female + '</div><div class="l">여</div></div>' +
+      '<div class="svbox ok"><div class="n">' + g.yes.length + '</div><div class="l">뒷풀이 참석</div></div>' +
+      '<div class="svbox no"><div class="n">' + g.no.length + '</div><div class="l">불참</div></div>' +
+      '<div class="svbox mb"><div class="n">' + g.maybe.length + '</div><div class="l">미정</div></div>' +
+    '</div>' +
+    (g.away ? '<p class="note" style="margin:-2px 0 6px">퇴장한 ' + g.away + '명은 이름 옆에 <b>퇴장</b>으로 표시했어요.</p>' : '') +
+    '<div class="svsec"><h3>✅ 뒷풀이 참석 <span>' + g.yes.length + '명</span></h3>' + svChips(g.yes, g.tag) + '</div>' +
+    '<div class="svsec"><h3>🚫 불참 <span>' + g.no.length + '명</span></h3>' + svChips(g.no, g.tag) + '</div>' +
+    '<div class="svsec"><h3>❔ 미정·미응답 <span>' + g.maybe.length + '명</span></h3>' + svChips(g.maybe, g.tag) + '</div>' +
+    '<p class="note" style="margin-top:12px;border-top:1px solid var(--line2);padding-top:9px">' +
+      '설문에서 받은 내용이라 <b>[정보 수정]</b>에서 고친 이름·급수·뒷풀이가 그대로 반영됩니다. ' +
+      '<b>📷 이미지로 저장</b>을 누르면 이 화면을 한 장의 그림(PNG)으로 저장해 단톡방에 올릴 수 있어요.' +
+      '<br><small style="color:var(--ink3)">희망 파트너는 자동 매칭에서 같은 팀 우선으로만 쓰고, 화면·이미지에는 보이지 않아요.</small></p>';
+  openModal({
+    title: '📋 설문·뒷풀이 현황',
+    sub: '보드에 있는 신청자 전원을 뒷풀이 참석·불참·미정으로 모았어요.',
+    wide: true,
+    body: body,
+    actions: [
+      { label:'닫기', kind:'ghost' },
+      { label:'📷 이미지로 저장', kind:'primary', onClick: function(){ saveSurveyImage(); } }
+    ]
+  });
+}
+function saveSurveyImage(){
+  var g = surveyGroups();
+  var fname = g.meeting + '_참가_뒷풀이_현황.png';
+  var go = function(){
+    try {
+      var url = buildSurveyCanvas(g).toDataURL('image/png');
+      var a = document.createElement('a');
+      a.href = url; a.download = fname; a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){ if (a.parentNode) a.remove(); }, 900);
+      toast('현황 이미지를 저장했어요 — 사진첩·카톡으로 보낼 수 있어요', {kind:'ok', ms:3800});
+    } catch(e){
+      try { console.error('survey image:', e); } catch(err){}
+      toast('이미지를 만들지 못했어요. 화면 캡처로 저장해 주세요.', {kind:'err'});
+    }
+  };
+  if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(go);
+  else go();
+}
+/* 16:9(1920×1080) PNG — 백지에서 Canvas 2D로 직접 그린다(외부 라이브러리 없음) */
+function buildSurveyCanvas(g){
+  var W = 1920, H = 1080;
+  var cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  var c = cv.getContext('2d');
+  var F = '"Pretendard","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  var C = {
+    ink:'#0d1a2b', ink2:'#5b6b80', ink3:'#8797aa', line:'#dce4ee', line2:'#eef3f8',
+    panel:'#f6f9fc', navy:'#0b1b2b', green:'#0e9f5a', greenD:'#0a7b45', greenL:'#e9f7ef', greenB:'#bfe3cd',
+    blue:'#2563eb', blueL:'#eaf0ff', pink:'#db2777', pinkL:'#fdeaf3',
+    red:'#c0261a', redL:'#fff0ee', amber:'#b45309', amberL:'#fff3e0', purple:'#7c3aed'
+  };
+  function rr(x, y, w, h, r){
+    r = Math.max(0, Math.min(r, h / 2, w / 2));
+    c.beginPath();
+    c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+  }
+  function font(size, weight){ c.font = (weight || 700) + ' ' + size + 'px ' + F; }
+  function tw(text, size, weight){ font(size, weight); return c.measureText(String(text)).width; }
+  function T(text, x, y, size, weight, color, align){
+    font(size, weight); c.fillStyle = color; c.textAlign = align || 'left'; c.textBaseline = 'alphabetic';
+    c.fillText(String(text), x, y);
+  }
+  function ellipsis(text, maxW, size, weight){
+    var s = String(text);
+    if (tw(s, size, weight) <= maxW) return s;
+    while (s.length > 1 && tw(s + '…', size, weight) > maxW) s = s.slice(0, -1);
+    return s + '…';
+  }
+
+  c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H);
+
+  /* 머리말 */
+  c.fillStyle = C.navy; c.fillRect(0, 0, W, 196);
+  c.fillStyle = C.green; rr(64, 44, 10, 58, 5); c.fill();
+  var title = g.meeting + ' 참가·뒷풀이 현황';
+  var ts = 46;
+  while (ts > 26 && tw(title, ts, 900) > 1640) ts -= 2;
+  T(title, 92, 88, ts, 900, '#ffffff');
+  T(fmtClock(new Date()) + ' 기준', 92, 132, 21, 700, '#9fb4c9');
+  T('총 ' + g.all.length + '명  ·  남 ' + g.male + '  ·  여 ' + g.female, 92, 172, 25, 800, '#cfe3f5');
+
+  /* 요약 카드 6개 */
+  var boxes = [
+    { n: g.all.length, l: '총 신청', col: C.ink, bg: C.panel, bd: C.line },
+    { n: g.male, l: '남', col: C.blue, bg: C.blueL, bd: '#cddcff' },
+    { n: g.female, l: '여', col: C.pink, bg: C.pinkL, bd: '#f7cadf' },
+    { n: g.yes.length, l: '뒷풀이 참석', col: C.greenD, bg: C.greenL, bd: C.greenB },
+    { n: g.no.length, l: '불참', col: C.red, bg: C.redL, bd: '#f3c9c4' },
+    { n: g.maybe.length, l: '미정', col: C.amber, bg: C.amberL, bd: '#f0d9b5' }
+  ];
+  var bw = (1792 - 5 * 16) / 6, by = 226, bh = 138;
+  boxes.forEach(function(b, i){
+    var x = 64 + i * (bw + 16);
+    rr(x, by, bw, bh, 18); c.fillStyle = b.bg; c.fill(); c.strokeStyle = b.bd; c.lineWidth = 2; c.stroke();
+    T(String(b.n), x + 22, by + 80, 52, 900, b.col);
+    T(b.l, x + 22, by + 114, 19, 800, C.ink2);
+  });
+
+  /* 명단 칸 */
+  function panel(x, y, w, h, label, count, color){
+    rr(x, y, w, h, 22); c.fillStyle = C.panel; c.fill(); c.strokeStyle = C.line; c.lineWidth = 2; c.stroke();
+    c.fillStyle = color; rr(x + 24, y + 22, 8, 28, 4); c.fill();
+    T(label, x + 44, y + 46, 26, 900, C.ink);
+    T(count + '명', x + w - 26, y + 46, 22, 900, color, 'right');
+    return { x: x + 24, y: y + 64, w: w - 48, h: h - 88 };
+  }
+  function chipLayout(list, box, chipH, gap){
+    var out = [], cx = box.x, cy = box.y, over = 0;
+    for (var i = 0; i < list.length; i++){
+      var p = list[i], nm = p.name, lv = p.level || '', tg = g.tag(p);
+      var wName = tw(nm, 22, 800), wLv = lv ? tw(lv, 15, 900) : 0, wT = tw(tg, 14, 800);
+      var rest = (lv ? 8 + wLv : 0) + 10 + wT + 16 + 12;
+      if (32 + wName + rest > box.w){ nm = ellipsis(nm, box.w - 32 - rest, 22, 800); wName = tw(nm, 22, 800); }
+      var cw = 32 + wName + rest;
+      if (cx + cw > box.x + box.w){ cx = box.x; cy += chipH + gap; }
+      if (cy + chipH > box.y + box.h){ over = list.length - out.length; break; }
+      out.push({ p: p, x: cx, y: cy, w: cw, name: nm, lv: lv, tg: tg, wName: wName, wLv: wLv, wT: wT });
+      cx += cw + gap;
+    }
+    return { chips: out, over: over };
+  }
+  function drawChips(lay, chipH){
+    lay.chips.forEach(function(k){
+      rr(k.x, k.y, k.w, chipH, chipH / 2);
+      c.fillStyle = '#ffffff'; c.fill(); c.strokeStyle = C.line; c.lineWidth = 1.5; c.stroke();
+      c.beginPath(); c.arc(k.x + 20, k.y + chipH / 2, 6, 0, Math.PI * 2);
+      c.fillStyle = k.p.gender === 'F' ? C.pink : C.blue; c.fill();
+      T(k.name, k.x + 32, k.y + chipH / 2 + 8, 22, 800, k.p.status === 'away' ? C.ink3 : C.ink);
+      var x2 = k.x + 32 + k.wName + 8;
+      if (k.lv){ T(k.lv, x2, k.y + chipH / 2 + 6, 15, 900, C.ink3); x2 += k.wLv + 10; }
+      rr(x2, k.y + chipH / 2 - 12, k.wT + 16, 24, 12);
+      c.fillStyle = C.line2; c.fill();
+      T(k.tg, x2 + 8, k.y + chipH / 2 + 5, 14, 800, C.ink2);
+    });
+  }
+  function overNote(lay, box){
+    if (!lay.over) return;
+    T('외 ' + lay.over + '명은 화면에서 확인', box.x + box.w, box.y + box.h + 20, 18, 800, C.ink3, 'right');
+  }
+  function emptyNote(box, text){
+    T(text, box.x + 4, box.y + 40, 21, 700, C.ink3);
+  }
+
+  /* 칸 높이는 내용(이름 칩 줄 수)에 맞춰 잡는다 — 사람이 적으면 칸도 작게, 많으면 큰 칸에 담는다 */
+  function chipW(p, maxW){
+    var lv = p.level || '', tg = g.tag(p);
+    var wName = tw(p.name, 22, 800);
+    var rest = (lv ? 8 + tw(lv, 15, 900) : 0) + 10 + tw(tg, 14, 800) + 16 + 12;
+    if (32 + wName + rest > maxW) wName = tw(ellipsis(p.name, maxW - 32 - rest, 22, 800), 22, 800);
+    return Math.min(maxW, 32 + wName + rest);
+  }
+  function rowsFor(list, boxW, chipH, gap){
+    if (!list.length) return 1;
+    var cx = 0, rows = 1;
+    list.forEach(function(pp){
+      var cw = chipW(pp, boxW);
+      if (cx > 0 && cx + cw > boxW){ cx = 0; rows++; }
+      cx += cw + gap;
+    });
+    return rows;
+  }
+  function plan(CH, GAP){
+    var rowsY = rowsFor(g.yes, 1792 - 48, CH, GAP);
+    var hY = Math.max(152, 64 + rowsY * (CH + GAP) - GAP + 26);
+    var rowsB = Math.max(rowsFor(g.no, 886 - 48, CH, GAP), rowsFor(g.maybe, 886 - 48, CH, GAP));
+    var hB = Math.max(152, 64 + rowsB * (CH + GAP) - GAP + 26);
+    return { hY: hY, hB: hB, total: hY + 18 + hB };
+  }
+  var CH = 46, GAP = 10, pl = plan(CH, GAP);
+  if (pl.total > 612){ CH = 40; GAP = 8; pl = plan(CH, GAP); }
+  /* 남는 세로 공간은 두 칸에 나눠 넣고, 이름 칩은 칸 안에서 위아래 가운데로 */
+  var extra = Math.max(0, 612 - pl.total);
+  var top = 392, hY = pl.hY + extra * 0.55;
+  var y2 = top + hY + 18, h2 = pl.hB + extra * 0.45, w2 = 886;
+  function centerBox(list, box, chipH, gap){
+    var need = rowsFor(list, box.w, chipH, gap) * (chipH + gap) - gap;
+    var off = Math.max(0, (box.h - need) / 2);
+    return { x: box.x, y: box.y + off, w: box.w, h: box.h - off };
+  }
+
+  /* 참석 — 위에 한 줄로 넓게 */
+  var bY = panel(64, top, 1792, hY, '뒷풀이 참석', g.yes.length, C.greenD);
+  if (g.yes.length){ var lY = chipLayout(g.yes, centerBox(g.yes, bY, CH, GAP), CH, GAP); drawChips(lY, CH); overNote(lY, bY); }
+  else emptyNote(bY, '아직 참석으로 답한 사람이 없어요.');
+
+  /* 불참 · 미정 — 아래 두 칸 (희망 파트너는 화면·이미지에 보이지 않게 한다) */
+  var bNo = panel(64, y2, w2, h2, '불참', g.no.length, C.red);
+  if (g.no.length){ var lNo = chipLayout(g.no, centerBox(g.no, bNo, CH, GAP), CH, GAP); drawChips(lNo, CH); overNote(lNo, bNo); }
+  else emptyNote(bNo, '없어요.');
+
+  var bMb = panel(970, y2, w2, h2, '미정·미응답', g.maybe.length, C.amber);
+  if (g.maybe.length){ var lMb = chipLayout(g.maybe, centerBox(g.maybe, bMb, CH, GAP), CH, GAP); drawChips(lMb, CH); overNote(lMb, bMb); }
+  else emptyNote(bMb, '없어요 — 모두 답했어요.');
+
+  /* 바닥글 */
+  T('배드민턴 게임보드 · ' + g.meeting, 64, 1044, 18, 700, C.ink3);
+  T('설문 응답 기준 · 총 ' + g.all.length + '명', 1856, 1044, 18, 700, C.ink3, 'right');
+  return cv;
 }
 
 /* ------------------------------ 통계 ------------------------------ */
@@ -2409,6 +2759,7 @@ function openMoreMenu(){
     '<div style="display:flex;flex-direction:column;gap:7px">' +
       '<button class="btn" data-mo="courts" style="justify-content:flex-start;border-color:var(--greenB)">🏟️ 코트 수 설정 <small style="font-weight:700;color:var(--greenD)">(현재 ' + state.courtCount + '면 · 1~12면)</small></button>' +
       '<button class="btn" data-mo="stats" style="justify-content:flex-start">📊 오늘의 통계 <small style="font-weight:600;color:var(--ink3)">(인원·급수·경기 수)</small></button>' +
+      '<button class="btn" data-mo="surveySum" style="justify-content:flex-start">📋 설문·뒷풀이 현황 <small style="font-weight:600;color:var(--ink3)">(누가 오고 누가 뒤풀이 가는지)</small></button>' +
       '<button class="btn" data-mo="print" style="justify-content:flex-start">🖨 코트·대기열 인쇄 <small style="font-weight:600;color:var(--ink3)">(종이에 붙이기)</small></button>' +
       '<button class="btn" data-mo="expHistory" style="justify-content:flex-start">⬇ 경기 기록 내보내기 <small style="font-weight:600;color:var(--ink3)">(CSV)</small></button>' +
       '<button class="btn" data-mo="expRoster" style="justify-content:flex-start">⬇ 명단 내보내기 <small style="font-weight:600;color:var(--ink3)">(CSV)</small></button>' +
@@ -2432,6 +2783,7 @@ function openMoreMenu(){
     if (act === 'survey'){ openSurveyLink(); return; }
     if (act === 'meeting'){ openMeetingName(); return; }
     if (act === 'stats'){ openStats(); return; }
+    if (act === 'surveySum'){ openSurveySummary(); return; }
     if (act === 'print'){ printBoard(); return; }
     if (act === 'expHistory'){ exportHistory(); return; }
     if (act === 'expRoster'){ exportRoster(); return; }
@@ -2666,8 +3018,10 @@ function bindEvents(){
   $('#btnAdd').addEventListener('click', doAddPlayer);
   $('#btnEvent').addEventListener('click', openEventModal);
   $('#btnSheet').addEventListener('click', openSheetModal);
+  $('#btnRefresh').addEventListener('click', refreshRoster);
   $('#btnMore').addEventListener('click', openMoreMenu);
   $('#btnCheck').addEventListener('click', openCheckIn);
+  $('#btnSurveySum').addEventListener('click', openSurveySummary);
   $('#btnUndo').addEventListener('click', undoLast);
   $('#btnVoice').addEventListener('click', toggleVoice);
 
