@@ -2253,7 +2253,7 @@ function openSurveyLink(){
       '<p class="note" style="margin-top:4px">설정 → <b>모임 이름</b>을 넣어 두면 이 주소로 설문을 열었을 때 맨 위에 그 이름이 나옵니다.</p>') +
     '<div class="field" style="margin-top:10px"><label>참가 신청 주소</label>' +
       '<input id="svUrl" readonly value="' + esc(url) + '" style="user-select:text; -webkit-user-select:text"></div>' +
-    '<p class="note" id="svHint" style="margin-top:2px">입력칸을 길게 누르면 주소를 통째로 골라 복사할 수 있어요.</p>';
+    '<p class="note" id="svHint" style="margin-top:2px">주소를 <b>길게 눌러 전체 선택</b>한 뒤 복사하세요 (컴퓨터는 Ctrl+C).</p>';
   var m = openModal({
     title:'📝 참가 신청서',
     sub:'회원에게 보낼 설문 페이지',
@@ -2261,21 +2261,11 @@ function openSurveyLink(){
     body: body,
     actions: [
       { label:'닫기', kind:'ghost', onClick:function(c){ c(); } },
-      { label:'주소 복사', kind:'primary', onClick:function(c){
+      { label:'주소 전체 선택', kind:'primary', onClick:function(c){
           var input = $('#svUrl', body);
-          var hint = $('#svHint', body);
-          var manual = function(msg){
-            try { input.focus(); input.select(); } catch(e){}
-            if (hint) hint.textContent = msg || '입력칸을 길게 눌러 복사해 주세요.';
-            toast(msg || '입력칸을 길게 눌러 복사해 주세요.', {ms:3200});
-          };
-          if (navigator.clipboard && navigator.clipboard.writeText){
-            navigator.clipboard.writeText(url).then(function(){
-              toast('주소를 복사했어요', {kind:'ok'}); c();
-            }).catch(function(){ manual(); });
-          } else {
-            manual();
-          }
+          try { input.focus(); input.select(); } catch(e){}
+          toast('주소를 골랐어요 — 길게 눌러 복사하거나 Ctrl+C', {kind:'ok', ms:3200});
+          void c;
         } }
     ]
   });
