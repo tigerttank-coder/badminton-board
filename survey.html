@@ -53,14 +53,14 @@ h1,p{margin:0}
 /* ---------- 전체 틀 ---------- */
 .wrap{
   width:100%; max-width:520px; margin:0 auto;
-  padding:calc(14px + env(safe-area-inset-top)) 14px calc(22px + env(safe-area-inset-bottom));
+  padding:calc(9px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));
 }
 
 /* ---------- 상단 초록 헤더 ---------- */
 .hero{
   position:relative; overflow:hidden;
   background:linear-gradient(135deg,#0f5132 0%,#177347 52%,#198754 100%);
-  color:#fff; border-radius:var(--r); padding:20px 20px 22px;
+  color:#fff; border-radius:var(--r); padding:13px 15px 14px;
   box-shadow:0 18px 34px -26px rgba(15,81,50,.95);
 }
 .hero::after{
@@ -71,61 +71,61 @@ h1,p{margin:0}
 .hero .badge{
   display:inline-block; position:relative; z-index:1;
   background:rgba(255,255,255,.17); border:1px solid rgba(255,255,255,.16);
-  border-radius:999px; padding:5px 13px; font-size:12.5px; font-weight:800; letter-spacing:-.2px;
+  border-radius:999px; padding:3px 10px; font-size:11.5px; font-weight:800; letter-spacing:-.2px;
 }
 .hero h1{
   position:relative; z-index:1;
-  margin:12px 0 0; font-size:26px; font-weight:900; letter-spacing:-1.1px; line-height:1.24;
+  margin:7px 0 0; font-size:22px; font-weight:900; letter-spacing:-.9px; line-height:1.2;
 }
 .hero .lede{
   position:relative; z-index:1;
-  margin-top:9px; font-size:13.5px; font-weight:600; letter-spacing:-.35px; color:#d8f3e3;
+  margin-top:5px; font-size:12.5px; font-weight:600; letter-spacing:-.3px; color:#d8f3e3;
   word-break:keep-all;
 }
 .hero .pill{
   position:relative; z-index:1;
-  display:inline-flex; align-items:center; gap:8px; margin-top:15px;
+  display:inline-flex; align-items:center; gap:6px; margin-top:9px;
   background:rgba(6,38,24,.55); border:1px solid rgba(255,255,255,.10);
-  border-radius:999px; padding:8px 14px; font-size:12.5px; font-weight:700; letter-spacing:-.2px;
+  border-radius:999px; padding:5px 11px; font-size:11.5px; font-weight:700; letter-spacing:-.2px;
 }
 .hero .pill i{
-  width:9px; height:9px; border-radius:50%; background:#4ade80; flex:0 0 auto;
+  width:8px; height:8px; border-radius:50%; background:#4ade80; flex:0 0 auto;
   box-shadow:0 0 0 3px rgba(74,222,128,.20);
 }
 
 /* ---------- 흰색 설문 카드 ---------- */
 .sheet{
   background:var(--card); border:1px solid rgba(17,24,39,.045);
-  border-radius:var(--r); padding:22px 20px 20px; margin-top:14px;
+  border-radius:var(--r); padding:13px 13px 12px; margin-top:9px;
   box-shadow:var(--sh);
 }
-.q{margin-bottom:22px}
+.q{margin-bottom:11px}
 .q:last-of-type{margin-bottom:0}
 .ql{
-  display:block; font-size:17.5px; font-weight:900; letter-spacing:-.55px;
-  color:var(--ink); margin-bottom:10px;
+  display:block; font-size:16px; font-weight:900; letter-spacing:-.5px;
+  color:var(--ink); margin-bottom:6px;
 }
-.ql em{font-style:normal; color:var(--red); font-size:13px; font-weight:800; letter-spacing:-.2px; margin-left:5px; vertical-align:1px}
-.ql .opt-tag{font-style:normal; color:var(--ink2); font-size:14px; font-weight:700; letter-spacing:-.2px; margin-left:2px}
+.ql em{font-style:normal; color:var(--red); font-size:12.5px; font-weight:800; letter-spacing:-.2px; margin-left:4px; vertical-align:1px}
+.ql .opt-tag{font-style:normal; color:var(--ink2); font-size:13px; font-weight:700; letter-spacing:-.2px; margin-left:2px}
 
 .tin{
-  width:100%; font-family:inherit; font-size:17px; font-weight:600; color:var(--ink);
-  background:var(--card); border:1.5px solid var(--line); border-radius:14px;
-  padding:16px 15px; letter-spacing:-.3px;
+  width:100%; font-family:inherit; font-size:16.5px; font-weight:600; color:var(--ink);
+  background:var(--card); border:1.5px solid var(--line); border-radius:12px;
+  padding:11px 12px; letter-spacing:-.3px;
   transition:border-color .15s, background .15s, box-shadow .15s;
 }
-.tin::placeholder{color:var(--ink3); font-weight:600; font-size:16.5px; letter-spacing:-.3px}
+.tin::placeholder{color:var(--ink3); font-weight:600; font-size:15.5px; letter-spacing:-.3px}
 .tin:focus{border-color:var(--gB); box-shadow:0 0 0 3px rgba(25,135,84,.14)}
 .tin.bad{border-color:var(--red); background:var(--redL)}
 #q3{font-variant-numeric:tabular-nums; letter-spacing:.02em}
-.hint{margin-top:9px; font-size:12.5px; font-weight:600; color:var(--ink3); letter-spacing:-.25px}
+.hint{margin-top:6px; font-size:11.5px; font-weight:600; color:var(--ink3); letter-spacing:-.25px}
 
 /* ---------- 이름 · 전화번호 뒷 4자리 (한 줄 2열) ---------- */
-.namepair{display:grid; grid-template-columns:1.2fr 0.9fr; gap:10px; align-items:start}
+.namepair{display:grid; grid-template-columns:1.2fr 0.9fr; gap:8px; align-items:start}
 .namepair>*{min-width:0}
-.tin.sm{padding:16px 12px; font-size:16.5px; min-width:0; text-overflow:ellipsis}
-.tin.sm::placeholder{font-size:13px; letter-spacing:-.45px}
-.hint.one{margin-top:10px; font-size:11.5px; letter-spacing:-.4px; line-height:1.45; text-align:left; word-break:keep-all}
+.tin.sm{padding:11px 10px; font-size:16px; min-width:0; text-overflow:ellipsis}
+.tin.sm::placeholder{font-size:12.5px; letter-spacing:-.45px}
+.hint.one{margin-top:6px; font-size:11px; letter-spacing:-.4px; line-height:1.4; text-align:left; word-break:keep-all}
 
 /* ---------- 선택 버튼 ---------- */
 .pick{display:grid; gap:8px}
@@ -133,9 +133,9 @@ h1,p{margin:0}
 .pick.g3{grid-template-columns:repeat(3,1fr)}
 .pick.g5{grid-template-columns:repeat(5,1fr)}
 .opt{
-  appearance:none; min-height:62px; padding:4px 6px;
-  background:var(--card); border:2px solid var(--line); border-radius:14px;
-  color:var(--ink); font-size:18px; font-weight:800; letter-spacing:-.45px;
+  appearance:none; min-height:46px; padding:3px 6px;
+  background:var(--card); border:2px solid var(--line); border-radius:11px;
+  color:var(--ink); font-size:16.5px; font-weight:800; letter-spacing:-.45px;
   display:flex; align-items:center; justify-content:center; gap:7px; text-align:center;
   cursor:pointer; transition:transform .07s, border-color .15s, background .15s, color .15s;
 }
@@ -150,25 +150,26 @@ h1,p{margin:0}
 /* 급수 · 뒷풀이 · 강도 — 초록 */
 .pick.level .opt[aria-pressed="true"],
 .pick.after .opt[aria-pressed="true"],
+.pick.dues .opt[aria-pressed="true"],
 .pick.strength .opt[aria-pressed="true"]{
   background:var(--gL); border-color:var(--gB); color:var(--gT);
 }
-.pick.strength .opt{font-size:16.5px; min-height:64px; white-space:nowrap; padding:4px 4px}
-.pick.strength .opt .em{font-size:19px; line-height:1}
+.pick.strength .opt{font-size:15.5px; min-height:50px; white-space:nowrap; padding:3px 4px}
+.pick.strength .opt .em{font-size:17px; line-height:1}
 
 /* ---------- 구분선 · 추가 선택 ---------- */
-.sep{height:1px; background:var(--line2); border:0; margin:24px 0 18px}
+.sep{height:1px; background:var(--line2); border:0; margin:11px 0 8px}
 .opt-head{
-  font-size:14.5px; font-weight:800; letter-spacing:-.35px; color:var(--ink2);
-  margin:0 0 16px;
+  font-size:12.5px; font-weight:800; letter-spacing:-.35px; color:var(--ink2);
+  margin:0 0 7px;
 }
-.q.tight{margin-bottom:18px}
+.q.tight{margin-bottom:13px}
 
 /* ---------- 제출 버튼 ---------- */
 .send{
-  width:100%; margin-top:24px; border:0; border-radius:14px;
-  padding:19px 16px; cursor:pointer;
-  font-size:18px; font-weight:900; letter-spacing:-.5px; color:#fff;
+  width:100%; margin-top:16px; border:0; border-radius:12px;
+  padding:15px 16px; cursor:pointer;
+  font-size:17px; font-weight:900; letter-spacing:-.5px; color:#fff;
   background:linear-gradient(180deg,#17824f 0%,#146c43 100%);
   box-shadow:0 12px 24px -16px rgba(15,81,50,.95), inset 0 1px 0 rgba(255,255,255,.18);
   display:flex; align-items:center; justify-content:center; gap:8px;
@@ -183,9 +184,9 @@ h1,p{margin:0}
 .acc{
   display:flex; align-items:center; justify-content:space-between; gap:10px;
   background:var(--card); border:1px solid rgba(17,24,39,.045); border-radius:var(--r2);
-  padding:19px 20px; margin-top:14px; cursor:pointer; box-shadow:var(--sh); user-select:none;
+  padding:13px 15px; margin-top:9px; cursor:pointer; box-shadow:var(--sh); user-select:none;
 }
-.acc .t{font-size:17px; font-weight:800; letter-spacing:-.5px}
+.acc .t{font-size:15px; font-weight:800; letter-spacing:-.4px}
 .acc .t b{color:var(--gB); font-variant-numeric:tabular-nums}
 .acc .arrow{font-size:11px; color:var(--ink2); font-weight:800; transition:transform .18s}
 .acc[aria-expanded="true"] .arrow{transform:rotate(180deg)}
@@ -208,8 +209,8 @@ h1,p{margin:0}
 
 /* ---------- 하단 ---------- */
 .foot{
-  text-align:center; font-size:11.5px; color:var(--ink3); font-weight:600;
-  padding:16px 4px 4px; letter-spacing:-.2px;
+  text-align:center; font-size:11px; color:var(--ink3); font-weight:600;
+  padding:10px 4px 2px; letter-spacing:-.2px;
 }
 .foot a{color:var(--ink2); font-weight:800; text-decoration:none; border-bottom:1px solid var(--line)}
 
@@ -269,18 +270,18 @@ h1,p{margin:0}
 @keyframes tin{from{opacity:0; transform:translateY(-8px)}to{opacity:1; transform:none}}
 
 @media (max-width:380px){
-  .namepair{gap:8px}
-  .tin.sm{padding:15px 10px; font-size:16px}
-  .tin.sm::placeholder{font-size:12.5px; letter-spacing:-.5px}
-  .hint.one{font-size:11px; letter-spacing:-.6px}
+  .namepair{gap:7px}
+  .tin.sm{padding:11px 9px; font-size:15.5px}
+  .tin.sm::placeholder{font-size:12px; letter-spacing:-.5px}
+  .hint.one{font-size:10.5px; letter-spacing:-.55px}
 }
 @media (max-width:365px){
-  .hero h1{font-size:23px}
-  .ql{font-size:16.5px}
-  .opt{font-size:16.5px; min-height:58px}
-  .pick.strength .opt{font-size:14.5px; min-height:60px}
-  .pick.strength .opt .em{font-size:17px}
-  .opt-head{font-size:13.5px}
+  .hero h1{font-size:20px}
+  .ql{font-size:15.5px}
+  .opt{font-size:15.5px; min-height:44px}
+  .pick.strength .opt{font-size:14px; min-height:48px}
+  .pick.strength .opt .em{font-size:16px}
+  .opt-head{font-size:13px}
 }
 </style>
 </head>
@@ -331,6 +332,17 @@ h1,p{margin:0}
         <button type="button" class="opt" data-group="intensity" data-val="빡시게 빡겜" aria-pressed="false"><span class="em" aria-hidden="true">🔥</span>빡시게 빡겜</button>
         <button type="button" class="opt" data-group="intensity" data-val="슬렁슬렁 즐겜" aria-pressed="false"><span class="em" aria-hidden="true">😊</span>슬렁슬렁 즐겜</button>
       </div>
+    </div>
+
+    <hr class="sep">
+
+    <div class="q">
+      <span class="ql" id="lbDues">5. 회비 납부 여부 <span class="opt-tag">(선택)</span></span>
+      <div class="pick g2 dues" role="group" aria-labelledby="lbDues">
+        <button type="button" class="opt" data-group="dues" data-val="납부 완료" aria-pressed="false">납부 완료</button>
+        <button type="button" class="opt" data-group="dues" data-val="미납" aria-pressed="false">미납</button>
+      </div>
+      <p class="hint">회비 빨리 내주면 고마워</p>
     </div>
 
     <hr class="sep">
@@ -398,7 +410,7 @@ h1,p{margin:0}
 /* 구글 폼 — 내멋대로78 배드민턴 정기모임 사전 설문
    entry 번호는 viewform 의 FB_PUBLIC_LOAD_DATA_ 에서 추출 (질문 순서와 함께 확인):
    0 이름 / 1 전화번호 뒷 4자리 / 2 성별 / 3 급수 / 4 희망 운동 강도
-   / 5 희망 파트너(선택) / 6 뒷풀이 참석 여부(선택, 기본 미정) */
+   / 5 희망 파트너(선택) / 6 회비 납부 여부(선택) / 7 뒷풀이 참석 여부(선택, 기본 미정) */
 var FORM_ACTION = 'https://docs.google.com/forms/d/e/1FAIpQLSe_m9IWOosjw53IZuhtlFd-D6CcDsngAeSCv2WQKAHUg4sL7g/formResponse';
 var ENTRY = {
   name:      'entry.1434472592',
@@ -407,6 +419,7 @@ var ENTRY = {
   level:     'entry.673028496',
   intensity: 'entry.1683039189',
   partner:   'entry.361339880',
+  dues:      'entry.1344007753',
   after:     'entry.1561571016'
 };
 
@@ -439,7 +452,7 @@ function esc(s){
   });
 }
 
-var pick = { gender:'', level:'', intensity:'', after:'미정' };
+var pick = { gender:'', level:'', intensity:'', dues:'', after:'미정' };
 var sending = false;
 var liveMembers = null;
 
@@ -657,7 +670,7 @@ function validate(){
   }
   return {
     name:name, phone4:phone4, gender:pick.gender, level:pick.level, intensity:pick.intensity,
-    partner:qPartner.value.trim(), after:pick.after || '미정'
+    partner:qPartner.value.trim(), dues:pick.dues || '', after:pick.after || '미정'
   };
 }
 
@@ -699,7 +712,8 @@ function showDone(rec){
     ['전화번호 뒷 4자리', rec.phone4],
     ['성별', rec.gender === '여' ? '여자' : '남자'],
     ['급수', rec.level],
-    ['희망 운동 강도', rec.intensity]
+    ['희망 운동 강도', rec.intensity],
+    ['회비', rec.dues || '미응답']
   ];
   if (rec.partner) rows.push(['희망 파트너', rec.partner]);
   rows.push(['뒷풀이', rec.after]);
@@ -722,6 +736,7 @@ function submitForm(){
   body.append(ENTRY.level, rec.level);
   body.append(ENTRY.intensity, rec.intensity);
   body.append(ENTRY.partner, rec.partner);   // 비어 있으면 빈 값으로 보내(선택 문항)
+  if (rec.dues) body.append(ENTRY.dues, rec.dues);   // 선택 — 고르지 않으면 문항을 비워 둔다
   body.append(ENTRY.after, rec.after);
   body.append('fvv', '1');
   body.append('pageHistory', '0');
@@ -746,7 +761,7 @@ $('#sendBtn').addEventListener('click', function(e){ e.preventDefault(); submitF
 $('#applyForm').addEventListener('submit', function(e){ e.preventDefault(); submitForm(); });
 
 $('#againBtn').addEventListener('click', function(){
-  pick = { gender:'', level:'', intensity:'', after:'미정' };
+  pick = { gender:'', level:'', intensity:'', dues:'', after:'미정' };
   $$('.opt').forEach(function(b){
     b.setAttribute('aria-pressed', b.dataset.group === 'after' && b.dataset.val === '미정' ? 'true' : 'false');
     b.classList.remove('bad');

@@ -119,7 +119,7 @@ h1,h2,h3,p{margin:0}
 .tools .btn.sv:hover{background:rgba(124,58,237,.36); border-color:#c4b5fd}
 
 /* ---------- 설문·뒷풀이 현황 ---------- */
-.svsum{display:grid; grid-template-columns:repeat(auto-fit,minmax(78px,1fr)); gap:6px; margin-bottom:10px}
+.svsum{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-bottom:10px}
 .svbox{background:var(--panel2); border:1px solid var(--line2); border-radius:11px; padding:8px 9px; min-width:0}
 .svbox .n{font-size:21px; font-weight:900; letter-spacing:-.6px; font-variant-numeric:tabular-nums; line-height:1.1}
 .svbox .l{font-size:10.5px; font-weight:800; color:var(--ink3); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
@@ -137,6 +137,8 @@ h1,h2,h3,p{margin:0}
 .svchip.f .g{background:var(--pink)}
 .svchip .lv{font-size:10px; font-weight:900; color:var(--ink3)}
 .svchip .st{font-size:9.5px; font-weight:800; color:var(--ink2); background:var(--line2); border-radius:5px; padding:1px 5px; white-space:nowrap}
+.svchip .st.dues{background:var(--greenL); color:var(--greenD)}
+.svchip .st.dues.unpaid{background:var(--redL); color:var(--red)}
 .svchip.away{opacity:.7} .svchip.away .st{background:transparent; border:1px dashed var(--line); color:var(--ink3)}
 .svempty{font-size:12px; font-weight:600; color:var(--ink3); margin:0}
 .cpick{
@@ -794,6 +796,7 @@ function makePlayer(o){
     games: o.games || 0,
     status: 'idle',
     partner: (o && o.partner) ? String(o.partner).slice(0, 24) : '',
+    dues: normDues(o && o.dues),
     after: (o && /^(참석|불참|미정)$/.test(String(o.after || ''))) ? String(o.after) : '',
     jo: (o && o.jo) || now(),
     lastEndAt: (o && o.lastEndAt) || null,
@@ -918,6 +921,7 @@ function normalize(s){
     p.intensity = p.intensity === '즐겜' ? '즐겜' : '빡겜';
     p.games = parseInt(p.games,10) || 0;
     p.phone4 = normPhone4(p.phone4);
+    p.dues = normDues(p.dues);
     p.status = (p.status === 'rest' || p.status === 'away' || p.status === 'pending') ? p.status : 'idle';
     p.recent = Array.isArray(p.recent) ? p.recent : [];
     return p;
@@ -1655,7 +1659,9 @@ function openPlayerForm(p){
         '<option value="즐겜"' + (cur.intensity === '즐겜' ? ' selected' : '') + '>즐겜</option></select></div>' +
     '</div>' +
     (isNew ? '<p class="note" style="margin-top:4px">현장 게스트도 이렇게 바로 넣을 수 있어요. 누적 게임 수는 0부터 시작합니다.</p>'
-           : ((cur.after && cur.after !== '미정') ? '<p class="note" style="margin-top:4px">사전 설문에서 받은 내용 — ' +
+           : ((cur.after && cur.after !== '미정') || cur.dues ? '<p class="note" style="margin-top:4px">사전 설문에서 받은 내용 — ' +
+               (cur.dues ? '회비 <b>' + esc(cur.dues) + '</b>' : '') +
+               (cur.dues && cur.after && cur.after !== '미정' ? ' · ' : '') +
                (cur.after && cur.after !== '미정' ? '뒷풀이 <b>' + esc(cur.after) + '</b>' : '') + '</p>' : ''));
 
   var m = openModal({
@@ -1951,7 +1957,7 @@ function importRows(rows){
     }
     var nm = uniqueName(r.name, taken);
     if (nm !== r.name) renamed++;
-    var np = makePlayer({ name: nm, phone4: normPhone4(r.phone4), gender: r.gender, level: r.level, intensity: r.intensity, games: 0, partner: r.partner, after: r.after });
+    var np = makePlayer({ name: nm, phone4: normPhone4(r.phone4), gender: r.gender, level: r.level, intensity: r.intensity, games: 0, partner: r.partner, after: r.after, dues: r.dues });
     np.status = 'pending';   // 사전 설문으로 접수된 사람 — 상단 [👥 출석]에서 체크인
     state.players.push(np);
     taken[nm] = 1;
@@ -2153,6 +2159,14 @@ function normPhone4(v){
   var d = String(v == null ? '' : v).replace(/[^0-9]/g, '');
   return d.length > 4 ? d.slice(-4) : d;
 }
+/* 회비 납부 여부 — 설문·시트에서 '납부 완료' / '미납' / 빈칸(미응답)으로 정리 */
+function normDues(v){
+  var s = String(v == null ? '' : v).trim();
+  if (!s) return '';
+  if (/미납|미\s*납|안\s*냈|안냄|미입금|체납/i.test(s)) return '미납';
+  if (/납부\s*완료|완납|납부|납입|냈|냄|입금|o$|^y/i.test(s)) return '납부 완료';
+  return '';
+}
 /* 동명이인 번호를 뺀 기본 이름 — 김민수2 → 김민수 */
 function baseName(n){
   var s = String(n == null ? '' : n).trim();
@@ -2197,6 +2211,7 @@ function headerMap(cells){
     level: find(/급수|level|실력|^class/i),
     intensity: find(/강도|intensity/i),
     partner: find(/파트너|partner/i),
+    dues: find(/회비|납부|납입|dues|^fee/i),
     after: find(/뒷풀이|뒤풀이|after|회식/i)
   };
   if (map.gender < 0 && map.level < 0) return null;
@@ -2206,10 +2221,11 @@ function headerMap(cells){
 function guessRow(cells){
   var idx = 0;
   if (cells.length > 1 && isStamp(cleanCell(cells[0]))) idx = 1;
-  var rec = { name: cleanCell(cells[idx]), phone4: '', gender: '', level: '', intensity: '' };
+  var rec = { name: cleanCell(cells[idx]), phone4: '', gender: '', level: '', intensity: '', dues: '' };
   for (var i = idx + 1; i < cells.length; i++){
     var v = cleanCell(cells[i]);
     if (!v) continue;
+    if (!rec.dues && /^(납부\s*완료|완납|미납)$/.test(v)){ rec.dues = normDues(v); continue; }
     if (!rec.gender && /^(남|여|남자|여자|남성|여성|m|f|male|female|w|woman)$/i.test(v)){ rec.gender = normGender(v); continue; }
     if (!rec.level && /^(a|b|c|d|초심|입문|왕초보?|beginner)$/i.test(v)){ rec.level = normLevel(v); continue; }
     if (!rec.intensity && /즐|슬렁|가볍|재미|빡|fun/i.test(v)){ rec.intensity = normIntensity(v); continue; }
@@ -2239,6 +2255,7 @@ function parseRoster(text){
         level: normLevel(map.level >= 0 ? cells[map.level] : ''),
         intensity: normIntensity(map.intensity >= 0 ? cells[map.intensity] : ''),
         partner: map.partner >= 0 ? cleanCell(cells[map.partner]).slice(0, 24) : '',
+        dues: map.dues >= 0 ? normDues(cells[map.dues]) : '',
         after: map.after >= 0 ? cleanCell(cells[map.after]) : ''
       };
     } else {
@@ -2254,7 +2271,7 @@ function parseRoster(text){
     if (seen[key]) return;
     seen[key] = 1;
     out.push({ name: name, phone4: rec.phone4, gender: rec.gender, level: rec.level, intensity: rec.intensity,
-               partner: rec.partner || '', after: rec.after || '' });
+               partner: rec.partner || '', dues: rec.dues || '', after: rec.after || '' });
   });
   return out;
 }
@@ -2335,12 +2352,16 @@ function surveyGroups(){
   };
   var all = state.players.slice();
   var yes = [], no = [], maybe = [];
+  var paid = [], unpaid = [], duesNone = [];
   all.forEach(function(p){
     var b = afterBucket(p);
     (b === '참석' ? yes : b === '불참' ? no : maybe).push(p);
+    var d = String(p.dues || '').trim();
+    (d === '납부 완료' ? paid : d === '미납' ? unpaid : duesNone).push(p);
   });
   return {
     all: all, yes: yes, no: no, maybe: maybe,
+    paid: paid, unpaid: unpaid, duesNone: duesNone,
     male: all.filter(function(p){ return p.gender !== 'F'; }).length,
     female: all.filter(function(p){ return p.gender === 'F'; }).length,
     away: all.filter(function(p){ return p.status === 'away'; }).length,
@@ -2351,9 +2372,10 @@ function surveyGroups(){
 function svChips(list, tag){
   if (!list.length) return '<p class="svempty">아직 없어요.</p>';
   return '<div class="svchips">' + list.map(function(p){
+    var d = (p.dues === '미납') ? '<b class="st dues unpaid">미납</b>' : '';
     return '<span class="svchip' + (p.gender === 'F' ? ' f' : '') + (p.status === 'away' ? ' away' : '') + '">' +
       '<i class="g" aria-hidden="true"></i>' + esc(p.name) +
-      '<b class="lv">' + esc(p.level) + '</b>' +
+      '<b class="lv">' + esc(p.level) + '</b>' + d +
       '<b class="st">' + esc(tag(p)) + '</b></span>';
   }).join('') + '</div>';
 }
@@ -2365,21 +2387,26 @@ function openSurveySummary(){
       '<div class="svbox"><div class="n">' + g.all.length + '</div><div class="l">총 신청</div></div>' +
       '<div class="svbox m"><div class="n">' + g.male + '</div><div class="l">남</div></div>' +
       '<div class="svbox f"><div class="n">' + g.female + '</div><div class="l">여</div></div>' +
+      '<div class="svbox ok"><div class="n">' + g.paid.length + '</div><div class="l">회비 완납</div></div>' +
+      '<div class="svbox no"><div class="n">' + g.unpaid.length + '</div><div class="l">회비 미납</div></div>' +
       '<div class="svbox ok"><div class="n">' + g.yes.length + '</div><div class="l">뒷풀이 참석</div></div>' +
       '<div class="svbox no"><div class="n">' + g.no.length + '</div><div class="l">불참</div></div>' +
       '<div class="svbox mb"><div class="n">' + g.maybe.length + '</div><div class="l">미정</div></div>' +
     '</div>' +
     (g.away ? '<p class="note" style="margin:-2px 0 6px">퇴장한 ' + g.away + '명은 이름 옆에 <b>퇴장</b>으로 표시했어요.</p>' : '') +
+    '<div class="svsec"><h3>💰 회비 미납 <span>' + g.unpaid.length + '명</span></h3>' + svChips(g.unpaid, g.tag) + '</div>' +
+    (g.duesNone.length ? '<div class="svsec"><h3>❔ 회비 미응답 <span>' + g.duesNone.length + '명</span></h3>' + svChips(g.duesNone, g.tag) + '</div>' : '') +
     '<div class="svsec"><h3>✅ 뒷풀이 참석 <span>' + g.yes.length + '명</span></h3>' + svChips(g.yes, g.tag) + '</div>' +
     '<div class="svsec"><h3>🚫 불참 <span>' + g.no.length + '명</span></h3>' + svChips(g.no, g.tag) + '</div>' +
     '<div class="svsec"><h3>❔ 미정·미응답 <span>' + g.maybe.length + '명</span></h3>' + svChips(g.maybe, g.tag) + '</div>' +
     '<p class="note" style="margin-top:12px;border-top:1px solid var(--line2);padding-top:9px">' +
       '설문에서 받은 내용이라 <b>[정보 수정]</b>에서 고친 이름·급수·뒷풀이가 그대로 반영됩니다. ' +
+      '회비는 설문·시트의 <b>회비 납부 여부</b> 열을 읽어 <b>완납·미납</b>으로 표시합니다. ' +
       '<b>📷 이미지로 저장</b>을 누르면 이 화면을 한 장의 그림(PNG)으로 저장해 단톡방에 올릴 수 있어요.' +
       '<br><small style="color:var(--ink3)">희망 파트너는 자동 매칭에서 같은 팀 우선으로만 쓰고, 화면·이미지에는 보이지 않아요.</small></p>';
   openModal({
     title: '📋 설문·뒷풀이 현황',
-    sub: g.meeting + ' — 보드에 있는 신청자 전원을 뒷풀이 참석·불참·미정으로 모았어요.',
+    sub: g.meeting + ' — 보드에 있는 신청자 전원을 뒷풀이 참석·회비 납부로 모았어요.',
     wide: true,
     body: body,
     actions: [
@@ -2390,7 +2417,7 @@ function openSurveySummary(){
 }
 function saveSurveyImage(){
   var g = surveyGroups();
-  var fname = String(g.meeting).replace(/\s*·\s*/g, '_').replace(/[\\/:*?"<>|\s]/g, '') + '_참가_뒷풀이_현황.png';
+  var fname = String(g.meeting).replace(/\s*·\s*/g, '_').replace(/[\\/:*?"<>|\s]/g, '') + '_참가_뒷풀이_회비_현황.png';
   var go = function(){
     try {
       var url = buildSurveyCanvas(g).toDataURL('image/png');
@@ -2445,11 +2472,12 @@ function buildSurveyCanvas(g){
   /* 머리말 */
   c.fillStyle = C.navy; c.fillRect(0, 0, W, 196);
   c.fillStyle = C.green; rr(64, 44, 10, 58, 5); c.fill();
-  var title = g.meeting + ' 참가·뒷풀이 현황';
+  var title = g.meeting + ' 참가·뒷풀이·회비 현황';
   var ts = 46;
   while (ts > 26 && tw(title, ts, 900) > 1640) ts -= 2;
   T(title, 92, 88, ts, 900, '#ffffff');
-  T(fmtClock(new Date()) + ' 기준', 92, 132, 21, 700, '#9fb4c9');
+  T(fmtClock(new Date()) + ' 기준  ·  회비 완납 ' + g.paid.length + ' / 미납 ' + g.unpaid.length,
+    92, 132, 21, 700, '#9fb4c9');
   T('총 ' + g.all.length + '명  ·  남 ' + g.male + '  ·  여 ' + g.female, 92, 172, 25, 800, '#cfe3f5');
 
   /* 요약 카드 6개 */
@@ -2477,17 +2505,22 @@ function buildSurveyCanvas(g){
     T(count + '명', x + w - 26, y + 46, 22, 900, color, 'right');
     return { x: x + 24, y: y + 64, w: w - 48, h: h - 88 };
   }
+  /* 사람이 아주 많으면(dense) — 상태 '대기' 꼬리표를 빼 이름이 더 많이 들어가게 한다 */
+  var dense = false;
+  function tagOf(p){ var t = g.tag(p); return (dense && t === '대기') ? '' : t; }
   function chipLayout(list, box, chipH, gap){
     var out = [], cx = box.x, cy = box.y, over = 0;
     for (var i = 0; i < list.length; i++){
-      var p = list[i], nm = p.name, lv = p.level || '', tg = g.tag(p);
-      var wName = tw(nm, 22, 800), wLv = lv ? tw(lv, 15, 900) : 0, wT = tw(tg, 14, 800);
-      var rest = (lv ? 8 + wLv : 0) + 10 + wT + 16 + 12;
+      var p = list[i], nm = p.name, lv = p.level || '', tg = tagOf(p);
+      var due = p.dues === '미납' ? '미납' : '';
+      var wName = tw(nm, 22, 800), wLv = lv ? tw(lv, 15, 900) : 0, wT = tg ? tw(tg, 14, 800) : 0,
+          wD = due ? tw(due, 14, 800) + 12 : 0;
+      var rest = (lv ? 8 + wLv : 0) + (wD ? 8 + wD : 0) + (tg ? 10 + wT + 16 : 0) + 12;
       if (32 + wName + rest > box.w){ nm = ellipsis(nm, box.w - 32 - rest, 22, 800); wName = tw(nm, 22, 800); }
       var cw = 32 + wName + rest;
       if (cx + cw > box.x + box.w){ cx = box.x; cy += chipH + gap; }
       if (cy + chipH > box.y + box.h){ over = list.length - out.length; break; }
-      out.push({ p: p, x: cx, y: cy, w: cw, name: nm, lv: lv, tg: tg, wName: wName, wLv: wLv, wT: wT });
+      out.push({ p: p, x: cx, y: cy, w: cw, name: nm, lv: lv, tg: tg, due: due, wName: wName, wLv: wLv, wT: wT, wD: wD });
       cx += cw + gap;
     }
     return { chips: out, over: over };
@@ -2501,9 +2534,16 @@ function buildSurveyCanvas(g){
       T(k.name, k.x + 32, k.y + chipH / 2 + 8, 22, 800, k.p.status === 'away' ? C.ink3 : C.ink);
       var x2 = k.x + 32 + k.wName + 8;
       if (k.lv){ T(k.lv, x2, k.y + chipH / 2 + 6, 15, 900, C.ink3); x2 += k.wLv + 10; }
-      rr(x2, k.y + chipH / 2 - 12, k.wT + 16, 24, 12);
-      c.fillStyle = C.line2; c.fill();
-      T(k.tg, x2 + 8, k.y + chipH / 2 + 5, 14, 800, C.ink2);
+      if (k.due){
+        rr(x2, k.y + chipH / 2 - 12, k.wD, 24, 12); c.fillStyle = C.redL; c.fill();
+        T(k.due, x2 + 6, k.y + chipH / 2 + 5, 14, 800, C.red);
+        x2 += k.wD + 8;
+      }
+      if (k.tg){
+        rr(x2, k.y + chipH / 2 - 12, k.wT + 16, 24, 12);
+        c.fillStyle = C.line2; c.fill();
+        T(k.tg, x2 + 8, k.y + chipH / 2 + 5, 14, 800, C.ink2);
+      }
     });
   }
   function overNote(lay, box){
@@ -2516,9 +2556,10 @@ function buildSurveyCanvas(g){
 
   /* 칸 높이는 내용(이름 칩 줄 수)에 맞춰 잡는다 — 사람이 적으면 칸도 작게, 많으면 큰 칸에 담는다 */
   function chipW(p, maxW){
-    var lv = p.level || '', tg = g.tag(p);
+    var lv = p.level || '', tg = tagOf(p), due = p.dues === '미납' ? '미납' : '';
     var wName = tw(p.name, 22, 800);
-    var rest = (lv ? 8 + tw(lv, 15, 900) : 0) + 10 + tw(tg, 14, 800) + 16 + 12;
+    var rest = (lv ? 8 + tw(lv, 15, 900) : 0) + (due ? 8 + tw(due, 14, 800) + 12 : 0) +
+               (tg ? 10 + tw(tg, 14, 800) + 16 : 0) + 12;
     if (32 + wName + rest > maxW) wName = tw(ellipsis(p.name, maxW - 32 - rest, 22, 800), 22, 800);
     return Math.min(maxW, 32 + wName + rest);
   }
@@ -2540,7 +2581,14 @@ function buildSurveyCanvas(g){
     return { hY: hY, hB: hB, total: hY + 18 + hB };
   }
   var CH = 46, GAP = 10, pl = plan(CH, GAP);
-  if (pl.total > 612){ CH = 40; GAP = 8; pl = plan(CH, GAP); }
+  if (pl.total > 612){ dense = true; CH = 40; GAP = 8; pl = plan(CH, GAP); }
+  if (pl.total > 612){ CH = 38; GAP = 7; pl = plan(CH, GAP); }
+  /* 그래도 넘치면 칸 높이를 612 안으로 잘라 담고 '외 N명'으로 알린다 (캔버스 밖으로 넘치지 않게) */
+  if (pl.total > 612){
+    var capY = Math.max(150, Math.min(pl.hY, Math.round(612 * 0.44)));
+    var capB = Math.max(150, 612 - capY - 18);
+    pl = { hY: capY, hB: Math.min(pl.hB, capB), total: capY + 18 + Math.min(pl.hB, capB) };
+  }
   /* 남는 세로 공간은 두 칸에 나눠 넣고, 이름 칩은 칸 안에서 위아래 가운데로 */
   var extra = Math.max(0, 612 - pl.total);
   var top = 392, hY = pl.hY + extra * 0.55;
@@ -2670,11 +2718,11 @@ function exportHistory(){
 function exportRoster(){
   if (!state.players.length){ toast('명단이 비어 있어요.'); return; }
   var STATUS = { idle:'대기', pending:'출석 대기', rest:'휴식', away:'퇴장' };
-  var rows = [['이름','성별','급수','운동강도','게임수','상태','전화뒤4자리']];
+  var rows = [['이름','성별','급수','운동강도','게임수','상태','전화뒤4자리','회비']];
   state.players.forEach(function(p){
     var st = p.status;
     if (st === 'idle' && busyIds()[p.id]) st = '경기·대기열';
-    rows.push([p.name, p.gender === 'F' ? '여' : '남', p.level, p.intensity, p.games, STATUS[st] || st, p.phone4 || '']);
+    rows.push([p.name, p.gender === 'F' ? '여' : '남', p.level, p.intensity, p.games, STATUS[st] || st, p.phone4 || '', p.dues || '']);
   });
   downloadFile('배드민턴_명단_' + stamp() + '.csv', rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n'));
 }
@@ -2896,7 +2944,7 @@ function openMoreMenu(){
       '<div style="border-top:1px solid var(--line2);margin:1px 0 2px"></div>' +
       '<button class="btn" data-mo="courts" style="justify-content:flex-start;border-color:var(--greenB)">🏟️ 코트 수 설정 <small style="font-weight:700;color:var(--greenD)">(현재 ' + state.courtCount + '면 · 1~12면)</small></button>' +
       '<button class="btn" data-mo="stats" style="justify-content:flex-start">📊 오늘의 통계 <small style="font-weight:600;color:var(--ink3)">(인원·급수·경기 수)</small></button>' +
-      '<button class="btn" data-mo="surveySum" style="justify-content:flex-start">📋 설문·뒷풀이 현황 <small style="font-weight:600;color:var(--ink3)">(누가 오고 누가 뒤풀이 가는지)</small></button>' +
+      '<button class="btn" data-mo="surveySum" style="justify-content:flex-start">📋 설문·뒷풀이 현황 <small style="font-weight:600;color:var(--ink3)">(뒷풀이·회비 납부 한눈에)</small></button>' +
       '<button class="btn" data-mo="print" style="justify-content:flex-start">🖨 코트·대기열 인쇄 <small style="font-weight:600;color:var(--ink3)">(종이에 붙이기)</small></button>' +
       '<button class="btn" data-mo="expHistory" style="justify-content:flex-start">⬇ 경기 기록 내보내기 <small style="font-weight:600;color:var(--ink3)">(CSV)</small></button>' +
       '<button class="btn" data-mo="expRoster" style="justify-content:flex-start">⬇ 명단 내보내기 <small style="font-weight:600;color:var(--ink3)">(CSV)</small></button>' +
