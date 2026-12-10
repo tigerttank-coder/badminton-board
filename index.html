@@ -33,6 +33,9 @@
   --navy:#0b1b2b; --navy2:#132a41;
   --r:12px;
   --sh:0 1px 2px rgba(13,26,43,.05), 0 10px 24px -18px rgba(13,26,43,.55);
+  /* 남·여 네임카드 전체 배경(연한 파랑/핑크) */
+  --mcard-bg:#eef5ff; --mcard-bd:#93c5fd; --mcard-sel:#d6e6ff;
+  --fcard-bg:#fdf2f8; --fcard-bd:#f9a8d4; --fcard-sel:#fbdcec;
   --lvA-c:#b42318; --lvA-b:#fee4e2;
   --lvB-c:#8a5300; --lvB-b:#fff0c2;
   --lvC-c:#05603a; --lvC-b:#d1fadf;
@@ -51,6 +54,8 @@
     --red:#f97066; --redL:#3a1412;
     --navy:#070e17; --navy2:#0c1927;
     --sh:0 1px 2px rgba(0,0,0,.45), 0 10px 24px -18px rgba(0,0,0,.9);
+    --mcard-bg:#0e1b2e; --mcard-bd:#27466f; --mcard-sel:#17304f;
+    --fcard-bg:#24101d; --fcard-bd:#5b2a41; --fcard-sel:#36162a;
     --lvA-c:#ffb4ab; --lvA-b:#3d1512;
     --lvB-c:#f7cd7a; --lvB-b:#3a2b09;
     --lvC-c:#7be3ab; --lvC-b:#0d3122;
@@ -178,11 +183,13 @@ h1,h2,h3,p{margin:0}
 .courts{
   display:grid; grid-template-columns:repeat(var(--cols,6),minmax(0,1fr));
   gap:7px; padding:8px 12px; background:var(--panel); border-bottom:1px solid var(--line);
-  flex:0 0 auto;
+  flex:0 0 auto; --courtH:96px;
 }
+/* 코트 카드 높이 고정 — 비었을 때와 경기 중이 같아 화면이 출렁이지 않는다 */
+.courts[data-rows="2"]{--courtH:92px}
 .court{
-  position:relative; min-width:0; border:1px solid var(--line); border-radius:10px;
-  background:var(--panel2); padding:5px 7px 7px; display:flex; flex-direction:column; gap:2px;
+  position:relative; min-width:0; height:var(--courtH); border:1px solid var(--line); border-radius:10px;
+  background:var(--panel2); padding:5px 7px 7px; display:flex; flex-direction:column; gap:2px; overflow:hidden;
   cursor:default; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
 }
 .court.live{background:var(--greenL); border-color:var(--greenB)}
@@ -209,7 +216,14 @@ h1,h2,h3,p{margin:0}
 .cn .tm{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:clamp(11.5px,1.18vw,17px)}
 .cn .tm em{font-style:normal; color:var(--ink3); font-weight:600}
 .cn .vs{font-size:9px; font-weight:800; color:var(--ink3); letter-spacing:.6px; line-height:1.1; margin:1px 0}
+.court.live .cn{margin:auto 0}
 .court.empty .cn{color:var(--ink3); font-weight:700; font-size:11.5px}
+/* 빈 코트 — 경기 중과 같은 높이를 채우는 2×2 점선 슬롯 */
+.court.empty{border:1px dashed #c6d3e2}
+.court.empty .ch{color:var(--ink3)}
+.court.empty .ehint{margin-left:auto; font-size:9.5px; font-weight:800; color:var(--ink3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.cempty{flex:1 1 auto; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:4px; min-height:0; margin-top:2px}
+.cempty .es{border:1px dashed var(--line); border-radius:6px; background:var(--panel); min-height:12px}
 .court .evbadge{font-size:9px; font-weight:800; color:var(--purple); background:#fff; border:1px solid var(--purpleB); padding:1px 4px; border-radius:5px}
 /* 코트 투입 반짝임 · 경과 초과(overtime) 경고 — 첨부 admin 보드의 flash/overtime 흡수 */
 .court.flash{animation:courtFlash 1.6s ease-out}
@@ -219,7 +233,7 @@ h1,h2,h3,p{margin:0}
 }
 .court.over{background:var(--redL); border-color:#efb9b2}
 .court.over .et{color:var(--red)}
-@media (prefers-color-scheme: dark){ .court.over{border-color:#5a2420} }
+@media (prefers-color-scheme: dark){ .court.over{border-color:#5a2420} .court.empty{border-color:#2c4058} .cempty .es{border-color:#243447} }
 /* 코트가 적을 때(3~4면)는 이름을 한 줄로 펼쳐 넓은 카드를 살린다 */
 @media (min-width:901px){
   /* 1~4면: 카드가 넓으니 이름을 한 줄로 펼쳐 크게 */
@@ -276,10 +290,16 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
   transition:box-shadow .12s, border-color .12s, transform .06s;
 }
 .pcard::before{content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--gc)}
-.pcard.m{--gc:var(--blue)} .pcard.f{--gc:var(--pink)}
+.pcard.m{--gc:var(--blue); background:var(--mcard-bg); border-color:var(--mcard-bd)}
+.pcard.f{--gc:var(--pink); background:var(--fcard-bg); border-color:var(--fcard-bd)}
 .pcard:hover{border-color:var(--ink3)}
 .pcard:active{transform:scale(.985)}
-.pcard.sel{border-color:var(--ink); box-shadow:0 0 0 2px rgba(13,26,43,.12) inset}
+/* 선택된 카드 — 성별 색 위에 초록 테두리·번호로 확실히 구분 */
+.pcard.sel{border-color:var(--green); box-shadow:0 0 0 2px var(--greenB), 0 8px 18px -12px rgba(14,159,90,.85)}
+.pcard.m.sel{background:var(--mcard-sel)}
+.pcard.f.sel{background:var(--fcard-sel)}
+.pcard.sel .nm{color:var(--greenD)}
+@media (prefers-color-scheme: dark){ .pcard.sel .nm{color:var(--ink)} }
 .pcard .ord{
   width:14px; height:14px; border-radius:50%; color:var(--ink2);
   font-size:8.5px; font-weight:900; display:flex; align-items:center; justify-content:center;
@@ -362,33 +382,44 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .mini.inject:disabled{opacity:.4; cursor:not-allowed}
 .mini.ordn{width:16px; padding:3px 0; text-align:center}
 
-/* ---------- 선택 바 ---------- */
-.selbar{
-  position:fixed; left:50%; transform:translateX(-50%); bottom:calc(10px + env(safe-area-inset-bottom));
-  z-index:45; display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:center;
-  background:var(--navy); color:#fff; border-radius:14px; padding:8px 10px; max-width:min(760px,calc(100vw - 20px));
-  box-shadow:0 18px 40px -16px rgba(3,10,20,.7);
+/* ---------- 수동 매칭 고정 박스 (우측 대기열 패널 상단) ---------- */
+.mfix{
+  flex:0 0 auto; display:flex; flex-direction:column; gap:6px;
+  padding:8px 9px 9px; border-bottom:1px solid var(--line2); background:var(--panel);
 }
-.selbar .slots{display:flex; align-items:center; gap:6px}
-.selbar .side{display:flex; align-items:center; gap:4px}
-.selbar .side .lbl{font-size:10px; font-weight:900; letter-spacing:.4px; color:#9fb4c9}
-.selbar .side.a .lbl{color:#93b4ff} .selbar .side.b .lbl{color:#ffa3cd}
-.slot{
-  font-family:inherit; font-size:11.5px; font-weight:800; letter-spacing:-.3px; min-width:76px; max-width:96px;
-  padding:6px 7px; border-radius:8px; border:1px dashed rgba(255,255,255,.28); background:rgba(255,255,255,.07);
-  color:#c9d8e6; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+.mfix-head{display:flex; align-items:center; gap:6px}
+.mfix-t{font-size:11.5px; font-weight:900; color:var(--ink2); letter-spacing:-.2px; display:flex; align-items:center; gap:5px}
+.mfix-t::before{content:""; width:6px; height:6px; border-radius:50%; background:var(--ink3)}
+.mfix.has .mfix-t::before{background:var(--green)}
+.mfix-c{margin-left:auto; font-size:10.5px; font-weight:900; color:var(--ink2); background:var(--panel2); border:1px solid var(--line2); border-radius:999px; padding:1px 8px; font-variant-numeric:tabular-nums}
+.mfix.full .mfix-c{background:var(--greenL); border-color:var(--greenB); color:var(--greenD)}
+.mfix-court{display:grid; grid-template-columns:1fr 1fr; grid-template-rows:auto auto; gap:5px; position:relative}
+.mslot{
+  font-family:inherit; display:flex; align-items:center; gap:5px; min-width:0; min-height:44px; padding:7px 8px;
+  border-radius:9px; border:1.5px dashed #c6d3e2; background:var(--panel2); color:var(--ink3);
+  cursor:pointer; text-align:left; transition:background .12s, border-color .12s, transform .06s;
 }
-.slot.filled{border-style:solid; background:rgba(255,255,255,.16); color:#fff}
-.selbar .vs2{font-size:10px; font-weight:900; color:#7f95ab; padding:0 2px}
-.selbar .acts{display:flex; gap:5px}
-.selbar .btn{background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.2); color:#fff; padding:6px 10px}
-.selbar .btn:hover{background:rgba(255,255,255,.2)}
-.selbar .btn.primary{background:var(--green); border-color:var(--green)}
-.selbar .btn.primary:hover{background:var(--greenD)}
+.mslot:active{transform:scale(.985)}
+.mslot .ms-lab{font-size:9.5px; font-weight:900; letter-spacing:.2px; color:var(--ink3); background:var(--panel); border-radius:5px; padding:1px 4px; flex:0 0 auto}
+.mslot .ms-nm{font-size:14.5px; font-weight:800; letter-spacing:-.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--ink3)}
+.mslot.filled{border-style:solid}
+.mslot.filled .ms-nm{color:var(--ink)}
+.mslot.filled.m{border-color:var(--mcard-bd); background:var(--mcard-bg)}
+.mslot.filled.m .ms-lab{color:#fff; background:var(--blue); border-color:var(--blue)}
+.mslot.filled.f{border-color:var(--fcard-bd); background:var(--fcard-bg)}
+.mslot.filled.f .ms-lab{color:#fff; background:var(--pink); border-color:var(--pink)}
+.mfix-vs{
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); pointer-events:none;
+  font-size:8.5px; font-weight:900; letter-spacing:.6px; color:var(--ink3);
+  background:var(--panel); border:1px solid var(--line2); border-radius:999px; padding:1px 5px;
+}
+.mfix-hint{font-size:10.5px; font-weight:700; color:var(--ink3); letter-spacing:-.2px; line-height:1.35; min-height:14px}
+.mfix-acts{display:grid; grid-template-columns:auto 1fr 1fr; gap:5px}
+.mfix-acts .btn{justify-content:center; padding:9px 6px; font-size:12px}
+@media (prefers-color-scheme: dark){ .mslot{border-color:#2c4058} }
 
 /* ---------- 토스트 ---------- */
 .toastwrap{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(14px + env(safe-area-inset-bottom)); z-index:64; display:flex; flex-direction:column-reverse; gap:6px; align-items:center; pointer-events:none; width:max-content; max-width:calc(100vw - 24px)}
-body.has-sel .toastwrap{bottom:calc(86px + env(safe-area-inset-bottom))}
 .toast{
   pointer-events:auto; display:flex; align-items:center; gap:8px;
   background:var(--navy2); color:#fff; font-size:12.5px; font-weight:700; letter-spacing:-.2px;
@@ -496,7 +527,7 @@ body.has-sel .toastwrap{bottom:calc(86px + env(safe-area-inset-bottom))}
 @media print{
   @page{margin:10mm}
   html,body{height:auto !important; overflow:visible !important; background:#fff !important; color:#000 !important; font-size:12px}
-  .top .tools,.selbar,.toastwrap,#modalRoot,.pmenu,.drawer-head .up,.mini,.end,.courtpick,.cpick,.qact,.filters,.sortsel,.seg,.autobar{display:none !important}
+  .top .tools,.mfix,.toastwrap,#modalRoot,.pmenu,.drawer-head .up,.mini,.end,.courtpick,.cpick,.qact,.filters,.sortsel,.seg,.autobar{display:none !important}
   .top{background:#fff !important; color:#000 !important; padding:0 0 6px; border-bottom:1.5px solid #000; display:block}
   .top .clock,.quick{display:none !important}
   .qchip{color:#000 !important; background:#f2f2f2 !important; border-color:#bbb !important}
@@ -509,7 +540,7 @@ body.has-sel .toastwrap{bottom:calc(86px + env(safe-area-inset-bottom))}
   .panel{border:1px solid #666 !important; box-shadow:none !important; margin-bottom:8px; break-inside:auto; overflow:visible !important; max-height:none !important}
   .pgrid,.qlist{overflow:visible !important; max-height:none !important; display:block !important}
   .pgrid{columns:3; column-gap:8px}
-  .pcard{break-inside:avoid; border:1px solid #999 !important; margin-bottom:4px; min-height:0; padding:4px 6px}
+  .pcard{break-inside:avoid; border:1px solid #999 !important; margin-bottom:4px; min-height:0; padding:4px 6px; background:#fff !important}
   .pcard .more{display:none}
   .qcard{border:1px solid #999 !important; background:#fff !important; margin-bottom:4px}
   .drawer{border-top:0 !important}
@@ -521,23 +552,30 @@ body.has-sel .toastwrap{bottom:calc(86px + env(safe-area-inset-bottom))}
 /* ---------- 좁은 화면 ---------- */
 @media (max-width:900px){
   body{height:auto; min-height:100dvh; overflow:auto}
-  main{grid-template-columns:1fr; grid-template-rows:auto auto; padding:8px 8px 90px}
+  main{grid-template-columns:1fr; grid-template-rows:auto auto; padding:8px 8px calc(196px + env(safe-area-inset-bottom))}
   .panel{min-height:0}
   .wait{max-height:none}
   .pgrid{max-height:none; overflow:visible}
   .qlist{max-height:none; overflow:visible}
-  .courts{grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(146px,1fr); overflow-x:auto; padding:8px}
-  .courts[data-rows="2"]{grid-template-columns:repeat(var(--cols,3),minmax(0,1fr)); grid-auto-flow:row; grid-auto-columns:auto; overflow-x:visible}
+  .courts{grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(146px,1fr); overflow-x:auto; padding:8px; --courtH:100px}
+  .courts[data-rows="2"]{grid-template-columns:repeat(var(--cols,3),minmax(0,1fr)); grid-auto-flow:row; grid-auto-columns:auto; overflow-x:visible; --courtH:96px}
   .top{padding:7px 9px; padding-top:max(7px, env(safe-area-inset-top))}
   .bt h1{font-size:14.5px}
   .quick{order:3; width:100%}
   .tools{order:2}
-  .selbar{left:8px; right:8px; transform:none; max-width:none; justify-content:space-between; padding:7px}
-  .selbar .slots{gap:3px}
-  .slot{min-width:62px; max-width:80px; font-size:10.5px; padding:6px 5px}
-  .selbar .acts{gap:4px}
-  .selbar .btn{padding:6px 8px; font-size:11.5px}
-  body.has-sel .toastwrap{bottom:calc(120px + env(safe-area-inset-bottom))}
+  /* 수동 매칭 박스 — 폰에서는 화면 아래 고정 바로 (늘 보임) */
+  .mfix{
+    position:fixed; left:8px; right:8px; bottom:calc(6px + env(safe-area-inset-bottom)); z-index:45;
+    border:1px solid var(--line); border-radius:14px; background:var(--panel);
+    box-shadow:0 16px 36px -14px rgba(3,10,20,.6); padding:7px 8px calc(9px + env(safe-area-inset-bottom)); gap:5px;
+  }
+  .mfix-court{gap:5px}
+  .mslot{min-height:36px; padding:5px 6px; gap:4px}
+  .mslot .ms-nm{font-size:12.5px}
+  .mslot .ms-lab{font-size:9px; padding:1px 3px}
+  .mfix-hint{font-size:10px; min-height:13px}
+  .mfix-acts .btn{padding:8px 4px; font-size:11.5px}
+  .toastwrap{bottom:calc(198px + env(safe-area-inset-bottom))}
 }
 @media (max-width:520px){
   #btnSheet{display:none}
@@ -627,6 +665,28 @@ body.has-sel .toastwrap{bottom:calc(86px + env(safe-area-inset-bottom))}
         <button data-feed="auto" class="auto">자동 투입</button>
       </div>
     </div>
+
+    <!-- 수동 매칭 — 늘 보이는 2×2 고정 박스 -->
+    <section class="mfix" id="mfix" aria-label="수동 매칭">
+      <div class="mfix-head">
+        <span class="mfix-t">수동 매칭</span>
+        <span class="mfix-c" id="mfixCount">0 / 4</span>
+      </div>
+      <div class="mfix-court">
+        <button class="mslot" data-slot="A0" type="button"><span class="ms-lab">A1</span><span class="ms-nm">빈 자리</span></button>
+        <button class="mslot" data-slot="A1" type="button"><span class="ms-lab">A2</span><span class="ms-nm">빈 자리</span></button>
+        <button class="mslot" data-slot="B0" type="button"><span class="ms-lab">B1</span><span class="ms-nm">빈 자리</span></button>
+        <button class="mslot" data-slot="B1" type="button"><span class="ms-lab">B2</span><span class="ms-nm">빈 자리</span></button>
+        <span class="mfix-vs" aria-hidden="true">VS</span>
+      </div>
+      <div class="mfix-hint" id="mfixHint">대기 명단에서 4명을 누르면 A1→A2→B1→B2에 차례로 들어갑니다.</div>
+      <div class="mfix-acts">
+        <button class="btn" type="button" data-act="selClear">초기화</button>
+        <button class="btn" type="button" data-act="selQueue">대기열 등록</button>
+        <button class="btn primary" type="button" data-act="selCourt">빈 코트 투입</button>
+      </div>
+    </section>
+
     <div class="autobar">
       <div class="albl">자동 매칭 <span style="font-weight:700;color:var(--ink3)">— 누르면 다음 경기를 만들어 대기열에 넣어요</span></div>
       <div class="modes">
@@ -640,25 +700,6 @@ body.has-sel .toastwrap{bottom:calc(86px + env(safe-area-inset-bottom))}
     <div class="qlist" id="queue"></div>
   </aside>
 </main>
-
-<div class="selbar" id="selbar" hidden>
-  <div class="slots">
-    <div class="side a"><span class="lbl">팀 A</span>
-      <button class="slot" data-slot="A0">+ 자리</button>
-      <button class="slot" data-slot="A1">+ 자리</button>
-    </div>
-    <span class="vs2">vs</span>
-    <div class="side b"><span class="lbl">팀 B</span>
-      <button class="slot" data-slot="B0">+ 자리</button>
-      <button class="slot" data-slot="B1">+ 자리</button>
-    </div>
-  </div>
-  <div class="acts">
-    <button class="btn" data-act="selClear">취소</button>
-    <button class="btn" data-act="selQueue">대기열 등록</button>
-    <button class="btn primary" data-act="selCourt">빈 코트 투입</button>
-  </div>
-</div>
 
 <div class="toastwrap" id="toasts"></div>
 <div id="modalRoot"></div>
@@ -1066,8 +1107,8 @@ function renderCourts(){
     var n = i + 1;
     if (!m){
       return '<div class="court empty" data-court="' + i + '">' +
-        '<div class="ch"><span class="cnum">코트 ' + n + '</span><span style="margin-left:auto;font-weight:700;color:var(--ink3)">비어 있음</span></div>' +
-        '<div class="cn" style="color:var(--ink3);font-weight:700;font-size:11px">대기열에서 투입 →</div>' +
+        '<div class="ch"><span class="cnum">코트 ' + n + '</span><span class="ehint">대기열에서 투입 →</span></div>' +
+        '<div class="cempty" aria-hidden="true"><span class="es"></span><span class="es"></span><span class="es"></span><span class="es"></span></div>' +
       '</div>';
     }
     var a = m.teamA.map(function(id){ return P(id) ? P(id).name : '?'; }).join(' <em>·</em> ');
@@ -1086,6 +1127,24 @@ function renderCourts(){
     '</div>';
   }).join('');
   wrap.innerHTML = html;
+  syncCourtHeights(wrap);
+}
+
+/* 코트 카드 높이를 모두 같게 — 비었을 때와 경기 중이 완전히 같은 높이 */
+function syncCourtHeights(wrap){
+  wrap = wrap || $('#courts');
+  if (!wrap) return;
+  var cards = $$('.court', wrap);
+  if (!cards.length) return;
+  var base = parseFloat(getComputedStyle(wrap).getPropertyValue('--courtH')) || 90;
+  var max = base;
+  cards.forEach(function(c){ c.style.height = 'auto'; });
+  cards.forEach(function(c){
+    var h = c.getBoundingClientRect().height;
+    if (h > max) max = h;   // 이름이 길어 더 필요한 경우만 같은 값으로 늘린다
+  });
+  max = Math.ceil(max);
+  cards.forEach(function(c){ c.style.height = max + 'px'; });
 }
 
 function renderQuick(){
@@ -1190,7 +1249,7 @@ function renderDrawer(){
 function renderQueue(){
   var wrap = $('#queue');
   if (!state.queue.length){
-    wrap.innerHTML = '<div class="qempty">대기열이 비어 있어요.<br>왼쪽에서 4명을 골라 매칭하거나,<br>위의 <b>자동 매칭</b>을 눌러 주세요.</div>';
+    wrap.innerHTML = '<div class="qempty">대기열이 비어 있어요.<br>대기 명단에서 4명을 골라 매칭하거나,<br>위의 <b>자동 매칭</b>을 눌러 주세요.</div>';
     return;
   }
   wrap.innerHTML = state.queue.map(function(q, i){
@@ -1262,27 +1321,42 @@ function slotIndexOf(id){
 function selTotal(){ return sel.A.length + sel.B.length; }
 function clearSel(){ sel = {A:[], B:[]}; renderSelection(); }
 function renderSelection(){
-  var bar = $('#selbar');
-  var on = selTotal() > 0;
-  bar.hidden = !on;
-  document.body.classList.toggle('has-sel', on);
-  if (!on) return;
+  var box = $('#mfix');
+  if (!box) return;
+  var total = selTotal();
+  box.classList.toggle('has', total > 0);
+  box.classList.toggle('full', total === 4);
+  var cnt = $('#mfixCount');
+  if (cnt) cnt.textContent = total + ' / 4';
   ['A0','A1','B0','B1'].forEach(function(slot){
-    var btn = $('.slot[data-slot="' + slot + '"]');
+    var btn = $('.mslot[data-slot="' + slot + '"]', box);
+    if (!btn) return;
     var team = slot[0], idx = parseInt(slot[1],10);
     var id = sel[team][idx];
+    var lab = team + (idx + 1);
     if (id && P(id)){
-      btn.textContent = P(id).name;
-      btn.classList.add('filled');
-      btn.title = '눌러서 빼기';
+      var g = P(id).gender === 'F' ? 'f' : 'm';
+      btn.className = 'mslot filled ' + g;
+      btn.innerHTML = '<span class="ms-lab">' + lab + '</span><span class="ms-nm">' + esc(P(id).name) + '</span>';
+      btn.title = P(id).name + ' — 눌러서 빼기';
+      btn.setAttribute('aria-label', lab + ' ' + P(id).name + ' 빼기');
     } else {
-      btn.textContent = '+ 자리';
-      btn.classList.remove('filled');
-      btn.title = '';
+      btn.className = 'mslot';
+      btn.innerHTML = '<span class="ms-lab">' + lab + '</span><span class="ms-nm">빈 자리</span>';
+      btn.title = '대기 명단에서 선수를 누르면 이 자리에 들어갑니다';
+      btn.setAttribute('aria-label', lab + ' 빈 자리');
     }
   });
-  $('.btn[data-act="selQueue"]').disabled = selTotal() !== 4;
-  $('.btn[data-act="selCourt"]').disabled = selTotal() !== 4 || !state.courts.some(function(m){ return !m; });
+  var hint = $('#mfixHint');
+  if (hint){
+    if (total === 0) hint.textContent = '대기 명단에서 4명을 누르면 A1→A2→B1→B2에 차례로 들어갑니다.';
+    else if (total < 4) hint.innerHTML = '<b>' + total + '명</b> 선택 — ' + (4 - total) + '명 더 고르세요.';
+    else hint.innerHTML = '<b>팀 A 2명 · 팀 B 2명</b> 준비됨 — 등록하거나 빈 코트에 넣으세요.';
+  }
+  var qBtn = $('#mfix .btn[data-act="selQueue"]');
+  var cBtn = $('#mfix .btn[data-act="selCourt"]');
+  if (qBtn) qBtn.disabled = total !== 4;
+  if (cBtn) cBtn.disabled = total !== 4 || !state.courts.some(function(m){ return !m; });
 }
 function togglePlayerSel(id){
   var at = slotIndexOf(id);
@@ -1294,7 +1368,7 @@ function togglePlayerSel(id){
   }
   if (sel.A.length < 2) sel.A.push(id);
   else if (sel.B.length < 2) sel.B.push(id);
-  else { toast('4명을 다 골랐어요. 자리를 눌러 빼거나 [취소]를 눌러 주세요.'); return; }
+  else { toast('4명을 다 골랐어요. 채워진 자리를 눌러 빼거나 [초기화]를 눌러 주세요.'); return; }
   renderSelection(); renderWaiting();
 }
 
@@ -3012,7 +3086,7 @@ function openHelp(){
       '<li>코트를 <b>꾹 누르면(우클릭)</b> 실수로 넣은 경기를 취소할 수 있어요.</li></ul>' +
       '<b>② 왼쪽 — 실시간 대기 명단</b>' +
       '<ul><li>지금 <b>뛸 수 있는 사람만</b> 보입니다. 코트에 있거나 대기열에 들어간 사람은 자동으로 빠져요.</li>' +
-      '<li>카드에서 <b>4명을 차례로 눌러</b> 팀 A 2명 → 팀 B 2명을 고르고 <b>[대기열 등록]</b> 또는 <b>[빈 코트 투입]</b>.</li>' +
+      '<li>카드에서 <b>4명을 차례로 누르면</b> 오른쪽 <b>수동 매칭 2×2 박스</b>(A1·A2 vs B1·B2)에 차례로 차고, <b>[대기열 등록]</b> 또는 <b>[빈 코트 투입]</b>을 누릅니다.</li>' +
       '<li>카드를 <b>꾹 누르면(우클릭)</b> <b>휴식 · 퇴장 · 정보 수정</b> 메뉴가 열립니다. 휴식·퇴장한 사람은 아래 서랍에서 <b>[복귀]</b>.</li>' +
       '<li>필터(성별·급수·강도)와 정렬(게임 수 적은 순 등)은 보기만 바꿔요.</li></ul>' +
       '<b>③ 오른쪽 — 매칭 대기열</b>' +
@@ -3124,18 +3198,19 @@ function bindEvents(){
     }
   });
 
-  // 선택 바
-  $('#selbar').addEventListener('click', function(e){
-    var slot = e.target.closest('.slot');
+  // 수동 매칭 고정 박스
+  $('#mfix').addEventListener('click', function(e){
+    var slot = e.target.closest('.mslot');
     if (slot){
       var team = slot.dataset.slot[0], idx = parseInt(slot.dataset.slot[1], 10);
       if (sel[team][idx]){ sel[team].splice(idx,1); renderSelection(); renderWaiting(); }
+      else { toast('대기 명단에서 선수를 누르면 이 자리에 들어갑니다.', {ms:2600}); }
       return;
     }
     var b = e.target.closest('[data-act]');
     if (!b) return;
     var act = b.dataset.act;
-    if (act === 'selClear'){ clearSel(); renderWaiting(); }
+    if (act === 'selClear'){ clearSel(); renderWaiting(); toast('수동 매칭을 초기화했어요.', {ms:1800}); }
     if (act === 'selQueue'){
       if (selTotal() !== 4){ toast('4명을 골라 주세요.', {kind:'err'}); return; }
       addMatchToQueue({ teamA: sel.A.map(function(id){return P(id);}), teamB: sel.B.map(function(id){return P(id);}), mode:'manual', event:false, countGame:true });
