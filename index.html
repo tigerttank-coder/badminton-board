@@ -2385,11 +2385,14 @@ function sheetIdRaw(){
   var saved = String(state.sheetId || '').trim();
   return saved || DEFAULT_SHEET_ID;
 }
+/* 구글 문서 안내용 샘플 시트 — 실제 모임 명단이 아니라 영문 샘플 30명(Alexandra 등)이 들어 있습니다.
+   이 주소가 시트 칸에 남아 있으면 영문 샘플이 명단으로 들어오므로, 읽을 때는 기본 응답 시트로 바꿉니다. */
+var DEMO_SHEET_ID = '1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms';
 function extractSheetId(raw){
   var m = String(raw).match(/\/spreadsheets\/d\/([A-Za-z0-9_-]{10,})/);
-  if (m) return m[1];
-  if (/^[A-Za-z0-9_-]{10,}$/.test(raw)) return raw;
-  return '';
+  var id = m ? m[1] : (/^[A-Za-z0-9_-]{10,}$/.test(raw) ? raw : '');
+  if (id === DEMO_SHEET_ID) return DEFAULT_SHEET_ID;   // 구글 샘플 시트 → 기본 응답 시트
+  return id;
 }
 function normGender(v){
   var s = String(v||'').trim();
