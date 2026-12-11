@@ -86,7 +86,14 @@
 - **조작 버튼은 없습니다.** 코트 [종료]·대기열 [투입]/[취소]·매칭 패널·선수 추가 같은 운영 기능은 태블릿 보드에만 있습니다.
 - 설문(`survey.html`) 하단과 신청 완료 화면의 **`실시간 현황 보기`** 링크가 이 화면으로 연결됩니다.
 
-### 공유 저장소 (이미 연결돼 있음 · v30)
+### 화면 캐시 (v31)
+
+- 카카오톡 인앱 브라우저·홈 화면 앱이 **예전 화면**(SYNC_URL이 비어 있던 v28~v29)을 계속 보여 주는 문제를 막았습니다.
+- `sw.js` v31: `index.html`·`status.html`·`survey.html` 은 **항상 네트워크에서 새로**(`fetch(req, {cache:'no-store'})`) 받고, 성공하면 캐시를 최신본으로 갈아 끼우고, 오프라인일 때만 캐시본을 씁니다. 설치 즉시 `skipWaiting`, 활성화 때 예전 캐시 전부 삭제 + `clients.claim()`.
+- 설문의 `실시간 현황` 링크는 **`status.html?v=31`** — 주소가 바뀌어 브라우저 HTTP 캐시도 건너뜁니다. 캐시 열쇠는 쿼리를 뗀 주소로 저장해 오프라인 폴백은 그대로입니다.
+- 서비스 워커 등록도 `updateViaCache:'none'` + `reg.update()` 로 `sw.js` 자체를 캐시 없이 다시 확인합니다.
+
+### 공유 저장소 (이미 연결돼 있음 · v31)
 
 - 공유 저장소 주소는 `index.html`·`status.html` 의 `SYNC_URL` 기본값으로 **고정**돼 있어, 태블릿·회원 폰 어디서든 따로 입력하지 않아도 바로 연결됩니다.
   `https://script.google.com/macros/s/AKfycbzkQ4DpWvdxiK584p0PzimnVRWpgrYWVjw31C_c84PYM_T-b7q7aPAo8n7QaH2OZWKSDw/exec`

@@ -13,6 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="현황">
 <meta name="description" content="내멋대로78 배드민턴 모임 — 코트·대기열·대기자 명단을 폰에서 보기 전용으로 확인합니다">
+<meta name="page-version" content="v31">
 <style>
 /* ===== 내멋대로78 실시간 현황 — 보기 전용 (인디고 & 스카이) ===== */
 *,*::before,*::after{box-sizing:border-box}
@@ -1079,7 +1080,20 @@ boot();
 /* 홈 화면에 추가 후에도 열리도록(오프라인은 최근 본 화면). 실패해도 화면 동작은 그대로. */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', function(){
-    navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function(){});
+    /* updateViaCache:'none' — sw.js 자체도 브라우저 캐시를 거치지 않고 새로 확인합니다.
+       (카톡 인앱 브라우저·홈 화면 앱이 예전 화면을 계속 보여 주지 않도록) */
+    navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' })
+      .then(function(reg){ try { reg.update(); } catch(e){} })
+      .catch(function(){});
+    /* 새 서비스워커(v31)가 화면을 맡으면 이 탭은 한 번만 새로 고칩니다 */
+    navigator.serviceWorker.addEventListener('message', function(e){
+      if (!e.data || e.data.type !== 'sw-activated') return;
+      try {
+        if (sessionStorage.getItem('swReloaded.v31')) return;
+        sessionStorage.setItem('swReloaded.v31', '1');
+      } catch(err){ return; }
+      location.reload();
+    });
   });
 }
 </script>
