@@ -978,6 +978,8 @@ var SYNC_URL = 'https://script.google.com/macros/s/AKfycbzkQ4DpWvdxiK584p0PzimnV
 var PAGES_BASE = 'https://tigerttank-coder.github.io/badminton-board/';   // 회원에게 보내는 현황 페이지 주소
 var bcLive = null;
 var bootDone = false;
+var pullPending = false;   // 처음 열어 서버(공유 저장소) 상태를 받아 오는 중인지
+var pullOk = false;        // 이 기기 보드와 서버 상태가 맞춰졌는지(빈 보드를 서버에 올려도 되는지)
 var pushTimer = null, lastPushAt = 0, lastPushErr = '';
 try { if ('BroadcastChannel' in window) bcLive = new BroadcastChannel('badminton.board'); } catch(e){ bcLive = null; }
 
@@ -1012,9 +1014,17 @@ function liveSnapshot(){
   return { v:1, at:now(), club:CLUB_NAME, meeting:state.meeting || '', courtCount:courts.length,
            courts:courts, queue:queue, players:players };
 }
-/* 상태가 바뀔 때마다 한 번 — 2.5초에 최대 한 번만 서버로 보냅니다 */
+/* 이 기기 보드가 비어 있는지 — 빈 보드로 서버를 덮어쓰지 않을 때 씁니다 */
+function isEmptyBoard(){
+  return !state || (!state.players.length && !state.queue.length && !courtMatches().length);
+}
+/* 상태가 바뀔 때마다 한 번 — 2.5초에 최대 한 번만 서버로 보냅니다.
+   · 처음 열어 서버 상태를 받아 오는 동안(pullPending)에는 보내지 않습니다(빈 보드 덮어쓰기 방지).
+   · 이 기기에 아무도 없고 서버 상태도 확인하지 못했으면 빈 보드를 올리지 않습니다. */
 function publishLive(immediate){
   if (!bootDone || !state) return;
+  if (pullPending) return;
+  if (isEmptyBoard() && !pullOk) return;
   var snap;
   try { snap = liveSnapshot(); } catch(e){ return; }
   try { localStorage.setItem(LS_LIVE, JSON.stringify(snap)); } catch(e){}
@@ -1032,19 +1042,46 @@ function publishLive(immediate){
   if (pushTimer) return;
   pushTimer = setTimeout(function(){ pushTimer = null; send(); }, 2500);
 }
-/* 처음 열 때 이 기기에 보드가 비어 있으면 공유 저장소의 마지막 상태를 이어받습니다 */
-function syncPullEmpty(){
+/* 공유 저장소(서버)의 마지막 현황을 받아 옵니다.
+   opts.force — 이 기기 보드에 사람이 있어도 서버 상태로 바꿉니다([⋯ → 📡 현황 동기화 → 서버 상태 불러오기])
+   opts.done({ ok, reason, players }) — reason: 'loaded'(이어받음)·'empty'(서버도 빔)·'kept'(이 기기 보드 유지)·'error'/'timeout'/'nourl'(못 받음) */
+function pullFromServer(opts){
+  opts = opts || {};
+  var after = function(res){ if (opts.done){ try { opts.done(res); } catch(e){} } };
   var url = syncUrlNow();
-  if (!url || (state && state.players.length)) return;
+  if (!url){ after({ ok:false, reason:'nourl' }); return; }
+  if (!opts.force && state && state.players.length){ pullOk = true; after({ ok:false, reason:'kept' }); return; }
+  pullPending = true;
+  try { render(); } catch(e){}
   var cbName = 'bmPull' + Math.random().toString(36).slice(2);
   var s = document.createElement('script');
-  var done = false;
-  var finish = function(data){
-    if (done) return; done = true;
+  var finished = false;
+  var finish = function(data, reason){
+    if (finished) return; finished = true;
+    var wasPending = pullPending;
+    pullPending = false;
     try { delete window[cbName]; } catch(e){ window[cbName] = undefined; }
     if (s.parentNode) s.parentNode.removeChild(s);
-    if (!data || !data.v || !Array.isArray(data.players) || !data.players.length) return;
-    if (state.players.length) return;                 // 그사이 명단이 생겼으면 그대로 둔다
+    /* 서버도 비어 있음({v:1,empty:true}) — 이 기기의 빈 보드를 그대로 씁니다 */
+    if (data && data.v && data.empty && !Array.isArray(data.players)){
+      pullOk = true;
+      if (wasPending) try { render(); } catch(e){}
+      after({ ok:true, reason:'empty', players:0 }); return;
+    }
+    if (!data || !data.v || !Array.isArray(data.players)){
+      if (wasPending) try { render(); } catch(e){}
+      after({ ok:false, reason: reason || 'error' }); return;
+    }
+    if (!data.players.length){
+      pullOk = true;
+      if (wasPending) try { render(); } catch(e){}
+      after({ ok:true, reason:'empty', players:0 }); return;
+    }
+    if (!opts.force && state.players.length){        // 그사이 명단이 생겼으면 그대로 둔다
+      pullOk = true;
+      if (wasPending) try { render(); } catch(e){}
+      after({ ok:false, reason:'kept' }); return;
+    }
     var courts = (data.courts || []).map(function(m){
       if (!m) return null;
       return { teamA:(m.teamA||[]).map(function(p){ return p.id; }), teamB:(m.teamB||[]).map(function(p){ return p.id; }),
@@ -1062,18 +1099,22 @@ function syncPullEmpty(){
     state.courts = courts;
     state.courtCount = courts.length || state.courtCount;
     state.queue = queue;
-    if (data.meeting) state.meeting = data.meeting;
+    state.meeting = (typeof data.meeting === 'string') ? data.meeting : (state.meeting || '');
     state = normalize(state);
     rebuildIndex();
+    pullOk = true;
     save(); render();
     toast('공유 저장소의 마지막 현황을 이어받았어요', { kind:'warn', ms:3200 });
+    after({ ok:true, reason:'loaded', players:state.players.length });
   };
   window[cbName] = function(data){ finish(data || null); };
-  s.onerror = function(){ finish(null); };
+  s.onerror = function(){ finish(null, 'error'); };
   s.src = url + (url.indexOf('?') < 0 ? '?' : '&') + 'callback=' + cbName + '&t=' + Date.now();
   document.head.appendChild(s);
-  setTimeout(function(){ finish(null); }, 9000);
+  setTimeout(function(){ finish(null, 'timeout'); }, 9000);
 }
+/* 처음 열 때 이 기기에 사람이 없으면 공유 저장소의 마지막 모임을 이어받습니다 */
+function syncPullEmpty(){ pullFromServer({}); }
 function loadState(){
   try {
     var raw = localStorage.getItem(LS_KEY);
@@ -1327,7 +1368,8 @@ function renderWaiting(){
   var wrap = $('#waiting');
   if (!list.length){
     var msg;
-    if (!state.players.length) msg = '등록된 선수가 없어요.<br>위의 <b>[↻ 명단 업데이트]</b>로 구글 시트 명단을 불러오거나<br><b>[+ 선수 추가]</b>로 직접 넣을 수 있어요.';
+    if (pullPending) msg = '다른 기기에서 하던 모임이 있는지 확인하는 중이에요…<br>잠시만 기다려 주세요.';
+    else if (!state.players.length) msg = '등록된 선수가 없어요.<br>위의 <b>[↻ 명단 업데이트]</b>로 구글 시트 명단을 불러오거나<br><b>[+ 선수 추가]</b>로 직접 넣을 수 있어요.';
     else if (!pool.length) msg = '지금 뛸 수 있는 사람이 없어요.<br>코트가 모두 차 있거나 대기열에 들어가 있어요.';
     else msg = '이 조건에 맞는 선수가 없어요.<br>필터를 <b>[전체]</b>로 바꿔 보세요.';
     wrap.innerHTML = '<div class="empty-note">' + msg + '</div>';
@@ -3065,6 +3107,45 @@ function cleanSeedOnce(){
   return wiped;
 }
 
+/* ------------------------------ 옛 영문 샘플 자동 정리(v33) ------------------------------ */
+/* 2026-12-10 첫 배포판이 새 기기에 넣던 기본 영문 샘플 30명(Alexandra 등).
+   그 명단이 남아 있는 기기(예전에 열었던 태블릿·옛 미니앱)가 이 화면을 열면,
+   그 영문 샘플이 공유 저장소로 올라가 진행 중인 모임을 덮어쓸 수 있습니다.
+   그래서 그런 기기는 처음 한 번만 0명 빈 보드로 바꾸고, 서버의 모임을 이어받게 합니다.
+   (⋯ → 마지막 작업 되돌리기로 직전 상태는 되살릴 수 있습니다.) */
+var LS_SEED_EN_CLEAN = 'badminton.migrate.v33_clean_en_seed';
+var SAMPLE_EN_NAMES = ['Alexandra','Andrew','Anna','Becky','Benjamin','Carl','Carrie','Dorothy','Dylan',
+  'Edward','Ellen','Fiona','John','Jonathan','Joseph','Josephine','Karen','Kevin','Lisa','Mary','Maureen',
+  'Nick','Olivia','Pamela','Patrick','Robert','Sean','Stacy','Thomas','Will'];
+function looksLikeEnglishSample(s){
+  s = s || state;
+  if (!s || !Array.isArray(s.players) || s.players.length < 8) return false;
+  if (s.sheetId && String(s.sheetId).trim()) return false;      // 시트에서 불러온 실전 명단은 건드리지 않는다
+  if (Array.isArray(s.history) && s.history.length) return false;   // 경기를 해 본 보드는 실전 보드
+  var set = {}, hits = 0;
+  SAMPLE_EN_NAMES.forEach(function(n){ set[n] = 1; });
+  s.players.forEach(function(p){ if (set[String((p && p.name) || '').trim()]) hits += 1; });
+  return hits / s.players.length >= 0.8;
+}
+function cleanEnglishSeedOnce(){
+  var done = false;
+  try { done = localStorage.getItem(LS_SEED_EN_CLEAN) === 'done'; } catch(e){}
+  if (done) return false;
+  var wiped = 0;
+  if (looksLikeEnglishSample(state)){
+    wiped = state.players.length;
+    pushUndo();
+    state.players = [];
+    state.queue = [];
+    state.history = [];
+    state.courts = new Array(state.courtCount).fill(null);
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){}
+    rebuildIndex();
+  }
+  try { localStorage.setItem(LS_SEED_EN_CLEAN, 'done'); } catch(e){}
+  return wiped;
+}
+
 /* ------------------------------ 모임 부제목 ------------------------------ */
 function openMeetingName(){
   var body = document.createElement('div');
@@ -3227,7 +3308,7 @@ function openMoreMenu(){
 function openSyncModal(){
   var url = syncUrlNow();
   var base = PAGES_BASE + 'status.html';
-  var link = function(u){ return u ? base + '?sync=' + encodeURIComponent(u) + '&v=32' : base + '?v=32'; };
+  var link = function(u){ return u ? base + '?sync=' + encodeURIComponent(u) + '&v=33' : base + '?v=33'; };
   var body = document.createElement('div');
   body.innerHTML =
     '<p class="note">회원 폰에서 <b>실시간 현황</b>을 보려면 보드 상태를 한곳에 모아 두어야 합니다.<br>' +
@@ -3238,6 +3319,8 @@ function openSyncModal(){
     '<div class="frow" style="margin-top:8px"><button class="btn primary" id="sySave" type="button">저장하고 연결 확인</button>' +
       '<button class="btn" id="syNow" type="button">지금 보내기</button></div>' +
     '<p class="note" id="syStat" style="min-height:17px;margin-top:7px"></p>' +
+    '<div class="frow" style="margin-top:2px"><button class="btn" id="syPull" type="button" style="border-color:var(--greenB);font-weight:800">🔄 서버 상태 불러오기 <small style="font-weight:700;color:var(--greenD)">(다른 기기의 모임을 이 화면으로)</small></button></div>' +
+    '<p class="note" style="margin-top:6px">이 화면에 옛 영문 샘플이 남아 있거나 다른 기기에서 모임을 진행 중이라면, <b>[서버 상태 불러오기]</b> 한 번으로 공유 저장소의 마지막 모임(코트·대기열·명단·부제목)을 그대로 가져옵니다.</p>' +
     '<p class="note" style="border-top:1px solid var(--line2);padding-top:9px"><b>현황 페이지</b> — ' +
       '<a href="' + PAGES_BASE + 'status.html" target="_blank" rel="noopener" style="color:var(--greenD);font-weight:900">status.html 열기</a>' +
       '<br>회원에게 보낼 주소는 아래 칸을 복사해 문자·카톡으로 보내세요.</p>' +
@@ -3287,6 +3370,30 @@ function openSyncModal(){
     setTimeout(function(){
       setStat(lastPushErr ? '보내지 못했어요(' + esc(lastPushErr) + ')' : '보냈어요 — ' + fmtClock(new Date()) + ' 기준 상태입니다.', lastPushErr ? 'err' : 'ok');
     }, 1500);
+  });
+  $('#syPull', body).addEventListener('click', function(){
+    if (!syncUrlNow()){ setStat('먼저 공유 저장소 주소를 넣고 [저장하고 연결 확인]을 눌러 주세요.', 'err'); return; }
+    askConfirm({
+      title:'서버 상태를 불러올까요?',
+      body:'공유 저장소에 마지막으로 저장된 모임(코트·대기열·명단·부제목)으로 <b>이 화면의 보드를 바꿉니다</b>.<br>' +
+           '지금 이 화면에만 있는 명단·경기는 사라집니다(⋯ → 마지막 작업 되돌리기로 직전 한 번은 되살릴 수 있습니다).',
+      ok:'불러오기'
+    }).then(function(yes){
+      if (!yes) return;
+      pushUndo();
+      setStat('서버 상태를 불러오는 중…');
+      pullFromServer({ force:true, done:function(res){
+        if (res && res.ok && res.reason === 'loaded'){
+          setStat('서버의 모임 <b>' + res.players + '명</b>을 불러왔어요 — 코트·대기열·부제목까지 그대로입니다.', 'ok');
+        } else if (res && res.ok && res.reason === 'empty'){
+          setStat('공유 저장소에 저장된 모임이 없어요 — 이 화면은 빈 보드로 남겨 둡니다.', 'ok');
+        } else if (res && res.reason === 'nourl'){
+          setStat('공유 저장소 주소가 없어요.', 'err');
+        } else {
+          setStat('서버 상태를 받지 못했어요 — 잠시 뒤 다시 눌러 주세요(배포 액세스가 <b>모든 사용자</b>인지 확인).', 'err');
+        }
+      }});
+    });
   });
   $('#syCopy', body).addEventListener('click', function(){
     var v = $('#syLink', body).value;
@@ -3570,20 +3677,27 @@ function emptyState(){
     ui: { sort:'games', gender:'all', level:'all', intensity:'all', drawerOpen:false }
   };
 }
-/* 처음 접속은 빈 보드 — 예시 24명은 ⋯ → [샘플 채우기]로만 들어간다 */
+/* 처음 접속은 빈 보드 — 예시 24명은 ⋯ → [샘플 채우기]로만 들어간다.
+   새 기기(카톡 인앱 브라우저·다른 폰·태블릿)에서 열면 공유 저장소의 마지막 모임을 먼저 이어받고,
+   서버 상태를 받기 전에는 서버로 아무것도 보내지 않는다(빈 보드 덮어쓰기 방지). */
 function boot(){
   var loaded = loadState();
   state = loaded || normalize(emptyState());
   rebuildIndex();
   var cleaned = cleanSeedOnce();   // 옛 예시 24명이 남은 기기는 처음 한 번만 자동으로 비운다
+  var cleanedEn = cleanEnglishSeedOnce();   // 옛 영문 샘플 30명이 남은 기기도 처음 한 번만 비운다
   if (!loaded) save();  // 처음 한 번만 씨앗 저장
   bindEvents();
   render();
   bootDone = true;
-  // 현황 페이지(status.html) — 비어 있는 새 기기면 공유 저장소의 마지막 상태를 이어받고,
-  // 아니면 지금 상태를 바로 보냅니다(태블릿을 꺼다 켜도 회원 폰이 최신으로 보입니다).
-  if (!loaded && syncUrlNow()) syncPullEmpty();
-  else publishLive(true);
+  // 현황 페이지(status.html) — 이 기기에 사람이 없으면 공유 저장소의 마지막 모임을 먼저 이어받고,
+  // 이미 진행 중인 보드면 그대로 서버에 알립니다(태블릿을 꺼다 켜도 회원 폰이 최신으로 보입니다).
+  if (syncUrlNow() && !state.players.length){
+    syncPullEmpty();          // 받이 끝나기 전에는 publishLive()가 보내지 않습니다
+  } else {
+    pullOk = true;
+    if (syncUrlNow()) publishLive(true);
+  }
   setInterval(function(){
     if (!document.hidden && syncUrlNow()) publishLive(true);   // 1분에 한 번씩 "보드 살아 있음"을 알립니다
   }, 60000);
@@ -3591,6 +3705,11 @@ function boot(){
     setTimeout(function(){
       toast('테스트용 예시 ' + cleaned + '명을 자동으로 비웠어요 — 0명 빈 보드로 시작합니다 (⋯ → 되돌리기)', {kind:'warn', ms:6000});
     }, 600);
+  }
+  if (cleanedEn){
+    setTimeout(function(){
+      toast('옛 영문 샘플 ' + cleanedEn + '명을 비웠어요 — 공유 저장소의 진행 중인 모임을 이어받습니다 (⋯ → 되돌리기로 복구)', {kind:'warn', ms:6000});
+    }, 700);
   }
   // 대기열 자동 채우기를 켜 둔 기기는 열 때도 6경기까지 채워 둔다
   if (state.settings.autoFill){
