@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="현황">
 <meta name="description" content="내멋대로78 배드민턴 모임 — 코트·대기열·대기자 명단을 폰에서 보기 전용으로 확인합니다">
-<meta name="page-version" content="v33">
+<meta name="page-version" content="v34">
 <style>
 /* ===== 내멋대로78 실시간 현황 — 보기 전용 (인디고 & 스카이) ===== */
 *,*::before,*::after{box-sizing:border-box}
@@ -559,7 +559,7 @@ function applyLive(data){
   try { sig = JSON.stringify([data.at, data.meeting, data.courts, data.queue, data.players]); } catch(e){ sig = ''; }
   snap = data;
   src = 'live';
-  syncedAt = Number(data.at) || Date.now();
+  syncedAt = Number(data.pushedAt) || Number(data.at) || Date.now();   // 기기가 마지막으로 보낸 시각(v34 부터는 at 은 '상태가 바뀐 시각')
   if (sig && sig === lastSig) return 'same';
   lastSig = sig;
   return true;
