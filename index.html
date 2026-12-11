@@ -3227,7 +3227,7 @@ function openMoreMenu(){
 function openSyncModal(){
   var url = syncUrlNow();
   var base = PAGES_BASE + 'status.html';
-  var link = function(u){ return u ? base + '?sync=' + encodeURIComponent(u) : base; };
+  var link = function(u){ return u ? base + '?sync=' + encodeURIComponent(u) + '&v=31' : base + '?v=31'; };
   var body = document.createElement('div');
   body.innerHTML =
     '<p class="note">회원 폰에서 <b>실시간 현황</b>을 보려면 보드 상태를 한곳에 모아 두어야 합니다.<br>' +
@@ -3607,7 +3607,9 @@ boot();
 /* 홈 화면에 추가(설치) 후 오프라인에서도 열리도록 하는 서비스 워커. 실패해도 화면 동작에는 영향 없음. */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   window.addEventListener('load', function(){
-    navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function(){});
+    navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' })
+      .then(function(reg){ try { reg.update(); } catch(e){} })
+      .catch(function(){});
   });
 }
 </script>
