@@ -446,17 +446,15 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 @media (prefers-color-scheme: dark){ .mslot{border-color:#2c4058} }
 
 /* ---------- 토스트 ---------- */
-.toastwrap{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(14px + env(safe-area-inset-bottom)); z-index:64; display:flex; flex-direction:column-reverse; gap:6px; align-items:center; pointer-events:none; width:max-content; max-width:calc(100vw - 24px)}
+.toastwrap{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(12px + env(safe-area-inset-bottom)); z-index:64; display:flex; flex-direction:column-reverse; gap:5px; align-items:center; pointer-events:none; width:max-content; max-width:min(88vw, 420px)}
 .toast{
-  pointer-events:auto; display:flex; align-items:center; gap:8px;
-  background:var(--navy2); color:#fff; font-size:12.5px; font-weight:700; letter-spacing:-.2px;
-  padding:8px 12px; border-radius:10px; box-shadow:0 12px 30px -12px rgba(0,0,0,.6);
-  animation:tin .18s ease-out;
+  pointer-events:none; display:block; text-align:center;
+  background:rgba(15,30,52,.92); color:#fff; font-size:11.5px; font-weight:700; letter-spacing:-.2px; line-height:1.45;
+  padding:6px 11px; border-radius:999px; box-shadow:0 4px 16px -8px rgba(0,0,0,.55);
+  animation:tin .16s ease-out;
 }
-.toast.err{background:#7a1d16}
-.toast.ok{background:#0c4a6e}
-.toast button{font-family:inherit; font-size:11.5px; font-weight:900; color:#93c5fd; background:rgba(255,255,255,.12); border:0; border-radius:6px; padding:3px 7px; cursor:pointer}
-.toast.out{opacity:0; transform:translateY(6px); transition:opacity .24s, transform .24s}
+.toast.err{background:rgba(122,29,22,.95)}
+.toast.out{opacity:0; transform:translateY(4px); transition:opacity .24s, transform .24s}
 @keyframes tin{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
 
 /* ---------- 모달 ---------- */
@@ -627,7 +625,6 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 /* 인디고 & 스카이 — 다크 모드 보정 */
 @media (prefers-color-scheme: dark){
   .cnt{background:#1d4ed8}
-  .toast.ok{background:#0c4a6e}
 }
 </style>
 </head>
@@ -824,10 +821,7 @@ function toggleVoice(){
   state.settings.voice = !state.settings.voice;
   save(); syncControls();
   if (state.settings.voice){
-    toast('음성 안내를 켰어요 — 코트 입장을 소리로 읽어 줍니다', {kind:'ok', ms:3000});
     speak('음성 안내를 켰습니다.');
-  } else {
-    toast('음성 안내를 꿼어요', {ms:2600});
   }
 }
 
@@ -1019,32 +1013,23 @@ function normalize(s){
 }
 
 /* ------------------------------ 토스트 ------------------------------ */
+/* 일반 조작(취소·투입·종료·매칭·출석 등) 뒤 확인용 배너는 띄우지 않는다.
+   꼭 필요한 오류(err)·안내(warn)만 작은 알약으로, pointer-events:none 이라 아래 버튼을 막지 않는다. */
 function toast(msg, opt){
   opt = opt || {};
+  var kind = opt.kind || '';
+  if (kind !== 'err' && kind !== 'warn') return;
   var wrap = $('#toasts');
   var el = document.createElement('div');
-  el.className = 'toast' + (opt.kind ? ' ' + opt.kind : '');
-  var span = document.createElement('span');
-  span.textContent = msg;
-  el.appendChild(span);
-  if (opt.undo){
-    var b = document.createElement('button');
-    b.textContent = '되돌리기';
-    b.onclick = function(){ opt.undo(); el.remove(); };
-    el.appendChild(b);
-  }
+  el.className = 'toast ' + kind;
+  el.setAttribute('role', kind === 'err' ? 'alert' : 'status');
+  el.textContent = msg;
   wrap.appendChild(el);
-  while (wrap.children.length > 3) wrap.removeChild(wrap.firstChild);
-  if (opt.action){
-    var ab = document.createElement('button');
-    ab.textContent = opt.action.label;
-    ab.onclick = function(){ try { opt.action.onClick(); } catch(e){} el.remove(); };
-    el.appendChild(ab);
-  }
+  while (wrap.children.length > 2) wrap.removeChild(wrap.firstChild);
   setTimeout(function(){
     el.classList.add('out');
-    setTimeout(function(){ if (el.parentNode) el.remove(); }, 260);
-  }, opt.ms || 2600);
+    setTimeout(function(){ if (el.parentNode) el.remove(); }, 240);
+  }, opt.ms || (kind === 'err' ? 3200 : 2200));
 }
 
 /* ------------------------------ 실행 취소 ------------------------------ */
@@ -1054,7 +1039,7 @@ function pushUndo(){
 }
 function undoLast(){
   var s = undoStack.pop();
-  if (!s){ toast('되돌릴 기록이 없어요.'); return; }
+  if (!s){ toast('되돌릴 기록이 없어요.', {kind:'warn'}); return; }
   state = normalize(JSON.parse(s));
   rebuildIndex();
   clearSel();
@@ -1404,7 +1389,7 @@ function togglePlayerSel(id){
   }
   if (sel.A.length < 2) sel.A.push(id);
   else if (sel.B.length < 2) sel.B.push(id);
-  else { toast('4명을 다 골랐어요. 채워진 자리를 눌러 빼거나 [초기화]를 눌러 주세요.'); return; }
+  else { toast('4명을 다 골랐어요. 채워진 자리를 눌러 빼거나 [초기화]를 눌러 주세요.', {kind:'warn'}); return; }
   renderSelection(); renderWaiting();
 }
 
@@ -1432,7 +1417,6 @@ function injectToCourt(qid, courtIdx){
   courtEntered(idx, state.courts[idx]);
   if (state.settings.autoFill) fillQueue(6);
   save(); render();
-  toast('코트 ' + (idx+1) + '에 투입했어요.', {kind:'ok'});
   return true;
 }
 function addMatchToQueue(m, opt){
@@ -1527,12 +1511,6 @@ function endCourt(idx){
   }
   if (state.settings.autoFill) fillQueue(6);
   save(); render();
-  if (filled >= 0){
-    var nm = state.courts[filled].teamA.map(function(id){ return P(id).name; }).join('·');
-    toast('경기 종료 · ' + countLabel + ' → 대기열 1순위 ' + nm + ' 코트 ' + (filled+1) + ' 입장', {undo: undoLast, ms: 6000, kind:'ok'});
-  } else {
-    toast('경기 종료 · ' + countLabel + ' · 4명 대기 명단 복귀', {undo: undoLast, ms: 5000});
-  }
 }
 
 /* [종료] 실수 방지 — 코트 번호·4명 이름·경과 시간을 보여 주고 [경기 종료]를 눌러야 실제로 끝난다 */
@@ -1580,7 +1558,36 @@ function cancelCourt(idx){
     pushUndo();
     state.courts[idx] = null;
     save(); render();
-    toast('경기를 취소했어요', {undo: undoLast, ms: 5000});
+  });
+}
+
+/* 대기열 [취소] — 실수 방지: 팀1 vs 팀2 4명과 순서를 보여 주고 [대기 취소]를 눌러야 빠진다 */
+function confirmQueueCancel(qid){
+  var qi = state.queue.findIndex(function(q){ return q.id === qid; });
+  if (qi < 0) return;
+  var q = state.queue[qi];
+  var nm = function(ids){ return ids.map(function(id){ return esc(P(id) ? P(id).name : '?'); }).join(' · '); };
+  var html =
+    '<div style="display:flex;flex-direction:column;gap:10px">' +
+      '<div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);padding:13px 10px">' +
+        '<div style="font-size:16px;font-weight:800;color:var(--ink)">' + nm(q.teamA) + '</div>' +
+        '<div style="font-size:11px;font-weight:900;color:var(--ink3)">VS</div>' +
+        '<div style="font-size:16px;font-weight:800;color:var(--ink)">' + nm(q.teamB) + '</div>' +
+      '</div>' +
+      '<p class="note" style="margin:0;text-align:center">대기열 <b>' + (qi+1) + '번째</b> 경기예요. 취소하면 이 4명은 <b>대기 명단으로 돌아갑니다.</b></p>' +
+    '</div>';
+  askConfirm({
+    title: '이 대기 경기를 취소할까요?',
+    bodyHtml: html,
+    ok: '대기 취소', cancel: '돌아가기', danger: true
+  }).then(function(yes){
+    if (!yes) return;
+    var i2 = state.queue.findIndex(function(q2){ return q2.id === qid; });
+    if (i2 < 0) return;
+    pushUndo();
+    state.queue.splice(i2, 1);
+    if (state.settings.autoFill) fillQueue(6);
+    save(); render();
   });
 }
 
@@ -1591,13 +1598,9 @@ function setStatus(id, st){
   p.status = st;
   save(); render();
   if (st === 'rest'){
-    toast(p.name + ' 휴식 — 매칭에서 빠집니다');
     if (!state.ui.drawerOpen){ state.ui.drawerOpen = true; save(); render(); }
   } else if (st === 'away'){
     pushUndo();
-    toast(p.name + ' 퇴장 처리했어요 (기록 유지)', {undo: undoLast, ms: 5000});
-  } else {
-    toast(p.name + ' 복귀 — 다시 매칭돼요', {kind:'ok'});
   }
 }
 
@@ -1729,16 +1732,8 @@ function runAutoMatch(mode){
   var r = generateMatch(mode);
   if (r.error){ toast(r.error, {kind:'err', ms:3200}); return; }
   state.lastMode = mode;
-  var item = addMatchToQueue({ teamA:r.A, teamB:r.B, mode:mode, event:false, countGame:true });
-  var names = r.A.map(function(p){ return p.name; }).join('·') + ' vs ' + r.B.map(function(p){ return p.name; }).join('·');
+  addMatchToQueue({ teamA:r.A, teamB:r.B, mode:mode, event:false, countGame:true });
   reconcile();
-  var at = -1;
-  state.courts.forEach(function(m, i){ if (m && m.id === item.id) at = i; });
-  if (at >= 0){
-    toast(MODE_LABEL[mode] + ' 매칭 → 코트 ' + (at+1) + '에 바로 투입', {ms:3200, kind:'ok'});
-  } else {
-    toast(MODE_LABEL[mode] + ' 매칭 → ' + names, {ms:3200, kind:'ok'});
-  }
 }
 
 /* ------------------------------ 헤더/설정 동작 ------------------------------ */
@@ -1796,11 +1791,9 @@ function openPlayerForm(p){
           if (isNew){
             state.players.push(makePlayer({ name:nm, phone4:ph4, gender:g, level:lv2, intensity:it, games:0 }));
             save(); render();
-            toast(nm + ' 추가했어요' + (nm !== name ? ' (같은 이름이 있어 번호를 붙였어요)' : ''), {kind:'ok', ms:3000});
           } else {
             p.name = nm; p.phone4 = ph4; p.gender = g; p.level = lv2; p.intensity = it;
             save(); render();
-            toast('수정했어요', {kind:'ok'});
           }
           c();
         } }
@@ -1963,7 +1956,7 @@ function openEventModal(){
     else if (pick.B.indexOf(id) >= 0){ at = pick.B.splice(pick.B.indexOf(id),1); }
     else if (pick.A.length < 2) pick.A.push(id);
     else if (pick.B.length < 2) pick.B.push(id);
-    else { toast('4명을 다 골랐어요. 한 명을 눌러 빼 주세요.'); return; }
+    else { toast('4명을 다 골랐어요. 한 명을 눌러 빼 주세요.', {kind:'warn'}); return; }
     void at;
     drawGrid();
   }
@@ -2024,7 +2017,6 @@ function openEventModal(){
                                 startedAt: now(), event:true, countGame:countGame, mode:'event' };
           courtEntered(idx, state.courts[idx]);
           save(); render(); c();
-          toast('이벤트 경기를 코트 ' + (idx+1) + '에 넣었어요 ⚡', {kind:'ok'});
         } },
       { label:'대기열에 넣기', kind:'primary', onClick:function(c){
           var m = makeItem(); if (!m) return;
@@ -2032,7 +2024,6 @@ function openEventModal(){
           addMatchToQueue(m, { pos: pos });
           reconcile();
           c();
-          toast('이벤트 경기를 대기열 ' + clamp(pos,1,state.queue.length) + '번째에 넣었어요 ⚡', {kind:'ok'});
         } }
     ]
   });
@@ -2085,14 +2076,7 @@ function importMsg(res){
 }
 /* 가져온 뒤 알림 — [모두 출석]을 누르면 바로 대기 명단으로 */
 function importAfter(res, src){
-  toast((src ? src + ' ' : '') + importMsg(res), {
-    kind:'ok', ms:5200,
-    action: res.added ? { label:'모두 출석', onClick:function(){
-      var n = checkInAll();
-      save(); render();
-      toast(n + '명을 대기 명단으로 옮겼어요', {kind:'ok'});
-    } } : null
-  });
+  toast((src ? src + ' ' : '') + importMsg(res), { kind:'warn', ms:4000 });
 }
 
 /* 공개 시트에서 CSV를 읽어 명단 줄로 돌려준다 — [시트 연동] 모달과 상단 [↻ 명단 업데이트]가 함께 쓴다.
@@ -2136,7 +2120,7 @@ function refreshRoster(){
   var id = extractSheetId(raw);
   if (!id){
     openSheetModal();
-    toast('먼저 시트 주소를 한 번 저장해 주세요. [시트에서 불러오기]를 누르면, 그다음부터는 이 버튼 한 번으로 새 신청자만 들어옵니다.', {ms:5600});
+    toast('먼저 시트 주소를 한 번 저장해 주세요. [시트에서 불러오기]를 누르면, 그다음부터는 이 버튼 한 번으로 새 신청자만 들어옵니다.', {kind:'warn', ms:5200});
     return;
   }
   var btn = $('#btnRefresh');
@@ -2154,12 +2138,9 @@ function refreshRoster(){
     done();
     if (res.added){
       if (btn){ btn.classList.add('updated'); setTimeout(function(){ btn.classList.remove('updated'); }, 600); }
-      toast('새 신청자 ' + res.added + '명 불러왔어요', {
-        kind:'ok', ms:4600,
-        action: { label:'출석 대기 보기', onClick: openCheckIn }
-      });
+      toast('새 신청자 ' + res.added + '명을 출석 대기에 넣었어요', { kind:'warn', ms:4000 });
     } else {
-      toast('새로 추가된 신청자가 없어요 (최신 상태)', {ms:3200});
+      toast('새로 추가된 신청자가 없어요 (최신 상태)', { kind:'warn', ms:2600 });
     }
   }).catch(function(){
     done();
@@ -2435,7 +2416,6 @@ function openCheckIn(){
     if (!p) return;
     p.status = 'idle'; p.jo = now();
     save(); render(); draw();
-    toast(p.name + ' 님 출석 — 대기 명단에 올렸어요', {kind:'ok'});
   });
   draw();
   openModal({
@@ -2448,7 +2428,7 @@ function openCheckIn(){
       { label:'전체 출석', kind:'primary', onClick:function(c){
           var n = checkInAll();
           save(); render(); c();
-          toast(n ? n + '명을 한번에 출석 처리했어요' : '출석 대기 중인 회원이 없어요', {kind: n ? 'ok' : ''});
+          if (!n) toast('출석 대기 중인 회원이 없어요', {kind:'warn'});
         } }
     ]
   });
@@ -2548,7 +2528,7 @@ function saveSurveyImage(){
       document.body.appendChild(a);
       a.click();
       setTimeout(function(){ if (a.parentNode) a.remove(); }, 900);
-      toast('현황 이미지를 저장했어요 — 사진첩·카톡으로 보낼 수 있어요', {kind:'ok', ms:3800});
+      toast('현황 이미지를 저장했어요 — 사진첩·카톡으로 보낼 수 있어요', {kind:'warn', ms:3200});
     } catch(e){
       try { console.error('survey image:', e); } catch(err){}
       toast('이미지를 만들지 못했어요. 화면 캡처로 저장해 주세요.', {kind:'err'});
@@ -2818,11 +2798,10 @@ function downloadFile(name, text){
     a.href = url; a.download = name; a.style.display = 'none';
     document.body.appendChild(a); a.click();
     setTimeout(function(){ URL.revokeObjectURL(url); if (a.parentNode) a.remove(); }, 1500);
-    toast(name + ' — 저장을 시작했어요', {kind:'ok'});
   } catch(e){ toast('내보내기에 실패했어요.', {kind:'err'}); }
 }
 function exportHistory(){
-  if (!state.history.length){ toast('아직 끝난 경기가 없어요.'); return; }
+  if (!state.history.length){ toast('아직 끝난 경기가 없어요.', {kind:'warn'}); return; }
   var rows = [['시각','코트','구분','게임수반영','팀A','팀B']];
   state.history.forEach(function(h){
     var d = new Date(h.at);
@@ -2838,7 +2817,7 @@ function exportHistory(){
   downloadFile('배드민턴_경기기록_' + stamp() + '.csv', rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n'));
 }
 function exportRoster(){
-  if (!state.players.length){ toast('명단이 비어 있어요.'); return; }
+  if (!state.players.length){ toast('명단이 비어 있어요.', {kind:'warn'}); return; }
   var STATUS = { idle:'대기', pending:'출석 대기', rest:'휴식', away:'퇴장' };
   var rows = [['이름','성별','급수','운동강도','게임수','상태','전화뒤4자리','회비']];
   state.players.forEach(function(p){
@@ -2893,7 +2872,7 @@ function openSurveyLink(){
       { label:'주소 전체 선택', kind:'primary', onClick:function(c){
           var input = $('#svUrl', body);
           try { input.focus(); input.select(); } catch(e){}
-          toast('주소를 골랐어요 — 길게 눌러 복사하거나 Ctrl+C', {kind:'ok', ms:3200});
+          toast('주소를 골랐어요 — 길게 눌러 복사하거나 Ctrl+C', {kind:'warn', ms:2400});
           void c;
         } }
     ]
@@ -2921,7 +2900,6 @@ function endMeeting(){
     state.history = [];
     state.courts = new Array(state.courtCount).fill(null);
     save(); render();
-    toast('모임을 마무리했어요 — 명단·기록을 비웠습니다 (시트 주소·부제목 유지)', {undo: undoLast, ms:6500, kind:'ok'});
   });
 }
 /* ------------------------------ 옛 예시 24명 자동 정리 ------------------------------ */
@@ -2985,7 +2963,6 @@ function openMeetingName(){
           var v = ($('#mtName', body).value || '').trim().split(OLD_CLUB).join('').trim();
           if (v === CLUB_NAME) v = '';
           state.meeting = v; save(); render(); syncControls(); c();
-          toast(v ? '부제목을 “' + v + '”로 바꿨어요 — 설문 링크·인쇄에도 같이 나가요' : '부제목을 지웠어요', {kind:'ok'});
         } }
     ]
   });
@@ -3111,7 +3088,6 @@ function openMoreMenu(){
           state.courtCount = keep.courtCount; state.settings = keep.settings;
           state = normalize(state);
           save(); render(); syncControls();
-          toast('샘플 24명을 채웠어요 (시트 주소·부제목은 그대로)', {undo: undoLast, ms:5000});
         });
     } else if (act === 'endMeeting'){
       endMeeting();
@@ -3186,7 +3162,7 @@ function bindEvents(){
   // 코트
   var wasCourtLong = bindLongPress($('#courts'), '.court', function(el){
     var i = parseInt(el.dataset.court, 10);
-    if (!state.courts[i]) { toast('빈 코트예요. 대기열에서 투입해 주세요.'); return; }
+    if (!state.courts[i]) { toast('빈 코트예요. 대기열에서 투입해 주세요.', {kind:'warn'}); return; }
     cancelCourt(i);
   });
   $('#courts').addEventListener('click', function(e){
@@ -3220,12 +3196,7 @@ function bindEvents(){
     if (act === 'qInject'){
       injectToCourt(qid);
     } else if (act === 'qDel'){
-      pushUndo();
-      var q = state.queue.splice(qi, 1)[0];
-      if (state.settings.autoFill) fillQueue(6);
-      save(); render();
-      var names = q.teamA.concat(q.teamB).map(function(id){ return P(id).name; }).join('·');
-      toast(names + ' 대기열에서 뺐어요 — 명단 복귀', {undo: undoLast, ms:5000});
+      confirmQueueCancel(qid);
     } else if (act === 'qUp'){
       if (qi > 0){
         var tmp = state.queue[qi-1];
@@ -3254,24 +3225,18 @@ function bindEvents(){
     if (slot){
       var team = slot.dataset.slot[0], idx = parseInt(slot.dataset.slot[1], 10);
       if (sel[team][idx]){ sel[team].splice(idx,1); renderSelection(); renderWaiting(); }
-      else { toast('대기 명단에서 선수를 누르면 이 자리에 들어갑니다.', {ms:2600}); }
+      else { toast('대기 명단에서 선수를 누르면 이 자리에 들어갑니다.', {kind:'warn', ms:2400}); }
       return;
     }
     var b = e.target.closest('[data-act]');
     if (!b) return;
     var act = b.dataset.act;
-    if (act === 'selClear'){ clearSel(); renderWaiting(); toast('수동 매칭을 초기화했어요.', {ms:1800}); }
+    if (act === 'selClear'){ clearSel(); renderWaiting(); }
     if (act === 'selQueue'){
       if (selTotal() !== 4){ toast('4명을 골라 주세요.', {kind:'err'}); return; }
       addMatchToQueue({ teamA: sel.A.map(function(id){return P(id);}), teamB: sel.B.map(function(id){return P(id);}), mode:'manual', event:false, countGame:true });
       clearSel(); renderWaiting();
-      var before = state.queue.length;
       reconcile();
-      if (state.queue.length < before){
-        toast('매칭을 만들어 빈 코트에 투입했어요.', {kind:'ok'});
-      } else {
-        toast('대기열에 등록했어요.', {kind:'ok'});
-      }
     }
     if (act === 'selCourt'){
       if (selTotal() !== 4){ toast('4명을 골라 주세요.', {kind:'err'}); return; }
@@ -3280,7 +3245,6 @@ function bindEvents(){
       state.courts[idx2] = { teamA: sel.A.slice(), teamB: sel.B.slice(), startedAt: now(), event:false, countGame:true, mode:'manual' };
       courtEntered(idx2, state.courts[idx2]);
       clearSel(); save(); render();
-      toast('코트 ' + (idx2+1) + '에 바로 투입했어요.', {kind:'ok'});
     }
   });
 
@@ -3313,12 +3277,7 @@ function bindEvents(){
     if (!b) return;
     state.feedMode = b.dataset.feed;
     save(); renderFeed();
-    if (state.feedMode === 'auto'){
-      var moved = reconcile();
-      toast(moved ? '자동 투입 — 대기열 1순위를 빈 코트로 올렸어요.' : '자동 투입으로 바꿨어요. [종료]를 누르면 바로 입장합니다.', {kind:'ok', ms:3000});
-    } else {
-      toast('수동 투입 — 대기열 카드의 [코트 투입]을 눌러야 올라갑니다.', {ms:3000});
-    }
+    reconcile();
   });
 
   // 헤더
@@ -3333,15 +3292,8 @@ function bindEvents(){
   // 대기열 자동 채우기 스위치
   $('#chkAutoFill').addEventListener('change', function(){
     state.settings.autoFill = this.checked;
-    if (this.checked){
-      var added = fillQueue(6);
-      save(); render();
-      toast(added ? '대기열을 ' + state.queue.length + '경기로 채웠어요 (+' + added + ')' : '대기열 자동 채우기를 켰어요',
-            {kind:'ok', ms:3000});
-    } else {
-      save(); render();
-      toast('대기열 자동 채우기를 꿼어요', {ms:2600});
-    }
+    if (this.checked) fillQueue(6);
+    save(); render();
   });
 
   // 바깥 클릭 시 팝업 닫기
@@ -3428,7 +3380,7 @@ function boot(){
   render();
   if (cleaned){
     setTimeout(function(){
-      toast('테스트용 예시 ' + cleaned + '명을 자동으로 비웠어요 — 0명 빈 보드로 시작합니다', {undo: undoLast, ms:9000, kind:'ok'});
+      toast('테스트용 예시 ' + cleaned + '명을 자동으로 비웠어요 — 0명 빈 보드로 시작합니다 (⋯ → 되돌리기)', {kind:'warn', ms:6000});
     }, 600);
   }
   // 대기열 자동 채우기를 켜 둔 기기는 열 때도 6경기까지 채워 둔다
