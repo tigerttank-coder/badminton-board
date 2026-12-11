@@ -233,7 +233,7 @@ h1,h2,h3,p{margin:0}
 .cn .r2{grid-row:3}
 .cn .nm{grid-column:1; min-width:0; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:clamp(13px,1.28vw,18.5px)}
 .cn .nm.b{grid-column:3; text-align:left}
-.cn .sep{grid-column:2; color:var(--ink3); font-weight:600; font-size:clamp(13px,1.28vw,18.5px); line-height:1.28}
+.cn .sep{grid-column:2; color:var(--ink3); font-weight:600; text-align:center; font-size:clamp(13px,1.28vw,18.5px); line-height:1.28}
 .cn .vs{grid-row:2; grid-column:2; font-size:10px; font-weight:800; color:var(--ink3); letter-spacing:.6px; line-height:1.1; margin:2px 0; text-align:center; white-space:nowrap}
 .court.live .cn{margin:auto 0}
 .court.empty .cn{color:var(--ink3); font-weight:700; font-size:12px}
@@ -382,11 +382,16 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .qcard.next .qord{background:var(--green); color:#fff}
 .qcard.ev .qord{background:var(--purple); color:#fff}
 .qmain{min-width:0}
-/* 이름은 2줄 큰 글씨 — 1줄 팀A, 2줄 vs 팀B */
-.qnames{display:flex; flex-direction:column; gap:0; font-size:15.5px; font-weight:800; letter-spacing:-.6px; line-height:1.3; color:var(--ink)}
-.qnames > span{min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.qnames .qn2{color:var(--ink)}
-.qnames i{font-style:normal; color:var(--ink3); font-weight:900; font-size:11px; letter-spacing:0; padding-right:5px}
+/* 이름은 코트 카드(.cn)와 같은 3칸 그리드 — 1행 팀A, 2행 VS, 3행 팀B. VS는 '·' 바로 아래(가운데 칸) */
+.qnames{display:grid; grid-template-columns:minmax(0,auto) auto minmax(0,auto); grid-template-rows:auto auto auto;
+  justify-content:start; align-items:center; column-gap:3px;
+  font-size:15px; font-weight:800; letter-spacing:-.5px; line-height:1.22; color:var(--ink)}
+.qnames .r1{grid-row:1}
+.qnames .r2{grid-row:3}
+.qnames .nm{grid-column:1; min-width:0; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.qnames .nm.b{grid-column:3; text-align:left}
+.qnames .sep{grid-column:2; color:var(--ink3); font-weight:600; text-align:center}
+.qnames .vs{grid-row:2; grid-column:2; font-size:10px; font-weight:900; color:var(--ink3); letter-spacing:.5px; line-height:1; margin:1.5px 0; text-align:center; white-space:nowrap}
 .qsub{display:flex; align-items:center; gap:4px; margin-top:2px}
 .qsub:empty{display:none}
 .qtag{font-size:9.5px; font-weight:800; color:var(--ink2); background:var(--line2); padding:1px 5px; border-radius:5px; white-space:nowrap}
@@ -1272,8 +1277,13 @@ function renderQueue(){
     return;
   }
   wrap.innerHTML = state.queue.map(function(q, i){
-    var a = q.teamA.map(function(id){ return P(id) ? esc(P(id).name) : '?'; }).join('·');
-    var b = q.teamB.map(function(id){ return P(id) ? esc(P(id).name) : '?'; }).join('·');
+    /* 코트 카드와 같은 3칸 그리드로 팀 이름을 정렬 — 1행 팀1 '·' 팀1, 2행 VS, 3행 팀2 '·' 팀2 */
+    var qrow = function(ids, rowCls){
+      var ns = ids.map(function(id){ return P(id) ? esc(P(id).name) : '?'; });
+      return '<span class="nm ' + rowCls + '">' + (ns[0] || '') + '</span>' +
+        '<span class="sep ' + rowCls + '" aria-hidden="true">·</span>' +
+        '<span class="nm b ' + rowCls + '">' + ns.slice(1).join(' · ') + '</span>';
+    };
     var hasEmpty = state.courts.some(function(m){ return !m; });
     /* 배지는 이벤트·게임수 제외만 — 일반 '수동' 같은 배지로 이름 자리를 잡아먹지 않는다 */
     var tags = (q.event ? '<span class="qtag ev">⚡이벤트</span>' : '') +
@@ -1281,8 +1291,7 @@ function renderQueue(){
     return '<div class="qcard' + (i === 0 ? ' next' : '') + (q.event ? ' ev' : '') + '" data-qid="' + q.id + '">' +
       '<span class="qord">' + (i+1) + '</span>' +
       '<span class="qmain">' +
-        '<span class="qnames"><span class="qn1">' + a + '</span>' +
-          '<span class="qn2"><i>vs</i>' + b + '</span></span>' +
+        '<span class="qnames">' + qrow(q.teamA, 'r1') + '<span class="vs">VS</span>' + qrow(q.teamB, 'r2') + '</span>' +
         '<span class="qsub">' + tags + '</span>' +
       '</span>' +
       '<span class="qact">' +
