@@ -289,6 +289,8 @@ h1,p{margin:0}
 .sumrow .k{font-size:11.5px; font-weight:700; color:var(--ink2)}
 .sumrow .v{font-size:13.5px; font-weight:800; letter-spacing:-.35px; text-align:right}
 .doneacts{display:grid; gap:7px; margin-top:14px}
+.donenote{margin-top:10px; font-size:11px; font-weight:700; color:var(--ink3); letter-spacing:-.2px; line-height:1.5}
+.donenote b{color:var(--ink2)}
 .btn2{
   appearance:none; border:1.3px solid var(--line); background:var(--card); color:var(--ink);
   border-radius:11px; padding:12px; font-size:13.5px; font-weight:800; letter-spacing:-.3px; cursor:pointer;
@@ -444,7 +446,7 @@ h1,p{margin:0}
     </div>
   </section>
 
-  <p class="foot">보낸 내용은 모임 명단에 바로 들어갑니다 · <a href="index.html">게임보드 열기</a></p>
+  <p class="foot">보낸 내용은 모임 명단에 바로 들어갑니다 · <a href="status.html">실시간 현황 보기</a></p>
 </div>
 
 <div class="done" id="doneView" hidden>
@@ -460,9 +462,10 @@ h1,p{margin:0}
     <div class="dup" id="dupNote" hidden></div>
     <div class="sumlist" id="summary"></div>
     <div class="doneacts">
-      <a class="btn2 primary" href="index.html">게임보드 열기</a>
+      <a class="btn2 primary" href="status.html">실시간 현황 보기 🏸</a>
       <button type="button" class="btn2" id="againBtn">정보 수정 / 다른 사람 신청</button>
     </div>
+    <p class="donenote">현황 페이지에서 <b>내 이름</b>을 고르면 내 코트·대기 순서가 보여요.</p>
   </div>
 </div>
 
