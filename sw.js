@@ -3,7 +3,7 @@
    - 항상 네트워크를 먼저 시도하고, 안 되면(체육관 와이파이 끊김) 캐시로 엽니다.
    - 회원 폰 현황(status.html)은 늘 새 화면을 받고, 오프라인일 때만 최근 화면을 씁니다.
 */
-const CACHE = 'badminton-board-v29';
+const CACHE = 'badminton-board-v30';
 const ASSETS = [
   './',
   './index.html',
