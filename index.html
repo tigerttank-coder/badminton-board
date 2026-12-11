@@ -3113,19 +3113,20 @@ function cleanSeedOnce(){
    그 영문 샘플이 공유 저장소로 올라가 진행 중인 모임을 덮어쓸 수 있습니다.
    그래서 그런 기기는 처음 한 번만 0명 빈 보드로 바꾸고, 서버의 모임을 이어받게 합니다.
    (⋯ → 마지막 작업 되돌리기로 직전 상태는 되살릴 수 있습니다.) */
-var LS_SEED_EN_CLEAN = 'badminton.migrate.v33_clean_en_seed';
+var LS_SEED_EN_CLEAN = 'badminton.migrate.v33b_clean_en_seed';
 var SAMPLE_EN_NAMES = ['Alexandra','Andrew','Anna','Becky','Benjamin','Carl','Carrie','Dorothy','Dylan',
   'Edward','Ellen','Fiona','John','Jonathan','Joseph','Josephine','Karen','Kevin','Lisa','Mary','Maureen',
   'Nick','Olivia','Pamela','Patrick','Robert','Sean','Stacy','Thomas','Will'];
 function looksLikeEnglishSample(s){
   s = s || state;
   if (!s || !Array.isArray(s.players) || s.players.length < 8) return false;
-  if (s.sheetId && String(s.sheetId).trim()) return false;      // 시트에서 불러온 실전 명단은 건드리지 않는다
   if (Array.isArray(s.history) && s.history.length) return false;   // 경기를 해 본 보드는 실전 보드
+  var played = s.players.filter(function(p){ return (parseInt(p && p.games, 10) || 0) > 0; }).length;
+  if (played) return false;                                  // 게임 수가 올라간 사람이 있으면 실전 보드
   var set = {}, hits = 0;
   SAMPLE_EN_NAMES.forEach(function(n){ set[n] = 1; });
   s.players.forEach(function(p){ if (set[String((p && p.name) || '').trim()]) hits += 1; });
-  return hits / s.players.length >= 0.8;
+  return hits / s.players.length >= 0.9;                     // 이름이 거의 모두 영문 샘플 목록일 때만
 }
 function cleanEnglishSeedOnce(){
   var done = false;
