@@ -196,7 +196,7 @@ h1,h2,h3,p{margin:0}
 }
 .court.live{background:var(--greenL); border-color:var(--green)}
 .court.ev{background:var(--purpleL); border-color:#a78bfa}
-.ch{display:flex; align-items:center; gap:4px; font-size:11.5px; color:var(--ink2); font-weight:700}
+.ch{display:flex; align-items:center; gap:4px; min-width:0; font-size:11.5px; color:var(--ink2); font-weight:700}
 .cnum{font-size:13px; font-weight:900; color:#fff; background:var(--green); padding:2px 8px; border-radius:7px; letter-spacing:-.2px; white-space:nowrap; line-height:1.35}
 .court.empty .cnum{background:var(--green); opacity:.85}
 .court.ev .cnum{background:var(--purple)}
@@ -218,10 +218,14 @@ h1,h2,h3,p{margin:0}
   .evbadge{background:var(--panel); border-color:var(--purpleB); color:var(--purple)}
   .qcard.next{border-color:#1e4568}
 }
+/* 코트 본문 — 왼쪽에 팀 이름(팀1/VS/팀2), 오른쪽 끝에 [종료] 버튼 */
+.cbody{flex:1 1 auto; min-height:0; min-width:0; display:flex; align-items:center; gap:6px}
+.cbody .cn{flex:1 1 auto; min-width:0}
+.cbody .end{flex:0 0 auto; align-self:center}
 .cn{font-weight:900; letter-spacing:-.4px; line-height:1.28; min-width:0}
 .cn .tm{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:clamp(13px,1.28vw,18.5px)}
 .cn .tm em{font-style:normal; color:var(--ink3); font-weight:600}
-.cn .vs{font-size:10px; font-weight:800; color:var(--ink3); letter-spacing:.6px; line-height:1.1; margin:2px 0}
+.cn .vs{font-size:10px; font-weight:800; color:var(--ink3); letter-spacing:.6px; line-height:1.1; margin:2px 0; text-align:center}
 .court.live .cn{margin:auto 0}
 .court.empty .cn{color:var(--ink3); font-weight:700; font-size:12px}
 /* 빈 코트 — 경기 중과 같은 높이를 채우는 2×2 점선 슬롯 */
@@ -561,8 +565,14 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
   .wait{max-height:none}
   .pgrid{max-height:none; overflow:visible}
   .qlist{max-height:none; overflow:visible}
-  .courts{grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(146px,1fr); overflow-x:auto; padding:8px; --courtH:100px}
-  .courts[data-rows="2"]{grid-template-columns:repeat(var(--cols,3),minmax(0,1fr)); grid-auto-flow:row; grid-auto-columns:auto; overflow-x:visible; --courtH:96px}
+  .courts{grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(168px,1fr); overflow-x:auto; padding:8px; --courtH:100px}
+  /* 폰에서는 이름 옆 [종료] 버튼이 들어가도록 헤더·버튼을 조금 줄인다 */
+  .cnum{font-size:12px; padding:2px 7px}
+  .et{font-size:13px}
+  .end{font-size:11.5px; padding:3px 7px}
+  .cbody{gap:5px}
+  /* 7면 이상(두 줄)은 폰에서 2열 — [종료] 버튼이 들어가도 이름이 잘리지 않게 */
+  .courts[data-rows="2"]{grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-flow:row; grid-auto-columns:auto; overflow-x:visible; --courtH:96px}
   .top{padding:7px 9px; padding-top:max(7px, env(safe-area-inset-top))}
   .bt h1{font-size:14.5px}
   .quick{order:3; width:100%}
@@ -1126,9 +1136,11 @@ function renderCourts(){
         '<span class="cnum">코트 ' + n + '</span>' +
         (m.event ? '<span class="evbadge">⚡이벤트</span>' : '<span class="livedot"></span>') +
         '<span class="et" data-start="' + m.startedAt + '">' + fmtElapsed(now() - m.startedAt) + '</span>' +
-        '<button class="end" data-act="end" data-court="' + i + '">종료</button>' +
       '</div>' +
-      '<div class="cn"><div class="tm">' + a + '</div><div class="vs">VS</div><div class="tm">' + b + '</div></div>' +
+      '<div class="cbody">' +
+        '<div class="cn"><div class="tm">' + a + '</div><div class="vs">VS</div><div class="tm">' + b + '</div></div>' +
+        '<button class="end" data-act="end" data-court="' + i + '" aria-label="코트 ' + n + ' 경기 종료">종료</button>' +
+      '</div>' +
     '</div>';
   }).join('');
   wrap.innerHTML = html;
