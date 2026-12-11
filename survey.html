@@ -75,6 +75,27 @@ h1,p{margin:0}
   border-radius:999px; padding:2px 9px; font-size:10.5px; font-weight:900; letter-spacing:-.2px;
   line-height:1.25; box-shadow:0 2px 8px rgba(13,148,136,.35);
 }
+/* 배지 + 실시간 현황 버튼 (한 줄) */
+.hero .hdrow{
+  position:relative; z-index:1;
+  display:flex; align-items:center; gap:7px; flex-wrap:wrap;
+}
+.hero .livebtn{
+  display:inline-flex; align-items:center; gap:3px; flex:0 0 auto;
+  height:20px; padding:0 8px; border-radius:999px;
+  background:linear-gradient(180deg,#f2fbff 0%,#bae6fd 100%);
+  border:1px solid rgba(255,255,255,.78); color:#0b3b6f;
+  font-size:10px; font-weight:900; letter-spacing:-.35px; line-height:1;
+  text-decoration:none; white-space:nowrap; position:relative;
+  -webkit-tap-highlight-color:transparent;
+  box-shadow:0 3px 10px -4px rgba(2,8,23,.55), inset 0 1px 0 rgba(255,255,255,.95);
+  transition:transform .07s, filter .15s;
+}
+/* 손가락으로 누르기 쉽게 — 보이는 크기는 그대로, 누르는 영역만 넓힘 */
+.hero .livebtn::after{content:""; position:absolute; inset:-6px -5px; border-radius:999px}
+.hero .livebtn .ico{font-size:10.5px; line-height:1}
+.hero .livebtn:hover{filter:brightness(1.05)}
+.hero .livebtn:active{transform:scale(.96)}
 .hero h1{
   position:relative; z-index:1;
   margin:4px 0 0; font-size:16.5px; font-weight:900; letter-spacing:-.7px; line-height:1.2;
@@ -349,7 +370,10 @@ h1,p{margin:0}
 <div class="wrap" id="formWrap">
 
   <header class="hero">
-    <span class="badge">🔥 내멋대로78</span>
+    <div class="hdrow">
+      <span class="badge">🔥 내멋대로78</span>
+      <a class="livebtn" href="status.html"><span class="ico" aria-hidden="true">📊</span>실시간 현황</a>
+    </div>
     <h1>내멋대로78 정기모임 사전 설문 🏸</h1>
     <p class="sub">🏸 다 함께 신나게 운동해요! · 사전 설문조사</p>
     <svg class="hero-art" viewBox="0 0 96 96" fill="none" aria-hidden="true">
