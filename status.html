@@ -409,9 +409,9 @@ h1,h2,p{margin:0}
      3) 둘 다 없으면: 구글 폼 응답 시트의 신청 명단(이름·급수)을 보여 줌
    ===================================================================== */
 
-/* 배포한 Apps Script 웹앱 주소 — 비워 두면 아래 2)·3)으로 동작합니다.
-   주소를 넣으면 모든 회원 폰이 이 한 곳에서 같은 현황을 봅니다. */
-var SYNC_URL = '';
+/* 배포한 Apps Script 웹앱 주소 — 모든 회원 폰이 이 한 곳에서 같은 현황을 봅니다.
+   주소가 비어 있으면 2)·3)으로 동작합니다. */
+var SYNC_URL = 'https://script.google.com/macros/s/AKfycbzkQ4DpWvdxiK584p0PzimnVRWpgrYWVjw31C_c84PYM_T-b7q7aPAo8n7QaH2OZWKSDw/exec';
 /* 임시로 주소를 바꿀 때: status.html?sync=https://script.google.com/macros/s/…/exec
    (한 번 열면 그 폰에 기억됩니다) */
 
@@ -561,7 +561,9 @@ function poll(manual){
   }
   syncGet(url, function(data){
     var changed = false;
-    if (data && data.v){ changed = applyLive(data) === true; lastOk = true; tries = 0; }
+    /* 저장소가 아직 비어 있을 때({"v":1,"empty":true})는 받은 현황이 없는 것으로 보고
+       시트 신청 명단으로 넘어갑니다. */
+    if (data && data.v && Array.isArray(data.courts)){ changed = applyLive(data) === true; lastOk = true; tries = 0; }
     else {
       tries++;
       lastOk = false;
