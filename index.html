@@ -960,9 +960,17 @@ function sampleState(){
 function boardTitle(){ return CLUB_NAME + (state && state.meeting ? ' · ' + state.meeting : ''); }
 
 /* ------------------------------ 저장/로드 ------------------------------ */
-function save(){
+/* 사용자가 보드를 바꿀 때마다 저장합니다.
+   save({ noTouch:true }) — 서버 상태를 그대로 이어받은 경우처럼 '이 기기에서 고친 것'이 아닐 때
+   (그때는 localUpdatedAt 을 서버의 at 에 맞춰 두어, 같은 상태를 되돌려 보내지 않습니다) */
+function save(opt){
+  opt = opt || {};
+  if (!opt.noTouch) saveTouch(now());   // 이 기기에서 보드를 바꾼 시각 — 기기 간 '더 최신' 판단 기준
   try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){ /* 저장 실패는 무시 */ }
-  publishLive(false);   // 회원 폰 현황(status.html)으로 지금 상태를 보냅니다
+  /* 서버 상태를 그대로 이어받은 직후에는 서버로 되돌려 보내지 않습니다(다른 기기의 더 새 상태를 덮어쓰지 않도록) */
+  if (opt.noPush) publishLocalOnly();
+  else publishLive(false);   // 회원 폰 현황(status.html)으로 지금 상태를 보냅니다
+  if (pendingServer && !isEditing()) setTimeout(flushPendingServer, 0);   // 하던 작업이 끝났으면 미뤄 둔 최신 현황 반영
 }
 
 /* =====================================================================
@@ -974,14 +982,36 @@ function save(){
    ===================================================================== */
 var LS_LIVE = 'badminton.live.v1';
 var LS_SYNC_URL = 'badminton.sync.url';
+var LS_TOUCH = 'badminton.board.updatedAt';   // 이 기기 보드를 마지막으로 실제 조작한 시각
 var SYNC_URL = 'https://script.google.com/macros/s/AKfycbzkQ4DpWvdxiK584p0PzimnVRWpgrYWVjw31C_c84PYM_T-b7q7aPAo8n7QaH2OZWKSDw/exec';   // 배포한 Apps Script 웹앱(모든 기기 기본 연결)
 var PAGES_BASE = 'https://tigerttank-coder.github.io/badminton-board/';   // 회원에게 보내는 현황 페이지 주소
 var bcLive = null;
 var bootDone = false;
-var pullPending = false;   // 처음 열어 서버(공유 저장소) 상태를 받아 오는 중인지
-var pullOk = false;        // 이 기기 보드와 서버 상태가 맞춰졌는지(빈 보드를 서버에 올려도 되는지)
+var pullPending = false;   // 서버(공유 저장소) 상태를 확인하는 중인지
+var pullOk = false;        // 이 기기 보드와 서버 상태가 한 번 맞춰졌는지(빈 보드를 서버에 올려도 되는지)
 var pushTimer = null, lastPushAt = 0, lastPushErr = '';
+var NEWER_MS = 1500;       // 서버 현황이 이 기기보다 이만큼 더 최신이면 이어받습니다
+var localUpdatedAt = 0;    // 이 기기에서 마지막으로 보드를 바꾼 시각(서버 at 과 비교하는 기준)
+var lastServerAt = 0;      // 서버에서 확인한 마지막 수정 시각
+var pendingServer = null;  // 선택·모달 편집 중이라 잠시 미뤄 둔 서버 현황
+var pushAfterPull = false; // 확인 중에 생긴 변경을 확인이 끝난 뒤 서버로 보냅니다
 try { if ('BroadcastChannel' in window) bcLive = new BroadcastChannel('badminton.board'); } catch(e){ bcLive = null; }
+
+/* 이 기기의 마지막 수정 시각 — 저장/불러오기 */
+function saveTouch(v){
+  localUpdatedAt = parseInt(v, 10) || 0;
+  try { if (localUpdatedAt) localStorage.setItem(LS_TOUCH, String(localUpdatedAt)); } catch(e){}
+}
+function loadTouch(){
+  var v = 0;
+  try { v = parseInt(localStorage.getItem(LS_TOUCH), 10) || 0; } catch(e){}
+  if (!v){
+    /* v33 이하에서 올라온 기기 — 마지막으로 서버에 보낸 시각(at)을 이 기기의 수정 시각으로 봅니다 */
+    try { var old = JSON.parse(localStorage.getItem(LS_LIVE) || 'null'); if (old && old.at) v = parseInt(old.at, 10) || 0; } catch(e){}
+  }
+  localUpdatedAt = v || 0;
+}
+loadTouch();
 
 function syncUrlNow(){
   try { var v = localStorage.getItem(LS_SYNC_URL); if (v && /^https:\/\//.test(v)) return v.trim(); } catch(e){}
@@ -1011,20 +1041,31 @@ function liveSnapshot(){
   var players = state.players.map(function(p){
     return { id:p.id, name:p.name, level:p.level, gender:p.gender, games:p.games||0, status:p.status || 'idle' };
   });
-  return { v:1, at:now(), club:CLUB_NAME, meeting:state.meeting || '', courtCount:courts.length,
+  /* at = 이 현황이 마지막으로 바뀐 시각(기기 간 비교 기준) · pushedAt = 이 기기가 보낸 시각(현황 화면의 '마지막 갱신') */
+  return { v:1, at:localUpdatedAt || now(), pushedAt:now(), club:CLUB_NAME, meeting:state.meeting || '', courtCount:courts.length,
            courts:courts, queue:queue, players:players };
 }
 /* 이 기기 보드가 비어 있는지 — 빈 보드로 서버를 덮어쓰지 않을 때 씁니다 */
 function isEmptyBoard(){
   return !state || (!state.players.length && !state.queue.length && !courtMatches().length);
 }
+/* 이 기기 안에서만 현황을 갱신합니다(회원 폰 현황 미리보기·같은 기기 탭) — 서버로는 보내지 않습니다 */
+function publishLocalOnly(){
+  if (!state) return;
+  var snap;
+  try { snap = liveSnapshot(); } catch(e){ return; }
+  try { localStorage.setItem(LS_LIVE, JSON.stringify(snap)); } catch(e){}
+  try { if (bcLive) bcLive.postMessage({ type:'live', state:snap }); } catch(e){}
+}
 /* 상태가 바뀔 때마다 한 번 — 2.5초에 최대 한 번만 서버로 보냅니다.
-   · 처음 열어 서버 상태를 받아 오는 동안(pullPending)에는 보내지 않습니다(빈 보드 덮어쓰기 방지).
-   · 이 기기에 아무도 없고 서버 상태도 확인하지 못했으면 빈 보드를 올리지 않습니다. */
-function publishLive(immediate){
+   · 처음 열어 서버 상태를 받아 오는 동안(pullPending)에는 보내지 않고, 확인이 끝나면 보냅니다.
+   · 이 기기에 아무도 없고 서버 상태도 확인하지 못했으면 빈 보드를 올리지 않습니다.
+   · 서버에 이미 더 새 현황이 있으면(확인해 둔 경우) 옛 상태로 덮어쓰지 않습니다. */
+function publishLive(immediate, force){
   if (!bootDone || !state) return;
-  if (pullPending) return;
+  if (pullPending){ if (immediate) pushAfterPull = true; return; }
   if (isEmptyBoard() && !pullOk) return;
+  if (!force && lastServerAt && lastServerAt > localUpdatedAt + NEWER_MS) return;   // 서버가 더 최신 — 다음 동기화에서 이어받습니다
   var snap;
   try { snap = liveSnapshot(); } catch(e){ return; }
   try { localStorage.setItem(LS_LIVE, JSON.stringify(snap)); } catch(e){}
@@ -1042,69 +1083,121 @@ function publishLive(immediate){
   if (pushTimer) return;
   pushTimer = setTimeout(function(){ pushTimer = null; send(); }, 2500);
 }
-/* 공유 저장소(서버)의 마지막 현황을 받아 옵니다.
+/* =====================================================================
+   기기 간 자동 최신 동기화(v34)
+   - 각 기기는 보드를 실제로 바꾼 시각(localUpdatedAt)을 갖고, 현황에는 그 시각을 at 으로 실어 보냅니다.
+   - 서버의 at 이 이 기기보다 더 최신이면(다른 기기에서 하던 모임), 버튼 없이 자동으로 이어받습니다.
+     · 열 때 · 화면이 다시 보일 때 · 10초 간격으로 확인
+     · 매칭 4명을 고르는 중이거나 모달 편집 중이면 미뤄 두었다가 끝나면 반영
+   - 서버가 옛 상태거나 비었으면 이 기기 보드를 그대로 씁니다(반대로 덮어쓰지 않음).
+   ===================================================================== */
+/* 지금 사용자가 손으로 편집하는 중인지 — 매칭 4명을 고르거나 모달이 열려 있으면 자동 동기화를 미룹니다 */
+function isEditing(){
+  try { if (document.querySelector('#modalRoot .mask')) return true; } catch(e){}
+  try { if (selTotal() > 0) return true; } catch(e){}
+  return false;
+}
+/* 서버 현황을 이 기기 보드로 그대로 이어받습니다 */
+function applyServerState(data, opt){
+  opt = opt || {};
+  var courts = (data.courts || []).map(function(m){
+    if (!m) return null;
+    return { teamA:(m.teamA||[]).map(function(p){ return p.id; }), teamB:(m.teamB||[]).map(function(p){ return p.id; }),
+             startedAt:m.startedAt || now(), event:!!m.event, countGame:m.countGame !== false, mode:'manual' };
+  });
+  var queue = (data.queue || []).map(function(q){
+    return { id:uid('q'), teamA:(q.teamA||[]).map(function(p){ return p.id; }), teamB:(q.teamB||[]).map(function(p){ return p.id; }),
+             mode:'manual', event:!!q.event, countGame:q.countGame !== false, createdAt:now() };
+  });
+  var players = data.players.map(function(p){
+    return makePlayer({ id:p.id, name:p.name, gender:p.gender, level:p.level, games:p.games, status:'idle' });
+  });
+  players.forEach(function(p){ var src = data.players.filter(function(x){ return x.id === p.id; })[0]; p.status = (src && src.status) || 'idle'; });
+  state.players = players;
+  state.courts = courts;
+  state.courtCount = courts.length || state.courtCount;
+  state.queue = queue;
+  state.meeting = (typeof data.meeting === 'string') ? data.meeting : (state.meeting || '');
+  state = normalize(state);
+  rebuildIndex();
+  pullOk = true;
+  try { clearSel(); } catch(e){}
+  saveTouch(parseInt(data.at, 10) || now());   // 같은 상태를 다시 서버로 되돌려 보내지 않도록 시각을 맞춥니다
+  save({ noTouch:true, noPush:true });
+  render();
+  if (opt.toast !== false) toast(opt.toast || '다른 기기의 최신 현황을 불러왔어요', { kind:'warn', ms:3000 });
+}
+/* 미뤄 둔 서버 현황을 지금 반영해도 되면 반영합니다(편집이 끝난 뒤) */
+function flushPendingServer(){
+  if (!pendingServer) return false;
+  if (isEditing()) return false;
+  var d = pendingServer;
+  var serverAt = parseInt(d.at, 10) || 0;
+  pendingServer = null;
+  if (serverAt <= localUpdatedAt + NEWER_MS) return false;   // 그사이 이 기기에서 더 새로 작업했습니다
+  applyServerState(d, {});
+  return true;
+}
+/* 공유 저장소(서버)의 현황을 확인하고, 서버가 더 최신이면 자동으로 이어받습니다.
    opts.force — 이 기기 보드에 사람이 있어도 서버 상태로 바꿉니다([⋯ → 📡 현황 동기화 → 서버 상태 불러오기])
-   opts.done({ ok, reason, players }) — reason: 'loaded'(이어받음)·'empty'(서버도 빔)·'kept'(이 기기 보드 유지)·'error'/'timeout'/'nourl'(못 받음) */
+   opts.pushAfter — 확인 후 서버가 옛 상태면 이 기기 보드를 서버로 올립니다(열 때)
+   opts.quiet — 받아 오는 동안 화면을 다시 그리지 않습니다(백그라운드 확인)
+   opts.done({ ok, reason, players }) — reason: 'loaded'(이어받음)·'empty'(서버도 빔)·'kept'(이 기기 보드 유지)·
+                                        'busy'(편집 중이라 미룸)·'error'/'timeout'/'nourl'(못 받음) */
 function pullFromServer(opts){
   opts = opts || {};
   var after = function(res){ if (opts.done){ try { opts.done(res); } catch(e){} } };
   var url = syncUrlNow();
   if (!url){ after({ ok:false, reason:'nourl' }); return; }
-  if (!opts.force && state && state.players.length){ pullOk = true; after({ ok:false, reason:'kept' }); return; }
+  if (pullPending){ after({ ok:false, reason:'busy' }); return; }
   pullPending = true;
-  try { render(); } catch(e){}
+  if (!opts.quiet){ try { render(); } catch(e){} }
   var cbName = 'bmPull' + Math.random().toString(36).slice(2);
   var s = document.createElement('script');
   var finished = false;
   var finish = function(data, reason){
     if (finished) return; finished = true;
-    var wasPending = pullPending;
     pullPending = false;
     try { delete window[cbName]; } catch(e){ window[cbName] = undefined; }
     if (s.parentNode) s.parentNode.removeChild(s);
-    /* 서버도 비어 있음({v:1,empty:true}) — 이 기기의 빈 보드를 그대로 씁니다 */
-    if (data && data.v && data.empty && !Array.isArray(data.players)){
-      pullOk = true;
-      if (wasPending) try { render(); } catch(e){}
-      after({ ok:true, reason:'empty', players:0 }); return;
+    var renderIfShown = function(){ if (!opts.quiet){ try { render(); } catch(e){} } };
+    var out = function(res, doPush){
+      var should = !!doPush || pushAfterPull;
+      pushAfterPull = false;
+      if (should){ try { publishLive(true); } catch(e){} }
+      after(res);
+    };
+    /* 서버도 비어 있음({v:1,empty:true} 또는 선수 0명) — 이 기기의 보드를 그대로 씁니다 */
+    var serverEmpty = false;
+    if (data && data.v){
+      if (!Array.isArray(data.players)) serverEmpty = !!data.empty;
+      else serverEmpty = !data.players.length;
+    }
+    if (serverEmpty){
+      pullOk = true; renderIfShown();
+      out({ ok:true, reason:'empty', players:0 }, opts.pushAfter); return;
     }
     if (!data || !data.v || !Array.isArray(data.players)){
-      if (wasPending) try { render(); } catch(e){}
-      after({ ok:false, reason: reason || 'error' }); return;
+      renderIfShown();
+      out({ ok:false, reason: reason || 'error' }); return;
     }
-    if (!data.players.length){
-      pullOk = true;
-      if (wasPending) try { render(); } catch(e){}
-      after({ ok:true, reason:'empty', players:0 }); return;
+    var serverAt = parseInt(data.at, 10) || 0;
+    if (serverAt) lastServerAt = serverAt;
+    /* 서버가 더 최신인가 — 이 기기가 비어 있으면 서버 모임을 바로 이어받습니다 */
+    var newer = !!opts.force || (serverAt > localUpdatedAt + NEWER_MS) || (isEmptyBoard() && !!data.players.length);
+    if (!newer){
+      pullOk = true; renderIfShown();
+      out({ ok:false, reason:'kept', players:state.players.length }, opts.pushAfter); return;
     }
-    if (!opts.force && state.players.length){        // 그사이 명단이 생겼으면 그대로 둔다
-      pullOk = true;
-      if (wasPending) try { render(); } catch(e){}
-      after({ ok:false, reason:'kept' }); return;
+    if (!opts.force && isEditing()){          // 4명을 고르는 중·모달 편집 중 — 방해하지 않고 미뤄 둡니다
+      var first = !pendingServer;
+      pendingServer = data; pullOk = true; renderIfShown();
+      if (first) toast('다른 기기의 최신 현황이 있어요 — 하던 작업을 마치면 자동으로 불러올게요', {kind:'warn', ms:3200});
+      out({ ok:false, reason:'busy' }); return;
     }
-    var courts = (data.courts || []).map(function(m){
-      if (!m) return null;
-      return { teamA:(m.teamA||[]).map(function(p){ return p.id; }), teamB:(m.teamB||[]).map(function(p){ return p.id; }),
-               startedAt:m.startedAt || now(), event:!!m.event, countGame:m.countGame !== false, mode:'manual' };
-    });
-    var queue = (data.queue || []).map(function(q){
-      return { id:uid('q'), teamA:(q.teamA||[]).map(function(p){ return p.id; }), teamB:(q.teamB||[]).map(function(p){ return p.id; }),
-               mode:'manual', event:!!q.event, countGame:q.countGame !== false, createdAt:now() };
-    });
-    var players = data.players.map(function(p){
-      return makePlayer({ id:p.id, name:p.name, gender:p.gender, level:p.level, games:p.games, status:'idle' });
-    });
-    players.forEach(function(p){ var src = data.players.filter(function(x){ return x.id === p.id; })[0]; p.status = (src && src.status) || 'idle'; });
-    state.players = players;
-    state.courts = courts;
-    state.courtCount = courts.length || state.courtCount;
-    state.queue = queue;
-    state.meeting = (typeof data.meeting === 'string') ? data.meeting : (state.meeting || '');
-    state = normalize(state);
-    rebuildIndex();
-    pullOk = true;
-    save(); render();
-    toast('공유 저장소의 마지막 현황을 이어받았어요', { kind:'warn', ms:3200 });
+    applyServerState(data, { toast: opts.force ? '서버의 마지막 현황을 이어받았어요' : '다른 기기의 최신 현황을 불러왔어요' });
+    renderIfShown();
+    pushAfterPull = false;   // 이어받은 상태를 서버로 되돌려 보내지 않습니다
     after({ ok:true, reason:'loaded', players:state.players.length });
   };
   window[cbName] = function(data){ finish(data || null); };
@@ -1112,6 +1205,13 @@ function pullFromServer(opts){
   s.src = url + (url.indexOf('?') < 0 ? '?' : '&') + 'callback=' + cbName + '&t=' + Date.now();
   document.head.appendChild(s);
   setTimeout(function(){ finish(null, 'timeout'); }, 9000);
+}
+/* 열 때·화면이 다시 보일 때·10초마다 — 서버가 더 최신이면 자동으로 이어받습니다 */
+function syncTick(){
+  if (!syncUrlNow()) return;
+  if (pullPending) return;
+  if (pendingServer && flushPendingServer()) return;
+  pullFromServer({ quiet:true });
 }
 /* 처음 열 때 이 기기에 사람이 없으면 공유 저장소의 마지막 모임을 이어받습니다 */
 function syncPullEmpty(){ pullFromServer({}); }
@@ -3312,7 +3412,7 @@ function openMoreMenu(){
 function openSyncModal(){
   var url = syncUrlNow();
   var base = PAGES_BASE + 'status.html';
-  var link = function(u){ return u ? base + '?sync=' + encodeURIComponent(u) + '&v=33' : base + '?v=33'; };
+  var link = function(u){ return u ? base + '?sync=' + encodeURIComponent(u) + '&v=34' : base + '?v=34'; };
   var body = document.createElement('div');
   body.innerHTML =
     '<p class="note">회원 폰에서 <b>실시간 현황</b>을 보려면 보드 상태를 한곳에 모아 두어야 합니다.<br>' +
@@ -3690,18 +3790,26 @@ function boot(){
   rebuildIndex();
   var cleaned = cleanSeedOnce();   // 옛 예시 24명이 남은 기기는 처음 한 번만 자동으로 비운다
   var cleanedEn = cleanEnglishSeedOnce();   // 옛 영문 샘플 30명이 남은 기기도 처음 한 번만 비운다
-  if (!loaded) save();  // 처음 한 번만 씨앗 저장
+  if (!loaded) save({ noTouch:true });  // 처음 한 번만 씨앗 저장(새 기기는 수정 시각 0 → 서버 모임을 그대로 이어받음)
   bindEvents();
   render();
   bootDone = true;
-  // 현황 페이지(status.html) — 이 기기에 사람이 없으면 공유 저장소의 마지막 모임을 먼저 이어받고,
-  // 이미 진행 중인 보드면 그대로 서버에 알립니다(태블릿을 꺼다 켜도 회원 폰이 최신으로 보입니다).
-  if (syncUrlNow() && !state.players.length){
-    syncPullEmpty();          // 받이 끝나기 전에는 publishLive()가 보내지 않습니다
+  // 열 때 — 서버(공유 저장소) 현황과 비교해, 다른 기기의 모임이 더 최신이면 버튼 없이 이어받고
+  // 서버가 옛 상태면 이 기기 보드를 올립니다(태블릿을 꺼다 켜도 회원 폰이 최신으로 보입니다).
+  if (syncUrlNow()){
+    pullFromServer({ pushAfter:true, quiet:!isEmptyBoard() });
   } else {
     pullOk = true;
-    if (syncUrlNow()) publishLive(true);
   }
+  // 화면이 다시 보일 때(다른 앱·다른 탭에서 돌아옴)도 같은 확인 — 기기를 바꿔도 최신 현황으로 맞춰집니다
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) return;
+    if (!syncUrlNow() || pullPending) return;
+    if (pendingServer && flushPendingServer()) return;
+    pullFromServer({ quiet:true });
+  });
+  // 10초마다 백그라운드 확인(화면이 보일 때만)
+  setInterval(syncTick, 10000);
   setInterval(function(){
     if (!document.hidden && syncUrlNow()) publishLive(true);   // 1분에 한 번씩 "보드 살아 있음"을 알립니다
   }, 60000);
