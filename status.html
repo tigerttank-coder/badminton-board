@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="현황">
 <meta name="description" content="내멋대로78 배드민턴 모임 — 코트·대기열·대기자 명단을 폰에서 보기 전용으로 확인합니다">
-<meta name="page-version" content="v31">
+<meta name="page-version" content="v32">
 <style>
 /* ===== 내멋대로78 실시간 현황 — 보기 전용 (인디고 & 스카이) ===== */
 *,*::before,*::after{box-sizing:border-box}
@@ -172,16 +172,22 @@ h1,h2,p{margin:0}
 .sec-head .hint{margin-left:auto; font-size:11.5px; font-weight:700; color:var(--ink3); letter-spacing:-.2px}
 
 /* ---------- 코트 ---------- */
-.courts{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
+/* 코트 카드는 빈 코트·경기 중 코트·⚡이벤트 코트가 모두 같은 높이입니다.
+   --courtH 는 이름 글자 크기(clamp)에 맞춰 늘어나므로 폰·태블릿 어느 폭에서도
+   안쪽 내용이 넘치지 않으면서 높이가 정확히 같습니다. */
+.courts{
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;
+  --courtH:calc(clamp(13px,3.6vw,17px) * 2.48 + 64px);
+}
 .court{
   position:relative; min-width:0; background:var(--panel); border:2px solid var(--line); border-radius:var(--r);
   padding:8px 9px 9px; box-shadow:var(--sh); display:flex; flex-direction:column; gap:4px; overflow:hidden;
-  min-height:86px; transition:border-color .2s;
+  min-height:var(--courtH); transition:border-color .2s;
 }
 .court.live{background:var(--greenL); border-color:var(--green)}
 .court.ev{background:var(--purpleL); border-color:#a78bfa}
 .court.over{border-color:#efb9b2}
-.court.empty{border:2px dashed #a9bcd4; background:var(--panelTint); min-height:62px; justify-content:flex-start; gap:2px}
+.court.empty{border:2px dashed #a9bcd4; background:var(--panelTint); min-height:var(--courtH); justify-content:flex-start; gap:4px}
 .ch{display:flex; align-items:center; gap:5px; min-width:0; font-size:11.5px; color:var(--ink2); font-weight:800}
 .cnum{font-size:12px; font-weight:900; color:#fff; background:var(--green); padding:2px 7px; border-radius:7px; letter-spacing:-.2px; white-space:nowrap; line-height:1.35; flex:0 0 auto}
 .court.ev .cnum{background:var(--purple)}
@@ -208,8 +214,8 @@ h1,h2,p{margin:0}
 .qnames .nm.on,.qnames .nm .on{color:#8a4a00; background:linear-gradient(180deg,#ffe9a8,#fcd34d); border-radius:5px; padding:0 3px; box-shadow:0 0 0 1.5px var(--meB)}
 @media (prefers-color-scheme: dark){ .cn .nm.on,.cn .nm .on,.qnames .nm.on,.qnames .nm .on{color:#241a00} }
 .emptybody{
-  display:flex; align-items:center; justify-content:center; min-height:30px; border:1.5px dashed var(--line);
-  border-radius:9px; margin-top:2px; font-size:11px; font-weight:800; color:var(--ink3); letter-spacing:-.2px; text-align:center; padding:5px;
+  display:flex; align-items:center; justify-content:center; flex:1 1 auto; min-height:30px; border:1.5px dashed var(--line);
+  border-radius:9px; font-size:11px; font-weight:800; color:var(--ink3); letter-spacing:-.2px; text-align:center; padding:5px;
 }
 /* 내가 뛰는 코트 */
 .court.me{border-color:var(--me); box-shadow:0 0 0 2px var(--meB), 0 12px 26px -16px rgba(180,83,9,.65)}
@@ -246,8 +252,17 @@ h1,h2,p{margin:0}
 .qnames .nm.b{grid-column:3; text-align:left}
 .qnames .sep{grid-column:2; color:var(--ink3); font-weight:600; text-align:center}
 .qnames .vs{grid-row:2; grid-column:2; font-size:9.5px; font-weight:900; color:var(--ink3); letter-spacing:.5px; line-height:1; margin:1.5px 0; text-align:center; white-space:nowrap}
-.qsub{display:flex; align-items:center; gap:4px; margin-top:3px; flex-wrap:wrap}
+/* 배지(다음 입장·내 차례·⚡이벤트·게임수 제외)는 카드 오른쪽에 떠 있게(absolute) 두어
+   카드 높이를 늘리지 않습니다 — 배지가 있든 없든 모든 대기열 카드 높이가 같습니다.
+   이름은 지금처럼 카드 가운데 그대로 두고, 배지가 있는 카드만 양쪽에 같은 여백을 주어
+   이름과 배지가 겹치지 않게 합니다(양쪽 같은 여백이라 가운데 정렬은 그대로). */
+.qsub{
+  position:absolute; right:10px; top:50%; transform:translateY(-50%);
+  display:flex; flex-direction:column; align-items:flex-end; justify-content:center; gap:2px;
+  margin:0; pointer-events:none;
+}
 .qsub:empty{display:none}
+.qcard:has(.qsub:not(:empty)) .qnames{padding-left:56px; padding-right:56px}
 .qtag{font-size:9.5px; font-weight:800; color:var(--ink2); background:var(--line2); padding:1px 5px; border-radius:5px; white-space:nowrap}
 .qtag.ev{background:var(--purple); color:#fff}
 .qtag.nocount{background:var(--amberL); color:var(--amber)}
@@ -296,8 +311,9 @@ h1,h2,p{margin:0}
 /* ---------- 넓은 화면 ---------- */
 @media (min-width:760px){
   .meflex{flex-direction:row; align-items:stretch}
-  .mebar{flex:0 0 380px; max-width:380px}
-  .mebadge{flex:0 0 560px; max-width:560px; margin-left:auto}
+  /* 폭이 좁은 태블릿(768~940)에서 두 칸이 넘치지 않도록 줄어들 수 있게 합니다 */
+  .mebar{flex:1 1 320px; max-width:380px}
+  .mebadge{flex:1 1 420px; max-width:560px; min-width:0; margin-left:auto}
   .mebadge .t1{font-size:15.5px}
 }
 @media (min-width:620px){
@@ -306,7 +322,6 @@ h1,h2,p{margin:0}
   .brand h1{font-size:21px}
 }
 @media (min-width:1000px){
-  .court{min-height:104px}
   .cn .nm,.cn .sep{font-size:17px}
   .qnames{font-size:16px}
   .wlist{grid-template-columns:repeat(auto-fill,minmax(164px,1fr))}
@@ -879,8 +894,8 @@ function renderQueue(){
                (i === 0 ? '<span class="qtag now">다음 입장</span>' : '');
     return '<div class="qcard' + (i===0?' next':'') + (q.event?' ev':'') + (mine?' me':'') + '">' +
       '<span class="qord">' + (i+1) + '</span>' +
-      '<div class="qmain"><div class="qnames">' + courtRow(q.teamA, 'r1') + '<span class="vs">VS</span>' + courtRow(q.teamB, 'r2') + '</div>' +
-      '<div class="qsub">' + tags + '</div></div>' +
+      '<div class="qmain"><div class="qnames">' + courtRow(q.teamA, 'r1') + '<span class="vs">VS</span>' + courtRow(q.teamB, 'r2') + '</div></div>' +
+      '<div class="qsub">' + tags + '</div>' +
     '</div>';
   }).join('');
 }
@@ -1092,12 +1107,12 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' })
       .then(function(reg){ try { reg.update(); } catch(e){} })
       .catch(function(){});
-    /* 새 서비스워커(v31)가 화면을 맡으면 이 탭은 한 번만 새로 고칩니다 */
+    /* 새 서비스워커(v32)가 화면을 맡으면 이 탭은 한 번만 새로 고칩니다 */
     navigator.serviceWorker.addEventListener('message', function(e){
       if (!e.data || e.data.type !== 'sw-activated') return;
       try {
-        if (sessionStorage.getItem('swReloaded.v31')) return;
-        sessionStorage.setItem('swReloaded.v31', '1');
+        if (sessionStorage.getItem('swReloaded.v32')) return;
+        sessionStorage.setItem('swReloaded.v32', '1');
       } catch(err){ return; }
       location.reload();
     });
