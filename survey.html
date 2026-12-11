@@ -54,14 +54,14 @@ h1,p{margin:0}
 /* ---------- 전체 틀 ---------- */
 .wrap{
   width:100%; max-width:520px; margin:0 auto;
-  padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
+  padding:calc(6px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));
 }
 
 /* ---------- 상단 초록 헤더 ---------- */
 .hero{
   position:relative; overflow:hidden;
   background:linear-gradient(135deg,#16295e 0%,#1e3a8a 58%,#2b4f9e 100%);
-  color:#fff; border-radius:16px; padding:12px 92px 13px 15px;
+  color:#fff; border-radius:16px; padding:10px 88px 11px 14px;
   box-shadow:0 12px 24px -20px rgba(30,58,138,.95);
 }
 .hero::after{
@@ -72,29 +72,29 @@ h1,p{margin:0}
 .hero .badge{
   display:inline-flex; align-items:center; gap:3px; position:relative; z-index:1;
   background:linear-gradient(180deg,#8ff0cb 0%,#4fd6a8 100%); color:#0b3b34; border:0;
-  border-radius:999px; padding:2.5px 9px; font-size:11px; font-weight:900; letter-spacing:-.2px;
+  border-radius:999px; padding:2px 9px; font-size:10.5px; font-weight:900; letter-spacing:-.2px;
   line-height:1.25; box-shadow:0 2px 8px rgba(13,148,136,.35);
 }
 .hero h1{
   position:relative; z-index:1;
-  margin:6px 0 0; font-size:17.5px; font-weight:900; letter-spacing:-.7px; line-height:1.2;
+  margin:4px 0 0; font-size:16.5px; font-weight:900; letter-spacing:-.7px; line-height:1.2;
 }
 .hero .sub{
   position:relative; z-index:1;
-  margin:4px 0 0; font-size:11px; font-weight:700; color:rgba(219,234,254,.93); letter-spacing:-.3px;
+  margin:3px 0 0; font-size:10.5px; font-weight:700; color:rgba(219,234,254,.93); letter-spacing:-.3px;
 }
 .hero-art{
-  position:absolute; right:10px; top:50%; transform:translateY(-50%);
-  width:78px; height:78px; z-index:1; pointer-events:none;
+  position:absolute; right:9px; top:50%; transform:translateY(-50%);
+  width:70px; height:70px; z-index:1; pointer-events:none;
 }
 
 /* ---------- 흰색 설문 카드 ---------- */
 .sheet{
   background:var(--card); border:1px solid rgba(30,58,138,.07);
-  border-radius:var(--r); padding:12px 12px 11px; margin-top:8px;
+  border-radius:var(--r); padding:11px 11px 10px; margin-top:7px;
   box-shadow:var(--sh);
 }
-.q{margin-bottom:9px}
+.q{margin-bottom:8px}
 .q:last-of-type{margin-bottom:0}
 .ql{
   display:block; font-size:12.5px; font-weight:800; letter-spacing:-.4px;
@@ -106,14 +106,14 @@ h1,p{margin:0}
 .tin{
   width:100%; font-family:inherit; font-size:14px; font-weight:600; color:var(--ink);
   background:var(--card); border:1.3px solid var(--line); border-radius:9px;
-  padding:8px 11px; height:38px; letter-spacing:-.3px;
+  padding:8px 10px; height:37px; letter-spacing:-.3px;
   transition:border-color .15s, background .15s, box-shadow .15s;
 }
 .tin::placeholder{color:var(--ink3); font-weight:600; font-size:12px; letter-spacing:-.3px}
 .tin:focus{border-color:#0284c7; box-shadow:0 0 0 2.5px rgba(2,132,199,.16)}
 .tin.bad{border-color:var(--red); background:var(--redL)}
 #q3{font-variant-numeric:tabular-nums; letter-spacing:.02em}
-.hint{margin-top:4px; font-size:10.5px; font-weight:600; color:var(--ink2); letter-spacing:-.3px; line-height:1.3; display:flex; align-items:center; gap:4px}
+.hint{margin-top:3px; font-size:10.5px; font-weight:600; color:var(--ink2); letter-spacing:-.3px; line-height:1.3; display:flex; align-items:center; gap:4px}
 .hint .info-i{
   display:inline-grid; place-items:center; width:13px; height:13px; border-radius:50%;
   background:#9ca3af; color:#fff; font-size:9px; font-weight:900; font-style:normal; flex:0 0 auto;
@@ -124,7 +124,7 @@ h1,p{margin:0}
 .namepair>*{min-width:0}
 .tin.sm{padding:8px 10px; font-size:14px; min-width:0; text-overflow:ellipsis}
 .tin.sm::placeholder{font-size:12px; letter-spacing:-.45px}
-.hint.one{margin-top:4px; font-size:10.5px; letter-spacing:-.3px; line-height:1.3; text-align:left; word-break:keep-all}
+.hint.one{margin-top:3px; font-size:10.5px; letter-spacing:-.3px; line-height:1.3; text-align:left; word-break:keep-all}
 
 /* ---------- 선택 버튼 ---------- */
 .pick{display:grid; gap:6px}
@@ -133,7 +133,7 @@ h1,p{margin:0}
 .pick.g5{grid-template-columns:repeat(5,1fr)}
 .pick.g6{grid-template-columns:repeat(6,1fr)}
 .opt{
-  appearance:none; min-height:35px; height:35px; padding:5px 8px;
+  appearance:none; min-height:34px; height:34px; padding:4px 8px;
   background:var(--card); border:1.3px solid var(--line); border-radius:9px;
   color:var(--ink); font-size:13px; font-weight:800; letter-spacing:-.4px;
   display:flex; align-items:center; justify-content:center; gap:5px; text-align:center;
@@ -182,13 +182,13 @@ h1,p{margin:0}
 }
 .chk-ico{display:none; width:15px; height:15px; flex:0 0 auto}
 .opt[aria-pressed="true"] .chk-ico{display:inline-block}
-.pick.strength .opt{font-size:13px; height:36px; min-height:36px; white-space:nowrap; padding:5px 4px}
+.pick.strength .opt{font-size:13px; height:35px; min-height:35px; white-space:nowrap; padding:4px 4px}
 .pick.strength .opt .em{font-size:14px; line-height:1}
 
 /* ---------- 구분선 · 추가 선택 알약 ---------- */
 .sep-pill{
   position:relative; display:flex; align-items:center; justify-content:center;
-  margin:12px 0 8px;
+  margin:11px 0 7px;
 }
 .sep-pill::before{content:""; position:absolute; left:0; right:0; top:50%; height:1px; background:var(--line2)}
 .sep-pill span{
@@ -196,12 +196,11 @@ h1,p{margin:0}
   border-radius:999px; padding:2px 10px; font-size:10.5px; font-weight:800; color:var(--ink2);
   letter-spacing:-.2px; display:inline-flex; align-items:center; gap:4px;
 }
-.q.tight{margin-bottom:9px}
 
 /* ---------- 제출 버튼 ---------- */
 .send{
-  width:100%; margin-top:11px; border:0; border-radius:10px;
-  height:42px; padding:0 14px; cursor:pointer;
+  width:100%; margin-top:10px; border:0; border-radius:10px;
+  height:41px; padding:0 14px; cursor:pointer;
   font-size:15px; font-weight:900; letter-spacing:-.4px; color:#fff;
   background:linear-gradient(180deg,#1e3a8a 0%,#172e6d 100%);
   box-shadow:0 12px 22px -16px rgba(30,58,138,.95), inset 0 1px 0 rgba(255,255,255,.16);
@@ -217,7 +216,7 @@ h1,p{margin:0}
 .acc{
   display:flex; align-items:center; justify-content:space-between; gap:8px;
   background:var(--card); border:1px solid rgba(30,58,138,.06); border-radius:12px;
-  padding:8px 12px; margin-top:10px; cursor:pointer; box-shadow:var(--sh); user-select:none;
+  padding:7px 12px; margin-top:8px; cursor:pointer; box-shadow:var(--sh); user-select:none;
 }
 .acc .t{font-size:12.5px; font-weight:800; letter-spacing:-.4px}
 .acc .t b{color:var(--gB); font-variant-numeric:tabular-nums}
@@ -253,7 +252,7 @@ h1,p{margin:0}
 /* ---------- 하단 ---------- */
 .foot{
   text-align:center; font-size:10px; color:var(--ink3); font-weight:600;
-  padding:7px 4px 0; letter-spacing:-.2px;
+  padding:6px 4px 0; letter-spacing:-.2px;
 }
 .foot a{color:var(--ink2); font-weight:800; text-decoration:none; border-bottom:1px solid var(--line)}
 
@@ -407,6 +406,8 @@ h1,p{margin:0}
       </div>
     </div>
 
+    <div class="sep-pill"><span>⚙️ 추가 선택 항목</span></div>
+
     <div class="q">
       <span class="ql" id="lbDues">5. 회비 납부 여부 <span class="opt-tag">(선택)</span></span>
       <div class="pick g2 dues" role="group" aria-labelledby="lbDues">
@@ -414,14 +415,6 @@ h1,p{margin:0}
         <button type="button" class="opt" data-group="dues" data-val="미납" aria-pressed="false">미납</button>
       </div>
       <p class="hint">회비 빨리 내주면 고마워 ❤️</p>
-    </div>
-
-    <div class="sep-pill"><span>⚙️ 추가 선택 항목</span></div>
-
-    <div class="q tight">
-      <label class="ql" for="qPartner">🤝 희망 파트너 <span class="opt-tag">(선택)</span></label>
-      <input class="tin" type="text" id="qPartner" name="partner" maxlength="20" placeholder="같이 치고 싶은 분이 있다면 입력" autocomplete="off">
-      <p class="hint">비공개 · 자동 매칭에만 참고</p>
     </div>
 
     <div class="q">
@@ -482,7 +475,9 @@ h1,p{margin:0}
 /* 구글 폼 — 내멋대로78 배드민턴 정기모임 사전 설문
    entry 번호는 viewform 의 FB_PUBLIC_LOAD_DATA_ 에서 추출 (질문 순서와 함께 확인):
    0 이름 / 1 전화번호 뒷 4자리 / 2 성별 / 3 급수 / 4 희망 운동 강도
-   / 5 희망 파트너(선택) / 6 회비 납부 여부(선택) / 7 뒷풀이 참석 여부(선택, 기본 미정) */
+   / 5 희망 파트너(선택) / 6 회비 납부 여부(선택) / 7 뒷풀이 참석 여부(선택, 기본 미정)
+   ※ 희망 파트너(5번)는 화면에서 빼 달라고 해서 더 이상 묻지도 보내지도 않습니다.
+     폼에는 문항이 남아 있으니 응답 시트에는 빈 칸으로 쌓입니다. (index.html 파싱은 그대로) */
 var FORM_ACTION = 'https://docs.google.com/forms/d/e/1FAIpQLSe_m9IWOosjw53IZuhtlFd-D6CcDsngAeSCv2WQKAHUg4sL7g/formResponse';
 var ENTRY = {
   name:      'entry.1434472592',
@@ -716,7 +711,7 @@ $$('.opt').forEach(function(btn){
 });
 
 /* ---------- 입력 ---------- */
-var q1 = $('#q1'), q3 = $('#q3'), qPartner = $('#qPartner');
+var q1 = $('#q1'), q3 = $('#q3');
 q1.addEventListener('input', function(){ q1.classList.remove('bad'); });
 q3.addEventListener('input', function(){
   var d = q3.value.replace(/[^0-9]/g, '').slice(0, 4);
@@ -727,7 +722,7 @@ q1.addEventListener('keydown', function(e){
   if (e.key === 'Enter'){ e.preventDefault(); q3.focus(); }
 });
 q3.addEventListener('keydown', function(e){
-  if (e.key === 'Enter'){ e.preventDefault(); qPartner.focus(); }
+  if (e.key === 'Enter'){ e.preventDefault(); q3.blur(); }
 });
 
 /* ---------- 검증 ---------- */
@@ -751,7 +746,7 @@ function validate(){
   }
   return {
     name:name, phone4:phone4, gender:pick.gender, level:pick.level, intensity:pick.intensity,
-    partner:qPartner.value.trim(), dues:pick.dues || '', after:pick.after || '미정'
+    partner:'', dues:pick.dues || '', after:pick.after || '미정'
   };
 }
 
@@ -816,7 +811,7 @@ function submitForm(){
   body.append(ENTRY.gender, rec.gender);
   body.append(ENTRY.level, rec.level);
   body.append(ENTRY.intensity, rec.intensity);
-  body.append(ENTRY.partner, rec.partner);   // 비어 있으면 빈 값으로 보내(선택 문항)
+  // 희망 파트너는 화면에서 빠졌으니 보내지 않는다 (폼의 선택 문항이라 빈 칸으로 들어감)
   if (rec.dues) body.append(ENTRY.dues, rec.dues);   // 선택 — 고르지 않으면 문항을 비워 둔다
   body.append(ENTRY.after, rec.after);
   body.append('fvv', '1');
@@ -847,7 +842,7 @@ $('#againBtn').addEventListener('click', function(){
     b.setAttribute('aria-pressed', b.dataset.group === 'after' && b.dataset.val === '미정' ? 'true' : 'false');
     b.classList.remove('bad');
   });
-  q1.value = ''; q3.value = ''; qPartner.value = '';
+  q1.value = ''; q3.value = '';
   $('#doneView').hidden = true;
   $('#formWrap').hidden = false;
   window.scrollTo({ top:0, behavior:'smooth' });
