@@ -649,7 +649,7 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 @media (prefers-color-scheme: dark){
   .cnt{background:#1d4ed8}
 }
-/* ===== v36 — [실력별] 전체 대진표 ===== */
+/* ===== v37 — [실력별] 전체 대진표 (엑셀 시트형 타임테이블) ===== */
 .brktop{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:9px}
 .brkinfo{flex:1 1 180px; min-width:0; font-size:12px; font-weight:800; color:var(--ink2); line-height:1.5}
 .brkinfo b{color:var(--ink)}
@@ -664,17 +664,21 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .brkstat span{font-size:11px; font-weight:800; letter-spacing:-.2px; color:var(--ink2); background:var(--panel2); border:1px solid var(--line2); border-radius:999px; padding:4px 9px}
 .brkstat span.k{color:var(--greenD); background:var(--greenL); border-color:var(--greenB)}
 .brkstat span.bad{color:var(--red); background:var(--redL); border-color:#f0c9c2}
-.brkwrap{overflow:auto; max-height:46vh; border:1px solid var(--line2); border-radius:12px; background:var(--panel)}
+.brkwrap{overflow:auto; max-height:46vh; border:1px solid var(--line); border-radius:10px; background:var(--panel)}
+/* 엑셀 시트형 표 — 개별 둥근 박스 대신 칸 전체를 채우는 배경 + 얇은 격자선 */
 table.brk{width:100%; min-width:600px; border-collapse:separate; border-spacing:0; font-size:11.5px}
-table.brk th{position:sticky; top:0; z-index:2; background:var(--panel2); color:var(--ink2); font-size:10.5px; font-weight:900; padding:7px 4px; border-bottom:1px solid var(--line); white-space:nowrap}
-table.brk td{padding:4px 4px; border-bottom:1px solid var(--line2); vertical-align:middle; text-align:center}
+table.brk th{position:sticky; top:0; z-index:2; background:var(--navy); color:#fff; font-size:10.5px; font-weight:900; padding:8px 4px; white-space:nowrap; text-align:center; border-right:1px solid rgba(255,255,255,.22); border-bottom:1px solid rgba(255,255,255,.22)}
+table.brk th:last-child{border-right:0}
+table.brk td{padding:0; background:var(--panel2); border-right:1px solid var(--panel); border-bottom:1px solid var(--panel); vertical-align:middle; text-align:center}
 table.brk tr:last-child td{border-bottom:0}
-table.brk td.tm{font-weight:900; color:var(--ink2); font-size:12px; white-space:nowrap; width:46px; background:var(--panelTint)}
+table.brk td:last-child{border-right:0}
+table.brk td.tm{font-weight:900; color:var(--ink2); font-size:12px; white-space:nowrap; width:46px; background:var(--panelTint); border-right-color:var(--line2)}
 table.brk td.tm small{display:block; font-size:9px; font-weight:800; color:var(--ink3)}
-.bcell{border-radius:8px; padding:4px 5px; background:var(--panel2); line-height:1.3; border:1px solid transparent}
-.bcell.m{background:var(--mcard-bg); border-color:var(--mcard-bd)}
-.bcell.f{background:var(--fcard-bg); border-color:var(--fcard-bd)}
-.bcell.x{background:var(--purpleL); border-color:var(--purpleB)}
+table.brk td.bc{padding:0}
+table.brk td.bc.m{background:var(--mcard-bg)}
+table.brk td.bc.f{background:var(--fcard-bg)}
+table.brk td.bc.x{background:var(--purpleL)}
+.bcell{padding:6px 5px; line-height:1.3}
 .bcell b{display:block; font-size:11.5px; font-weight:900; letter-spacing:-.3px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .bcell i{display:block; font-style:normal; font-size:8.5px; font-weight:900; color:var(--ink3); letter-spacing:.6px}
 .bcell em{font-style:normal; font-weight:800; color:var(--ink3); font-size:9.5px; margin-left:1px}
@@ -2080,6 +2084,13 @@ function runAutoMatch(mode){
 }
 
 /* =====================================================================
+   v37 — 대진표 PNG 정렬·여백 보정
+   ---------------------------------------------------------------------
+   · 공지용 이미지의 팀 이름이 박스 아랫선에 붙어 있던 문제 — 박스 높이를 넓히고
+     textBaseline='middle' 로 팀1 · VS · 팀2 를 박스 정중앙에 위아래 똑같은 여백으로 놓습니다.
+   · 6코트 이상에서 칸이 좁아 이름이 좌우 테두리에 닿던 문제 — 코트 수에 맞춰 캔버스
+     폭을 넓힙니다(4코트 1240px · 6코트 1716px). 칸이 그래도 좁으면 이름 글씨를 줄입니다.
+   ---------------------------------------------------------------------
    v36 — [실력별] 전체 라운드 대진표 · 공지용 이미지 · 대기열 자동 운영
    ---------------------------------------------------------------------
    · [🤖 자동매칭 → 실력별]을 누르면 이 화면(대진표 만들기)이 열립니다.
@@ -2307,7 +2318,7 @@ function openBracketModal(){
         if (!mt){ tds += '<td><span class="bempty">—</span></td>'; continue; }
         var cls = mt.gender === 'M' ? 'm' : (mt.gender === 'F' ? 'f' : 'x');
         var nm = function(q){ return esc(q.p.name) + '<em>' + esc(q.p.level) + '</em>'; };
-        tds += '<td><div class="bcell ' + cls + '">' +
+        tds += '<td class="bc ' + cls + '"><div class="bcell">' +
           '<b>' + nm(mt.teamA[0]) + ' · ' + nm(mt.teamA[1]) + '</b>' +
           '<i>VS</i>' +
           '<b>' + nm(mt.teamB[0]) + ' · ' + nm(mt.teamB[1]) + '</b>' +
@@ -2315,7 +2326,7 @@ function openBracketModal(){
       }
       return '<tr>' + tds + '</tr>';
     }).join('');
-    return '<table class="brk"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table>';
+    return '<table class="brk" style="min-width:' + Math.max(600, 64 + C * 130) + 'px"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table>';
   }
 
   function run(){
@@ -2779,143 +2790,180 @@ function brkEll(c, text, maxW, F, size, weight){
   while (t.length > 1 && c.measureText(t + '…').width > maxW) t = t.slice(0, -1);
   return t + '…';
 }
+function brkRound(c, x, y, w, h, r){
+  r = Math.min(r, w / 2, h / 2);
+  c.beginPath();
+  c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r); c.closePath();
+}
 
+/* 엑셀 시트형 타임테이블 — 진한 머리띠(제목·요약·범례) + 격자 셀(남 연파랑·여 연분홍·혼복 연보라·빈 칸 연회색)
+   셀 안 이름은 칸의 가로·세로 정중앙에 위아래 같은 여백으로 놓는다 */
 function brkBuildCanvas(cur){
   var F = '"Pretendard","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif';
   var C = cur.cfg.courts || state.courtCount;
   var slots = cur.slots, st = cur.stats;
   var SC = 2;
-  var W = 1240;
-  var pad = 44;
-  var headH = 214;
-  var thH = 56;
-  var rowH = 86;
-  var footH = 78;
-  var H = headH + thH + slots.length * rowH + footH + 10;
+  var pad = 40;
+  var bY = 26, bH = 132;          /* 상단 머리띠 */
+  var thH = 56;                   /* 컬럼 머리 */
+  var rowH = 92;                  /* 팀1 · VS · 팀2 가 정중앙 대칭으로 놓일 행 높이 */
+  var footH = 84;
+  var tw0 = 96;                   /* 타임 칸 폭 */
+  /* 코트 수가 늘어도 이름이 격자선에 닿지 않게 코트 한 칸 최소 폭을 지킨다 — 6코트면 캔버스 1712px */
+  var colW = C <= 6 ? 256 : Math.max(196, 256 - (C - 6) * 10);
+  var W = Math.max(1240, pad * 2 + tw0 + C * colW);
+  var tW = W - pad * 2;
+  var cw = (tW - tw0) / C;
+  var ty = bY + bH + 22;
+  var H = ty + thH + slots.length * rowH + footH;
+  var nameF = cw >= 236 ? 21 : (cw >= 200 ? 19 : 17);
+  var vsF = nameF >= 21 ? 12 : 11;
+  var lhF = nameF >= 21 ? 20 : (nameF >= 19 ? 18 : 17);
   var cv = document.createElement('canvas');
-  cv.width = W * SC; cv.height = Math.round(H * SC);
+  cv.width = Math.round(W * SC); cv.height = Math.round(H * SC);
   var c = cv.getContext('2d');
   c.scale(SC, SC);
   var P = BRK_PAL;
 
   c.fillStyle = '#ffffff';
   c.fillRect(0, 0, W, H);
-  /* 위쪽 띠 */
-  c.fillStyle = P.accent;
-  c.fillRect(0, 0, W, 10);
 
+  /* ── 상단 머리띠: 제목 · 요약 · 범례 ── */
+  brkRound(c, pad, bY, tW, bH, 16);
+  c.fillStyle = P.accent; c.fill();
+
+  var nowD = new Date();
+  var dateStr = nowD.getFullYear() + '.' + two(nowD.getMonth() + 1) + '.' + two(nowD.getDate()) + ' ' +
+                two(nowD.getHours()) + ':' + two(nowD.getMinutes());
+  var gTxt = (st.gMin === st.gMax ? st.gMax : st.gMin + '~' + st.gMax);
+
+  /* 범례 칩 (오른쪽 위) — 칩 폭을 먼저 재서 오른쪽부터 자리를 잡는다 */
+  var lg = [{ t: '남복', dot: '#3b7ddd' }, { t: '여복', dot: '#e8709f' }];
+  if (st.mixedCount) lg.push({ t: '혼복', dot: '#9b7be0' });
+  var chipH = 34, chipGap = 8, dotD = 12;
+  c.font = brkF(F, 15, 900);
+  var chipW = lg.map(function(x){ return 16 + dotD + 8 + c.measureText(x.t).width + 16; });
+  var chipsW = chipW.reduce(function(a, b){ return a + b; }, 0) + chipGap * (lg.length - 1);
+  var chipX = pad + tW - 24 - chipsW;
+  var chipCY = bY + 46;
+
+  c.textAlign = 'left';
   c.textBaseline = 'alphabetic';
-  c.fillStyle = P.accent;
-  c.font = brkF(F, 46, 900);
-  c.fillText(BRK_TITLE, pad, 84);
+  c.fillStyle = '#ffffff';
+  c.font = brkF(F, 38, 900);
+  c.fillText(brkEll(c, BRK_TITLE, chipX - (pad + 26) - 24, F, 38, 900), pad + 26, bY + 56);
 
-  var now = new Date();
-  var dateStr = now.getFullYear() + '.' + two(now.getMonth() + 1) + '.' + two(now.getDate()) + ' ' +
-                two(now.getHours()) + ':' + two(now.getMinutes());
-  c.fillStyle = P.ink2;
-  c.font = brkF(F, 21, 800);
-  var sub = (state.meeting ? state.meeting + '  ·  ' : '') + '코트 ' + C + '면  ·  ' + st.players + '명  ·  ' + dateStr;
-  c.fillText(sub, pad, 118);
-  if (state.meeting){
-    c.fillStyle = P.accentL;
-    var mw = c.measureText(state.meeting).width;
-    void mw;
+  c.fillStyle = 'rgba(255,255,255,.86)';
+  c.font = brkF(F, 17, 800);
+  var sub1 = (state.meeting ? state.meeting + '  ·  ' : '') + '코트 ' + C + '면  ·  ' + st.players + '명  ·  ' + dateStr;
+  var sub2 = '총 ' + st.total + '경기  ·  ' + st.slots + '타임  ·  인당 ' + gTxt + '게임  ·  남복 ' + st.types.M +
+             ' · 여복 ' + st.types.F + (st.mixedCount ? ' · 혼복 ' + st.mixedCount : '') +
+             '  ·  연속 출전 ' + st.consec + '건';
+  c.fillText(sub1, pad + 26, bY + 88);
+  c.fillText(sub2, pad + 26, bY + 114);
+
+  var lx = chipX;
+  c.textBaseline = 'middle';
+  lg.forEach(function(x, i){
+    var w = chipW[i];
+    brkRound(c, lx, chipCY - chipH / 2, w, chipH, chipH / 2);
+    c.fillStyle = '#ffffff'; c.fill();
+    c.beginPath(); c.arc(lx + 16 + dotD / 2, chipCY, dotD / 2, 0, Math.PI * 2);
+    c.fillStyle = x.dot; c.fill();
+    c.fillStyle = P.accent;
+    c.fillText(x.t, lx + 16 + dotD + 8, chipCY + 1);
+    lx += w + chipGap;
+  });
+  c.textBaseline = 'alphabetic';
+
+  /* ── 컬럼 머리 (진한 네이비) ── */
+  c.fillStyle = P.accent;
+  c.fillRect(pad, ty, tW, thH);
+  c.fillStyle = '#ffffff';
+  c.font = brkF(F, 17, 900);
+  c.textBaseline = 'middle';
+  c.textAlign = 'center';
+  c.fillText('타임', pad + tw0 / 2, ty + thH / 2);
+  for (var i=0;i<C;i++) c.fillText('코트 ' + (i+1), pad + tw0 + cw * i + cw / 2, ty + thH / 2);
+  c.textAlign = 'left';
+  c.textBaseline = 'alphabetic';
+  c.strokeStyle = 'rgba(255,255,255,.20)';
+  c.lineWidth = 1.5;
+  for (var hi=0; hi<C; hi++){
+    var hx = pad + tw0 + cw * hi;
+    c.beginPath(); c.moveTo(hx, ty); c.lineTo(hx, ty + thH); c.stroke();
   }
 
-  /* 요약 칩 */
-  var chipsTxt = [
-    '총 ' + st.total + '경기 · ' + st.slots + '타임',
-    '인당 ' + (st.gMin === st.gMax ? st.gMax : st.gMin + '~' + st.gMax) + '게임',
-    '남복 ' + st.types.M + ' · 여복 ' + st.types.F + (st.mixedCount ? ' · 혼복 ' + st.mixedCount : ''),
-    '연속 출전 ' + st.consec + '건'
-  ];
-  var cx = pad, cy = 142, chH = 38;
-  c.font = brkF(F, 19, 800);
-  chipsTxt.forEach(function(t){
-    var w = c.measureText(t).width + 30;
-    c.fillStyle = t.indexOf('연속 출전 0') === 0 ? '#e8f7ef' : P.accentL;
-    var x = cx, y = cy, ww = w, hh = chH, r = 11;
-    c.beginPath();
-    c.moveTo(x + r, y); c.arcTo(x + ww, y, x + ww, y + hh, r);
-    c.arcTo(x + ww, y + hh, x, y + hh, r); c.arcTo(x, y + hh, x, y, r);
-    c.arcTo(x, y, x + ww, y, r); c.closePath(); c.fill();
-    c.fillStyle = t.indexOf('연속 출전 0') === 0 ? '#0f7a4a' : P.accent;
-    c.fillText(t, x + 15, y + 26);
-    cx += w + 10;
-  });
-
-  /* 표 */
-  var tW = W - pad * 2;
-  var tw0 = 92;
-  var cw = (tW - tw0) / C;
-  var ty = headH;
-  c.fillStyle = '#f2f6fb';
-  c.fillRect(pad, ty, tW, thH);
-  c.fillStyle = P.ink2;
-  c.font = brkF(F, 18, 900);
-  c.textAlign = 'left';
-  c.fillText('타임', pad + 16, ty + 35);
-  c.textAlign = 'center';
-  for (var i=0;i<C;i++) c.fillText('코트 ' + (i+1), pad + tw0 + cw * i + cw / 2, ty + 35);
-  c.textAlign = 'left';
-
+  /* ── 본문 격자 셀 ── */
   for (var s=0;s<slots.length;s++){
     var y2 = ty + thH + s * rowH;
-    if (s % 2 === 1){ c.fillStyle = '#fafcff'; c.fillRect(pad, y2, tW, rowH); }
-    c.strokeStyle = P.line2; c.lineWidth = 1;
-    c.beginPath(); c.moveTo(pad, y2 + rowH); c.lineTo(pad + tW, y2 + rowH); c.stroke();
     /* 타임 칸 */
+    c.fillStyle = '#f7fafd';
+    c.fillRect(pad, y2, tw0, rowH);
     c.fillStyle = P.accent;
     c.font = brkF(F, 27, 900);
     c.textAlign = 'center';
-    c.fillText(String(s + 1), pad + tw0 / 2, y2 + 40);
+    c.textBaseline = 'middle';
+    c.fillText(String(s + 1), pad + tw0 / 2, y2 + rowH / 2 - 10);
     c.fillStyle = P.ink3;
     c.font = brkF(F, 13, 800);
-    c.fillText(slots[s].length + '경기', pad + tw0 / 2, y2 + 60);
-    c.textAlign = 'left';
+    c.fillText(slots[s].length + '경기', pad + tw0 / 2, y2 + rowH / 2 + 15);
     for (var ci=0; ci<C; ci++){
       var m = slots[s][ci];
-      var x2 = pad + tw0 + cw * ci + 6;
-      if (!m){
-        c.fillStyle = P.ink3;
-        c.font = brkF(F, 20, 700);
-        c.textAlign = 'center';
-        c.fillText('—', x2 + (cw - 12) / 2, y2 + rowH / 2 + 7);
-        c.textAlign = 'left';
-        continue;
-      }
+      var x2 = pad + tw0 + cw * ci;
+      if (!m){ c.fillStyle = '#f1f4f8'; c.fillRect(x2, y2, cw, rowH); continue; }
       var bg = m.gender === 'M' ? P.mBg : (m.gender === 'F' ? P.fBg : P.xBg);
-      var bd = m.gender === 'M' ? P.mBd : (m.gender === 'F' ? P.fBd : P.xBd);
-      var bx = x2, by = y2 + 8, bw = cw - 12, bh = rowH - 16, br = 12;
-      c.fillStyle = bg; c.strokeStyle = bd; c.lineWidth = 1.4;
-      c.beginPath();
-      c.moveTo(bx + br, by); c.arcTo(bx + bw, by, bx + bw, by + bh, br);
-      c.arcTo(bx + bw, by + bh, bx, by + bh, br); c.arcTo(bx, by + bh, bx, by, br);
-      c.arcTo(bx, by, bx + bw, by, br); c.closePath();
-      c.fill(); c.stroke();
+      c.fillStyle = bg;
+      c.fillRect(x2, y2, cw, rowH);
       var nm = function(q){ return q.p.name; };
       var t1 = nm(m.teamA[0]) + ' · ' + nm(m.teamA[1]);
       var t2 = nm(m.teamB[0]) + ' · ' + nm(m.teamB[1]);
-      c.fillStyle = P.ink;
-      c.font = brkF(F, 21, 900);
+      var ccy = y2 + rowH / 2;
       c.textAlign = 'center';
-      c.fillText(brkEll(c, t1, bw - 30, F, 21, 900), bx + bw / 2, by + 28);
-      c.fillStyle = P.ink3;
-      c.font = brkF(F, 12, 900);
-      c.fillText('VS', bx + bw / 2, by + 46);
+      c.textBaseline = 'middle';
       c.fillStyle = P.ink;
-      c.font = brkF(F, 21, 900);
-      c.fillText(brkEll(c, t2, bw - 30, F, 21, 900), bx + bw / 2, by + 68);
-      c.textAlign = 'left';
+      c.font = brkF(F, nameF, 900);
+      c.fillText(brkEll(c, t1, cw - 26, F, nameF, 900), x2 + cw / 2, ccy - lhF);
+      c.fillStyle = P.ink3;
+      c.font = brkF(F, vsF, 900);
+      c.fillText('VS', x2 + cw / 2, ccy);
+      c.fillStyle = P.ink;
+      c.font = brkF(F, nameF, 900);
+      c.fillText(brkEll(c, t2, cw - 26, F, nameF, 900), x2 + cw / 2, ccy + lhF);
     }
+    c.textAlign = 'left';
+    c.textBaseline = 'alphabetic';
   }
 
-  /* 아래 */
-  var fy = ty + thH + slots.length * rowH + 34;
+  var tblB = ty + thH + slots.length * rowH;
+
+  /* ── 엑셀 격자선 (흰색) ── */
+  c.strokeStyle = '#ffffff';
+  c.lineWidth = 2;
+  for (var gi=0; gi<C; gi++){
+    var gx = pad + tw0 + cw * gi;
+    c.beginPath(); c.moveTo(gx, ty + thH); c.lineTo(gx, tblB); c.stroke();
+  }
+  for (var gs=1; gs<slots.length; gs++){
+    var gy = ty + thH + rowH * gs;
+    c.beginPath(); c.moveTo(pad, gy); c.lineTo(pad + tW, gy); c.stroke();
+  }
+  c.beginPath(); c.moveTo(pad, ty + thH); c.lineTo(pad + tW, ty + thH); c.stroke();
+
+  /* ── 바깥 테두리 ── */
+  c.strokeStyle = P.line;
+  c.lineWidth = 1.5;
+  c.strokeRect(pad + 0.75, ty + 0.75, tW - 1.5, (thH + slots.length * rowH) - 1.5);
+
+  /* ── 아래 안내 ── */
+  var fy = tblB + 40;
   c.fillStyle = P.ink3;
-  c.font = brkF(F, 16, 700);
-  var ftxt = '인당 ' + (st.gMin === st.gMax ? st.gMax : st.gMin + '~' + st.gMax) + '게임 · 총 ' + st.total + '경기 · 연속 출전 ' + st.consec + '건' +
-    (st.mixedCount ? ' · 혼복 포함' : ' · 남복·여복만');
+  c.font = brkF(F, 15, 700);
+  c.textAlign = 'left';
+  var ftxt = '※ 색 구분 — 남복 연파랑 · 여복 연분홍' + (st.mixedCount ? ' · 혼복 연보라' : '') +
+    ' · 회색 칸은 그 타임에 경기 없음  ·  인당 ' + gTxt + '게임 · 총 ' + st.total + '경기';
   c.fillText(ftxt, pad, fy);
   c.textAlign = 'right';
   c.fillText(CLUB_NAME, W - pad, fy);
