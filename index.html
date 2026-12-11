@@ -357,6 +357,24 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .seg button.on.auto{color:var(--greenD)}
 .autobar{display:flex; flex-direction:column; gap:6px; padding:8px 10px; border-bottom:1px solid var(--line2); background:var(--panel2)}
 .autobar .albl{font-size:10.5px; font-weight:800; color:var(--ink3); letter-spacing:.2px; display:flex; align-items:center; gap:5px}
+/* 자동 매칭 패널 — 위쪽 [🤖 자동매칭] 버튼으로 대기열 위 자동 매칭 박스를 여닫습니다(기본: 접힘) */
+.tools .btn.autotoggle{gap:5px; font-size:13.5px}
+.tools .btn.autotoggle .car{font-size:9px; opacity:.85; display:inline-block; transition:transform .15s}
+.tools .btn.autotoggle.on{background:var(--green); border-color:var(--greenB); color:#fff; box-shadow:0 2px 10px -4px rgba(4,14,28,.5)}
+.tools .btn.autotoggle.on:hover{background:var(--green); filter:brightness(1.08)}
+.tools .btn.autotoggle.on .car{transform:rotate(180deg)}
+@media (prefers-color-scheme: dark){ .tools .btn.autotoggle.on{color:#0b1622} }
+/* ⋯ 설정 — 자동 매칭 패널 표시 스위치 */
+.swrow{display:flex; align-items:center; gap:10px; padding:9px 11px; border:1px solid var(--line); border-radius:10px; background:var(--panel2); cursor:pointer; user-select:none}
+.swrow .sw-t{display:flex; flex-direction:column; gap:1px; min-width:0; font-size:13px; font-weight:800; color:var(--ink2); letter-spacing:-.2px}
+.swrow .sw-t small{font-size:11px; font-weight:600; color:var(--ink3); line-height:1.35; letter-spacing:-.1px}
+.swrow input{position:absolute; width:1px; height:1px; opacity:0; pointer-events:none}
+.swrow .sw-u{margin-left:auto; flex:0 0 auto; width:42px; height:24px; border-radius:999px; background:var(--line); border:1px solid var(--line2); position:relative; transition:background .15s, border-color .15s}
+.swrow .sw-u::after{content:""; position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(10,20,35,.35); transition:transform .15s}
+.swrow input:checked + .sw-u{background:var(--green); border-color:var(--greenD)}
+.swrow input:checked + .sw-u::after{transform:translateX(18px)}
+.swrow input:focus-visible + .sw-u{outline:2px solid var(--green); outline-offset:2px}
+@media (prefers-color-scheme: dark){ .swrow .sw-u::after{background:#f8fafc} }
 .autofill{display:flex; align-items:center; gap:6px; font-size:10.5px; font-weight:800; color:var(--ink2); cursor:pointer; letter-spacing:-.2px; user-select:none}
 .autofill input{width:15px; height:15px; accent-color:var(--green); margin:0; flex:0 0 auto}
 .modes{display:grid; grid-template-columns:repeat(3,1fr); gap:5px}
@@ -647,6 +665,7 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
     <button class="btn courtpick" id="btnCourt" aria-haspopup="true" aria-expanded="false" title="코트 수 설정 (1~12면)">
       <span aria-hidden="true">🏟️</span> 코트 <b id="courtBtnNum">6면</b> <span class="car" aria-hidden="true">▾</span>
     </button>
+    <button class="btn autotoggle" id="btnAuto" type="button" aria-pressed="false" title="자동 매칭 박스 펼치기 — 대기열 공간을 넓게 씁니다"><span aria-hidden="true">🤖</span> 자동매칭 <span class="car" aria-hidden="true">▾</span></button>
     <button class="btn" id="btnAdd">+ 선수 추가</button>
     <button class="btn" id="btnEvent">⚡ 이벤트</button>
     <button class="btn check" id="btnCheck" title="사전 설문으로 접수된 회원을 대기 명단으로 옮깁니다">👥 출석 <b id="checkCount">0</b></button>
@@ -725,7 +744,7 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
       </div>
     </section>
 
-    <div class="autobar">
+    <div class="autobar" id="autobar" hidden>
       <div class="albl">자동 매칭 <span style="font-weight:700;color:var(--ink3)">— 누르면 다음 경기를 만들어 대기열에 넣어요</span></div>
       <div class="modes">
         <button class="mode" data-mode="level">실력별<small>급수·강도 대등</small></button>
@@ -759,6 +778,7 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 var LS_KEY = 'badminton.board.v1';
 var LS_SEED_CLEAN = 'badminton.migrate.v2_clean_seed';   // 옛 예시 24명 자동 정리 1회 플래그
 var SCHEMA = 1;
+var LS_AUTO_PANEL = 'badminton.autoPanel.v1';   // 자동 매칭 패널 펼침 여부 — 이 기기에만 저장(기본 접힘)
 var CLUB_NAME = '내멋대로78';          // 모임 이름 — 인쇄 제목에 들어갑니다
 var OLD_CLUB = '인강클럽';             // 옛 모임 이름 — 저장된 모임 이름은 새 이름으로 바꿉니다
 /* 기본 응답 시트 — 구글 폼 응답이 쌓이는 실제 시트.
@@ -774,6 +794,32 @@ var FEED_HINT = {
 
 var $ = function(sel, root){ return (root||document).querySelector(sel); };
 var $$ = function(sel, root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); };
+/* ------------------------- 자동 매칭 패널 토글 -------------------------
+   · 기본은 접힘 — 자동 매칭 박스가 늘 자리를 차지하지 않게 해서 대기열(대기자)을 넓게 씁니다.
+   · 위쪽 [🤖 자동매칭] 버튼과 ⋯ 설정의 스위치가 같은 값을 보고 함께 바뀝니다.
+   · 펼침 여부는 이 화면(이 기기)에만 저장합니다. */
+var autoOpen = false;
+function readAutoOpen(){
+  try { return localStorage.getItem(LS_AUTO_PANEL) === '1'; } catch(e){ return false; }
+}
+function applyAutoOpen(){
+  var bar = $('#autobar');
+  var btn = $('#btnAuto');
+  var sw = $('#swAutoPanel');
+  if (bar) bar.hidden = !autoOpen;
+  if (btn){
+    btn.classList.toggle('on', autoOpen);
+    btn.setAttribute('aria-pressed', autoOpen ? 'true' : 'false');
+    btn.title = autoOpen ? '자동 매칭 박스 접기 — 대기열 공간을 넓게 씁니다'
+                         : '자동 매칭 박스 펼치기 — 대기열 공간을 넓게 씁니다';
+  }
+  if (sw) sw.checked = autoOpen;
+}
+function setAutoOpen(v){
+  autoOpen = !!v;
+  try { localStorage.setItem(LS_AUTO_PANEL, autoOpen ? '1' : '0'); } catch(e){}
+  applyAutoOpen();
+}
 
 /* ------------------------------ 유틸 ------------------------------ */
 function uid(p){ return (p||'x') + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
@@ -1592,6 +1638,7 @@ function syncControls(){
     var key = g.dataset.filter;
     $$('.chip', g).forEach(function(c){ c.classList.toggle('on', c.dataset.v === state.ui[key]); });
   });
+  applyAutoOpen();
 }
 
 /* ------------------------------ 선택 ------------------------------ */
@@ -3346,6 +3393,7 @@ function openMoreMenu(){
     '<div style="display:flex;flex-direction:column;gap:7px">' +
       '<button class="btn" data-mo="endMeeting" style="justify-content:flex-start;border:2px solid var(--red);background:var(--redL);color:var(--red);font-weight:800;font-size:13px;padding:11px 12px">🧹 모임 종료 · 명단 전체 비우기 <small style="font-weight:700;color:var(--red)">(명단·기록 삭제)</small></button>' +
       '<div style="border-top:1px solid var(--line2);margin:1px 0 2px"></div>' +
+      '<label class="swrow" for="swAutoPanel"><span class="sw-t">🤖 자동 매칭 패널 표시<small>위쪽 [🤖 자동매칭] 버튼과 같아요 — 대기열 위에 자동 매칭 박스를 펼쳐 둡니다(기본: 접힘)</small></span><input type="checkbox" id="swAutoPanel"><span class="sw-u" aria-hidden="true"></span></label>' +
       '<button class="btn" data-mo="courts" style="justify-content:flex-start;border-color:var(--greenB)">🏟️ 코트 수 설정 <small style="font-weight:700;color:var(--greenD)">(현재 ' + state.courtCount + '면 · 1~12면)</small></button>' +
       '<button class="btn" data-mo="stats" style="justify-content:flex-start">📊 오늘의 통계 <small style="font-weight:600;color:var(--ink3)">(인원·급수·경기 수)</small></button>' +
       '<button class="btn" data-mo="surveySum" style="justify-content:flex-start">📋 설문·뒷풀이 현황 <small style="font-weight:600;color:var(--ink3)">(뒷풀이·회비 납부 한눈에)</small></button>' +
@@ -3365,6 +3413,11 @@ function openMoreMenu(){
       '기록은 이 화면에만 저장돼요(새로고침해도 유지). 코트 수·명단·대기열 모두 그대로 남습니다.<br>' +
       '맨 위 <b>🧹 모임 종료 · 명단 전체 비우기</b> — 시트 주소·부제목·코트 수는 그대로 두고 명단만 비웁니다.</p>';
   var m = openModal({ title:'설정', body:body, actions:[{ label:'닫기', kind:'ghost' }] });
+  var swAuto = $('#swAutoPanel', body);
+  if (swAuto){
+    swAuto.checked = autoOpen;
+    swAuto.addEventListener('change', function(){ setAutoOpen(this.checked); });
+  }
   body.addEventListener('click', function(e){
     var b = e.target.closest('[data-mo]');
     if (!b) return;
@@ -3697,6 +3750,7 @@ function bindEvents(){
   $('#btnEvent').addEventListener('click', openEventModal);
   $('#btnRefresh').addEventListener('click', refreshRoster);
   $('#btnMore').addEventListener('click', openMoreMenu);
+  $('#btnAuto').addEventListener('click', function(){ setAutoOpen(!autoOpen); });
   $('#btnCheck').addEventListener('click', openCheckIn);
   $('#btnSubtitle').addEventListener('click', openMeetingName);
   $('#btnVoice').addEventListener('click', toggleVoice);
@@ -3791,6 +3845,7 @@ function boot(){
   var cleaned = cleanSeedOnce();   // 옛 예시 24명이 남은 기기는 처음 한 번만 자동으로 비운다
   var cleanedEn = cleanEnglishSeedOnce();   // 옛 영문 샘플 30명이 남은 기기도 처음 한 번만 비운다
   if (!loaded) save({ noTouch:true });  // 처음 한 번만 씨앗 저장(새 기기는 수정 시각 0 → 서버 모임을 그대로 이어받음)
+  autoOpen = readAutoOpen();
   bindEvents();
   render();
   bootDone = true;
