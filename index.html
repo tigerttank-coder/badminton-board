@@ -2340,6 +2340,7 @@ function openBracketModal(){
     }
     var t0 = now();
     cur = brkBuild(pool, { games: games, mixed: mixed, courts: state.courtCount });
+    cur.pool = pool.length;
     var ms = now() - t0;
     statBox.innerHTML = chips(cur.stats);
     wrap.innerHTML = table(cur.slots);
@@ -2347,6 +2348,7 @@ function openBracketModal(){
     parts.push(cur.stats.mixedCount ? '혼복 경기 ' + cur.stats.mixedCount + '개 포함' : '혼복 없이 남복·여복만');
     parts.push('같은 타임에는 한 사람이 한 경기만, 바로 다음 타임 연속 출전은 넣지 않았어요');
     parts.push('파트너는 최대한 처음 만나는 사람으로, 빡겜은 센 상대·즐겜은 편한 상대 쪽으로 맞췄어요');
+    if (cur.stats.consec) parts.push('<b>인원(' + cur.pool + '명)보다 코트가 많아 연속 출전 ' + cur.stats.consec + '건</b>이 생겼어요 — 코트를 줄이거나 인원을 늘리면 0건이 됩니다');
     parts.push('계산 ' + ms + 'ms');
     note.innerHTML = parts.join(' · ') + '.<br>' +
       '마음에 안 들면 <b>🔄 다시 짜기</b>로 새 조합을 뽑고, <b>📥 이미지</b>로 단톡방 공지용 PNG를 받으세요.';
@@ -2520,6 +2522,45 @@ function brkAssign(pool, caps){
     take.forEach(function(q){ prev[q.p.id] = 1; });
   }
   return out;
+}
+
+/* 배정에서 밀린 사람(게임 수가 모자란 사람)은 이미 다 뛴 사람과 자리를 바꿔 채운다
+   — 전체 게임 수는 그대로, 연속 출전 조건도 그대로 */
+function brkRepair(pool, slots){
+  var guard = 0;
+  while (guard++ < 60){
+    var q = null;
+    for (var i=0;i<pool.length;i++) if (pool[i].left > 0){ q = pool[i]; break; }
+    if (!q) break;
+    var qs = -1;
+    for (var t=0;t<slots.length;t++) if (slots[t].indexOf(q) >= 0){ qs = t; break; }
+    var done = false;
+    for (var s=0;s<slots.length && !done;s++){
+      if (s === qs) continue;
+      var prev = slots[s-1] || [], next = slots[s+1] || [];
+      if (prev.indexOf(q) >= 0 || next.indexOf(q) >= 0) continue;
+      for (var k=0;k<slots[s].length && !done;k++){
+        var other = slots[s][k];
+        if (other.left > 0) continue;
+        if ((slots[s+1] || []).indexOf(other) >= 0) continue;
+        if ((slots[s-1] || []).indexOf(other) >= 0) continue;
+        if (qs >= 0){
+          if ((slots[qs+1] || []).indexOf(other) >= 0) continue;
+          if ((slots[qs-1] || []).indexOf(other) >= 0) continue;
+          slots[s][k] = q;
+          slots[qs][slots[qs].indexOf(q)] = other;
+        } else {
+          slots[s][k] = q;          /* q 가 아직 어느 타임에도 없으면 그냥 한 명 뺀다 */
+          other.left += 1; q.left -= 1;
+          done = true; break;
+        }
+        q.left -= 1; other.left += 1;
+        done = true;
+      }
+    }
+    if (!done) break;
+  }
+  return slots;
 }
 
 /* 4명 이상 모인 선수들을 4인조로 — 새 파트너·새 상대를 우선 */
@@ -2706,7 +2747,8 @@ function brkBuild(players, cfg){
   var S = Math.ceil(totalM / C);
   var quotas = brkAllocSlots(want, S, C);
   var plans = pools.map(function(pl, k){
-    return brkAssign(pl, quotas.map(function(row){ return row[k] * 4; }));
+    var plan = brkAssign(pl, quotas.map(function(row){ return row[k] * 4; }));
+    return brkRepair(pl, plan);
   });
 
   var slots = [];
