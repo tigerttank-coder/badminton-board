@@ -572,6 +572,10 @@ function poll(manual){
         var local = readLocalLive();
         if (local) changed = applyLive(local) === true;
         else if (tries >= 2) loadRoster(false);
+      } else if (src === 'none' && tries >= 2){
+        /* 공유 저장소에 두 번 실패하면 이 기기에 남은 보드 상태를 '이 기기 보드와 연결'로 표시 */
+        src = 'local';
+        changed = true;
       }
     }
     markDone();
@@ -1063,7 +1067,10 @@ function boot(){
   bind();
   var url = syncUrlNow();
   var local = readLocalLive();
-  if (local){ applyLive(local); src = 'local'; }
+  /* 공유 저장소 주소가 있으면 첫 응답을 기다립니다.
+     이 기기에 옛 보드 상태가 남아 있어도 '이 기기 보드와 연결'이라고 먼저 적지 않습니다
+     (회원 폰에서 예전 화면처럼 보이던 원인). 응답이 없을 때만 그 상태로 내려갑니다. */
+  if (local){ applyLive(local); src = url ? 'none' : 'local'; }
   if (!url) loadRoster(false);
   render();
   tick();
