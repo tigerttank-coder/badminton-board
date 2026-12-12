@@ -355,8 +355,6 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .seg button{font-family:inherit; font-size:11px; font-weight:800; color:var(--ink2); background:transparent; border:0; padding:4px 9px; border-radius:7px; cursor:pointer; letter-spacing:-.2px}
 .seg button.on{background:var(--panel); color:var(--ink); box-shadow:0 1px 2px rgba(13,26,43,.14)}
 .seg button.on.auto{color:var(--greenD)}
-.autobar{display:flex; flex-direction:column; gap:6px; padding:8px 10px; border-bottom:1px solid var(--line2); background:var(--panel2)}
-.autobar .albl{font-size:10.5px; font-weight:800; color:var(--ink3); letter-spacing:.2px; display:flex; align-items:center; gap:5px}
 /* 자동 매칭 패널 — 위쪽 [🤖 자동매칭] 버튼으로 대기열 위 자동 매칭 박스를 여닫습니다(기본: 접힘) */
 .tools .btn.autotoggle{gap:5px; font-size:13.5px}
 .tools .btn.autotoggle .car{font-size:9px; opacity:.85; display:inline-block; transition:transform .15s}
@@ -576,7 +574,7 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 @media print{
   @page{margin:10mm}
   html,body{height:auto !important; overflow:visible !important; background:#fff !important; color:#000 !important; font-size:12px}
-  .top .tools,.mfix,.toastwrap,#modalRoot,.pmenu,.drawer-head .up,.mini,.end,.courtpick,.cpick,.qact,.filters,.sortsel,.seg,.autobar{display:none !important}
+  .top .tools,.mfix,.toastwrap,#modalRoot,.pmenu,.drawer-head .up,.mini,.end,.courtpick,.cpick,.qact,.filters,.sortsel,.seg{display:none !important}
   .top{background:#fff !important; color:#000 !important; padding:0 0 6px; border-bottom:1.5px solid #000; display:block}
   .top .clock,.quick{display:none !important}
   .qchip{color:#000 !important; background:#f2f2f2 !important; border-color:#bbb !important}
@@ -649,15 +647,29 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 @media (prefers-color-scheme: dark){
   .cnt{background:#1d4ed8}
 }
-/* ===== v39 — [실력별] 전체 대진표 (엑셀 시트형 타임테이블 · 라운드 설계) ===== */
-.brktop{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:9px}
+/* ===== v40 — 통합 자동 매칭 창(실력별·상·하위 섞기 + 혼복 %) · 코트를 비우지 않는 대진표 ===== */
+.brktop{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px}
 .brkinfo{flex:1 1 180px; min-width:0; font-size:12px; font-weight:800; color:var(--ink2); line-height:1.5}
 .brkinfo b{color:var(--ink)}
-.brkrow{display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-bottom:9px}
+/* 매칭 방식 · 혼복 비율 — 한 줄에 라벨 + 고르기 버튼 */
+.brkseg{display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:8px}
+.brksegt{font-size:11px; font-weight:900; color:var(--ink3); letter-spacing:-.2px; min-width:52px}
+.brkseg-t{display:flex; gap:5px; flex-wrap:wrap}
+.brkseg-b{font-family:inherit; display:flex; flex-direction:column; align-items:flex-start; gap:1px; padding:6px 11px; border:1.5px solid var(--line); border-radius:10px; background:var(--panel); color:var(--ink2); cursor:pointer; line-height:1.15}
+.brkseg-b b{font-size:12.5px; font-weight:900; color:var(--ink)}
+.brkseg-b small{font-size:9.5px; font-weight:800; color:var(--ink3)}
+.brkseg-b.on{border-color:var(--greenD); background:var(--greenL); box-shadow:inset 0 0 0 1px var(--greenD)}
+.brkseg-b.on b{color:var(--greenD)}
+.brkseg-b.on small{color:var(--greenD); opacity:.85}
+.brkpctb{font-family:inherit; padding:6px 9px; border:1.5px solid var(--line); border-radius:9px; background:var(--panel); color:var(--ink2); font-size:12px; font-weight:900; cursor:pointer; white-space:nowrap}
+.brkpctb small{font-size:9.5px; font-weight:800; color:var(--ink3); margin-left:2px}
+.brkpctb.on{background:var(--green); border-color:var(--greenD); color:#fff}
+.brkpctb.on small{color:rgba(255,255,255,.88)}
+.brkrow{display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-bottom:8px}
 .brkfield{display:flex; align-items:center; gap:7px; font-size:12px; font-weight:800; color:var(--ink2)}
 .brkfield input{width:64px; padding:7px 6px; border:1px solid var(--line); border-radius:9px; background:var(--panel); color:var(--ink); font:inherit; font-size:15px; font-weight:900; text-align:center}
-.brkchk{display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:var(--ink2); background:var(--panel2); border:1px solid var(--line); border-radius:9px; padding:8px 10px; cursor:pointer; user-select:none}
-.brkchk input{width:16px; height:16px; accent-color:var(--green); margin:0}
+.brkplan{flex:1 1 200px; font-size:11.5px; font-weight:800; color:var(--ink3); line-height:1.5}
+.brkplan b{color:var(--greenD)}
 .brkacts{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:9px}
 .brkacts .btn{padding:8px 11px; font-size:12px; font-weight:800}
 .brkstat{display:flex; flex-wrap:wrap; gap:5px; margin-bottom:9px}
@@ -691,6 +703,13 @@ table.brk td.bc.x{background:var(--purpleL)}
 .brkmixb small{font-size:10px; font-weight:800; color:var(--ink3); margin-left:3px}
 .brkmixb.on{background:var(--green); border-color:var(--greenD); color:#fff}
 .brkmixb.on small{color:rgba(255,255,255,.85)}
+/* 폰(900px 이하) — 버튼이 넘치지 않게 한 줄에 두 개씩 */
+@media (max-width:900px){
+  .brksegt{min-width:0; width:100%}
+  .brkseg-b{flex:1 1 44%}
+  .brkpctb{flex:1 1 28%}
+  .brkfield input{width:56px}
+}
 </style>
 </head>
 <body>
@@ -707,7 +726,7 @@ table.brk td.bc.x{background:var(--purpleL)}
     <button class="btn courtpick" id="btnCourt" aria-haspopup="true" aria-expanded="false" title="코트 수 설정 (1~12면)">
       <span aria-hidden="true">🏟️</span> 코트 <b id="courtBtnNum">6면</b> <span class="car" aria-hidden="true">▾</span>
     </button>
-    <button class="btn autotoggle" id="btnAuto" type="button" aria-pressed="false" title="자동 매칭 박스 펼치기 — 대기열 공간을 넓게 씁니다"><span aria-hidden="true">🤖</span> 자동매칭 <span class="car" aria-hidden="true">▾</span></button>
+    <button class="btn autotoggle" id="btnAuto" type="button" title="자동 매칭 대진표 창 열기 — 방식과 혼복 비율을 골라 짭니다"><span aria-hidden="true">🤖</span> 자동매칭</button>
     <button class="btn" id="btnAdd">+ 선수 추가</button>
     <button class="btn" id="btnEvent">⚡ 이벤트</button>
     <button class="btn check" id="btnCheck" title="사전 설문으로 접수된 회원을 대기 명단으로 옮깁니다">👥 출석 <b id="checkCount">0</b></button>
@@ -786,16 +805,6 @@ table.brk td.bc.x{background:var(--purpleL)}
       </div>
     </section>
 
-    <div class="autobar" id="autobar" hidden>
-      <div class="albl">자동 매칭 <span style="font-weight:700;color:var(--ink3)">— 누르면 다음 경기를 만들어 대기열에 넣어요</span></div>
-      <div class="modes">
-        <button class="mode" data-mode="level">실력별<small>전체 대진표</small></button>
-        <button class="mode" data-mode="mixed">혼복<small>남+여 vs 남+여</small></button>
-        <button class="mode" data-mode="mixedlevel">상·하위<small>급수 섞어 균형</small></button>
-      </div>
-      <div class="hint" id="modeHint"></div>
-      <label class="autofill"><input type="checkbox" id="chkAutoFill"> 코트가 비면 대기열을 6경기까지 자동으로 채우기</label>
-    </div>
     <div class="qlist" id="queue"></div>
   </aside>
 </main>
@@ -836,33 +845,6 @@ var FEED_HINT = {
 
 var $ = function(sel, root){ return (root||document).querySelector(sel); };
 var $$ = function(sel, root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); };
-/* ------------------------- 자동 매칭 패널 토글 -------------------------
-   · 기본은 접힘 — 자동 매칭 박스가 늘 자리를 차지하지 않게 해서 대기열(대기자)을 넓게 씁니다.
-   · 위쪽 [🤖 자동매칭] 버튼과 ⋯ 설정의 스위치가 같은 값을 보고 함께 바뀝니다.
-   · 펼침 여부는 이 화면(이 기기)에만 저장합니다. */
-var autoOpen = false;
-function readAutoOpen(){
-  try { return localStorage.getItem(LS_AUTO_PANEL) === '1'; } catch(e){ return false; }
-}
-function applyAutoOpen(){
-  var bar = $('#autobar');
-  var btn = $('#btnAuto');
-  var sw = $('#swAutoPanel');
-  if (bar) bar.hidden = !autoOpen;
-  if (btn){
-    btn.classList.toggle('on', autoOpen);
-    btn.setAttribute('aria-pressed', autoOpen ? 'true' : 'false');
-    btn.title = autoOpen ? '자동 매칭 박스 접기 — 대기열 공간을 넓게 씁니다'
-                         : '자동 매칭 박스 펼치기 — 대기열 공간을 넓게 씁니다';
-  }
-  if (sw) sw.checked = autoOpen;
-}
-function setAutoOpen(v){
-  autoOpen = !!v;
-  try { localStorage.setItem(LS_AUTO_PANEL, autoOpen ? '1' : '0'); } catch(e){}
-  applyAutoOpen();
-}
-
 /* ------------------------------ 유틸 ------------------------------ */
 function uid(p){ return (p||'x') + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
 function now(){ return Date.now(); }
@@ -1648,7 +1630,8 @@ function renderQueue(){
 function renderFeed(){
   var buttons = $$('#feedSeg button');
   buttons.forEach(function(b){ b.classList.toggle('on', b.dataset.feed === state.feedMode); });
-  $('#modeHint').innerHTML = FEED_HINT[state.feedMode];
+  var mh = $('#modeHint');
+  if (mh) mh.innerHTML = FEED_HINT[state.feedMode];
 }
 
 function syncControls(){
@@ -1675,13 +1658,10 @@ function syncControls(){
     st.title = sub ? '모임 부제목: ' + sub + ' — 눌러서 바꾸기'
                    : '눌러서 이번 모임 부제목(예: 12월 송년회) 넣기';
   }
-  var af = $('#chkAutoFill');
-  if (af) af.checked = !!state.settings.autoFill;
   $$('#filters .fgrp').forEach(function(g){
     var key = g.dataset.filter;
     $$('.chip', g).forEach(function(c){ c.classList.toggle('on', c.dataset.v === state.ui[key]); });
   });
-  applyAutoOpen();
 }
 
 /* ------------------------------ 선택 ------------------------------ */
@@ -2091,40 +2071,29 @@ function runAutoMatch(mode){
 }
 
 /* =====================================================================
-   v39 — 자동 대진표: 상대 편중·같은 4인 돌려치기 제거 (라운드 설계)
+   v40 — 통합 자동 매칭(모달) · 코트를 비우지 않는 대진표
    ---------------------------------------------------------------------
-   · v38은 '① 누가 어느 타임에 뛸지 정하고 ② 그 타임에 모인 사람으로 4명 경기를 짜는' 두 단계라,
-     8명짜리 풀에서는 4명이 뛰면 다음 타임이 '남은 4명'으로 자동 결정되어 같은 4명이 파트너만
-     바꿔 계속 붙었습니다(상대 최다 5~6회, 같은 4인 3회).
-   · v39는 한 바퀴(라운드)를 단위로 짭니다 — 라운드마다 그 풀의 모든 선수가 한 경기씩 뛰고,
-     파트너는 라운드마다 새로 정합니다(파트너 중복 0쌍 그대로).
-   · 라운드 안에서 '누구를 누구와 붙일지'를 전체 이력(상대 재회·같은 4인)을 보며 고릅니다 —
-     상대는 두 번째부터 큰 벌점, 세 번째부터는 사실상 금지 수준이고, 같은 4명이 다시 모이는
-     조합은 강하게 벌합니다. 파트너를 조금씩 바꿔 보며(2-opt) 가장 좋은 설계를 찾습니다.
-   · 라운드끼리는 최소 한 타임을 띄워 놓습니다 — 연속 출전 0건은 구조적으로 보장됩니다.
-   · 테스트 인원에 성별 구성(남·여 혼합 6:4 / 남자만 / 여자만)을 골라 넣을 수 있습니다.
+   · 보드 안에 대기열 위로 펼쳐지던 자동 매칭 박스(.autobar)를 없앴습니다.
+     위쪽 [🤖 자동매칭]을 누르면 곧바로 이 대진표 창(모달)이 열리고,
+     매칭 방식(실력별 / 상·하위 섞기)과 혼복 비율(0·20·30·50·70·100%)을
+     이 창 안에서 함께 고릅니다.
+   · 대진표는 '중간에 코트를 비우지 않는다'가 첫 번째 원칙입니다 —
+     총 M경기 · 코트 C면이면 타임 수 T = ceil(M/C)이고, 마지막 타임의 자투리만 빼고
+     모든 타임이 C경기로 꽉 찹니다. (4코트 70경기 → 18타임: 1~17타임 4경기 + 18타임 2경기)
+   · 그 위에서 우선순위대로 짭니다 —
+     ① 같은 파트너 금지(0쌍) ② 연속 출전 금지(가능하면 0건) ③ 상대 재회 최소화
+     ④ 매칭 방식 — 실력별: 급수 대등 + 빡겜/즐겜 기울기,
+                  상·하위 섞기: 팀 안 고수+초보 균형 + 두 팀 전력 비슷
+   · 혼복 비율은 실력별·상·하위 섞기 둘 다에 적용됩니다. 혼복 경기만큼 남복·여복을
+     덜어내므로 인당 게임 수와 남복·여복 편성은 그대로 지켜집니다.
    ---------------------------------------------------------------------
-   v38 — 자동 대진표: 파트너 중복 0 · 연속 출전 0 · 상대 중복 최소
-   ---------------------------------------------------------------------
+   v39 — 라운드 설계(라운드마다 전원이 한 경기) — 코트가 비는 타임이 생겼습니다
+   v38 — 타임별 인원 배정 → 4명 경기 조합 → 상대 중복 다듬기
    v37 — 대진표 PNG 정렬·여백 보정
-   ---------------------------------------------------------------------
-   · 공지용 이미지의 팀 이름이 박스 아랫선에 붙어 있던 문제 — 박스 높이를 넓히고
-     textBaseline='middle' 로 팀1 · VS · 팀2 를 박스 정중앙에 위아래 똑같은 여백으로 놓습니다.
-   · 6코트 이상에서 칸이 좁아 이름이 좌우 테두리에 닿던 문제 — 코트 수에 맞춰 캔버스
-     폭을 넓힙니다(4코트 1240px · 6코트 1716px). 칸이 그래도 좁으면 이름 글씨를 줄입니다.
-   ---------------------------------------------------------------------
    v36 — [실력별] 전체 라운드 대진표 · 공지용 이미지 · 대기열 자동 운영
-   ---------------------------------------------------------------------
-   · [🤖 자동매칭 → 실력별]을 누르면 이 화면(대진표 만들기)이 열립니다.
-     (혼복 · 상·하위 버튼은 예전처럼 한 경기만 만들어 대기열에 넣습니다)
-   · 인당 목표 게임 수(기본 7)만큼 전원이 똑같이 뛰도록 라운드로 나눠 짭니다.
-     같은 타임에 한 사람은 한 경기만, 바로 다음 타임 연속 출전은 넣지 않습니다.
-   · 파트너·상대는 최대한 새로 만나게 하고, 빡겜은 센 상대·즐겜은 편한 상대 쪽으로
-     기울이되 두 팀 전력 차이는 최소로 맞춥니다.
-   · [📥 대진표 이미지 다운로드] — 단톡방 공지용 PNG / [🚀 대진표대로 대기열 등록] — 대기열 일괄 등록
    ===================================================================== */
 var BRK_LS = 'badminton.bracket.set.v1';
-var BRK_SET = { games: 7, mixed: false, testMix: 'mix' };
+var BRK_SET = { games: 7, mixedPct: 0, mode: 'level', testMix: 'mix' };
 var BRK_TITLE = CLUB_NAME + ' 배드민턴 대진표';
 /* 이미지(PNG) 색 — 화면 테마와 무관하게 인쇄·공지용으로 같은 색을 씁니다 */
 var BRK_PAL = {
@@ -2132,7 +2101,6 @@ var BRK_PAL = {
   accent:'#1e3a8a', accentL:'#e8f0ff', head:'#ffffff',
   mBg:'#e8f2ff', mBd:'#b9d2f2', fBg:'#fde8f2', fBd:'#f2b6d2', xBg:'#f2ecff', xBd:'#cfc0f0'
 };
-var BRK_H = {};                 /* 대진표 한 번 짤 때의 파트너·상대 이력 */
 var BRK_SPLITS = [[[0,1],[2,3]], [[0,2],[1,3]], [[0,3],[1,2]]];
 
 /* ------------------------------ 설정 기억 ------------------------------ */
@@ -2141,15 +2109,20 @@ function brkSetLoad(){
     var raw = localStorage.getItem(BRK_LS);
     if (!raw) return;
     var s = JSON.parse(raw);
-    if (s && typeof s === 'object'){
-      if (s.games >= 3 && s.games <= 12) BRK_SET.games = s.games;
-      BRK_SET.mixed = !!s.mixed;
-      if (s.testMix === 'M' || s.testMix === 'F' || s.testMix === 'mix') BRK_SET.testMix = s.testMix;
-    }
+    if (!s || typeof s !== 'object') return;
+    if (s.games >= 3 && s.games <= 12) BRK_SET.games = s.games;
+    if (typeof s.mixedPct === 'number' && s.mixedPct >= 0 && s.mixedPct <= 100) BRK_SET.mixedPct = Math.round(s.mixedPct);
+    else if (s.mixed === true) BRK_SET.mixedPct = 30;      /* v39 이하 '혼복 포함' 스위치를 비율로 옮긴다 */
+    if (s.mode === 'mixhi' || s.mode === 'level') BRK_SET.mode = s.mode;
+    if (s.testMix === 'M' || s.testMix === 'F' || s.testMix === 'mix') BRK_SET.testMix = s.testMix;
   } catch(e){}
 }
 function brkSetSave(){
-  try { localStorage.setItem(BRK_LS, JSON.stringify({ games: BRK_SET.games, mixed: BRK_SET.mixed, testMix: BRK_SET.testMix })); } catch(e){}
+  try {
+    localStorage.setItem(BRK_LS, JSON.stringify({
+      games: BRK_SET.games, mixedPct: BRK_SET.mixedPct, mode: BRK_SET.mode, testMix: BRK_SET.testMix
+    }));
+  } catch(e){}
 }
 
 /* ------------------------------ 테스트 인원 ------------------------------ */
@@ -2270,13 +2243,12 @@ function brkTestBody(n, mixMode, exist){
     (exist ? '<br><br>지금 명단에 <b>' + exist + '명</b>이 있어요. 어떻게 할까요?' : '') + '</p>';
 }
 function brkTestPicker(n, cur){
-  var html = '<div class="brkmix" id="brkMix">' +
+  return '<div class="brkmix" id="brkMix">' +
     '<span class="brkmixt">성별 구성</span>' +
     '<button type="button" class="brkmixb' + (cur === 'mix' ? ' on' : '') + '" data-mix="mix">남·여 혼합 <small>6:4</small></button>' +
     '<button type="button" class="brkmixb' + (cur === 'M' ? ' on' : '') + '" data-mix="M">남자만</button>' +
     '<button type="button" class="brkmixb' + (cur === 'F' ? ' on' : '') + '" data-mix="F">여자만</button>' +
     '</div>';
-  return html;
 }
 function openTestPlayers(){
   var n = brkTestCount();
@@ -2305,7 +2277,23 @@ function openTestPlayers(){
   openModal({ title:'🧪 테스트 인원 넣기 (코트×10명)', body: body, actions: acts });
 }
 
-/* ------------------------------ 대진표 만들기 — 모달 ------------------------------ */
+/* ------------------------------ 통합 자동 매칭 모달 ------------------------------ */
+var BRK_PCTS = [0, 20, 30, 50, 70, 100];
+var BRK_MODE_LABEL = { level:'실력별', mixhi:'상·하위 섞기' };
+
+function brkModeSeg(cur){
+  return '<button type="button" class="brkseg-b' + (cur === 'level' ? ' on' : '') + '" data-mode="level">' +
+      '<b>실력별</b><small>급수 대등 + 빡겜·즐겜</small></button>' +
+    '<button type="button" class="brkseg-b' + (cur === 'mixhi' ? ' on' : '') + '" data-mode="mixhi">' +
+      '<b>상·하위 섞기</b><small>고수 + 초보 균형</small></button>';
+}
+function brkPctSeg(cur){
+  return BRK_PCTS.map(function(v){
+    return '<button type="button" class="brkpctb' + (cur === v ? ' on' : '') + '" data-pct="' + v + '">' +
+      (v === 0 ? '0% <small>남복·여복만</small>' : v + '%') + '</button>';
+  }).join('');
+}
+
 function openBracketModal(){
   brkSetLoad();
   var body = document.createElement('div');
@@ -2314,9 +2302,12 @@ function openBracketModal(){
       '<div class="brkinfo" id="brkInfo"></div>' +
       '<button class="btn" id="brkTest" type="button" title="가상 선수를 채워 대진표를 시험합니다">🧪 테스트 인원</button>' +
     '</div>' +
+    '<div class="brkseg" id="brkModeRow"><span class="brksegt">매칭 방식</span><div class="brkseg-t" id="brkMode"></div></div>' +
+    '<div class="brkseg" id="brkPctRow"><span class="brksegt">혼복 비율</span><div class="brkseg-t" id="brkPctBtns"></div>' +
+      '<label class="brkfield" for="brkPct">직접 <input type="number" id="brkPct" min="0" max="100" step="10" value="' + BRK_SET.mixedPct + '">%</label></div>' +
     '<div class="brkrow">' +
       '<label class="brkfield" for="brkGames">인당 목표 게임 수 <input type="number" id="brkGames" min="3" max="12" step="1" value="' + BRK_SET.games + '"></label>' +
-      '<label class="brkchk" for="brkMixed"><input type="checkbox" id="brkMixed"' + (BRK_SET.mixed ? ' checked' : '') + '> 혼복 포함 허용</label>' +
+      '<span class="brkplan" id="brkPlanNote"></span>' +
     '</div>' +
     '<div class="brkacts">' +
       '<button class="btn primary" id="brkMake" type="button">대진표 만들기</button>' +
@@ -2329,8 +2320,8 @@ function openBracketModal(){
     '<p class="note" id="brkNote" style="margin-top:8px"></p>';
 
   var m = openModal({
-    title: '📋 실력별 전체 대진표',
-    sub: '전원이 같은 게임 수로, 연속 출전 없이, 같은 4명이 돌려치지 않게 — 라운드로 짭니다.',
+    title: '🤖 자동 매칭 대진표',
+    sub: '코트를 비우지 않고 꽉 채워, 같은 파트너 0쌍 · 연속 출전 없이 짭니다.',
     wide: true,
     body: body,
     actions: [{ label:'닫기', kind:'ghost' }]
@@ -2340,6 +2331,33 @@ function openBracketModal(){
   var wrap = $('#brkWrap', body);
   var statBox = $('#brkStat', body);
   var note = $('#brkNote', body);
+  var modeBox = $('#brkMode', body);
+  var pctBox = $('#brkPctBtns', body);
+
+  modeBox.innerHTML = brkModeSeg(BRK_SET.mode);
+  pctBox.innerHTML = brkPctSeg(BRK_SET.mixedPct);
+
+  function paintSeg(){
+    $$('.brkseg-b', modeBox).forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-mode') === BRK_SET.mode); });
+    $$('.brkpctb', pctBox).forEach(function(b){ b.classList.toggle('on', +b.getAttribute('data-pct') === BRK_SET.mixedPct); });
+    $('#brkPct', body).value = String(BRK_SET.mixedPct);
+  }
+  modeBox.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.brkseg-b') : null;
+    if (!b) return;
+    BRK_SET.mode = b.getAttribute('data-mode');
+    brkSetSave(); paintSeg(); planNote();
+  });
+  pctBox.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.brkpctb') : null;
+    if (!b) return;
+    BRK_SET.mixedPct = +b.getAttribute('data-pct');
+    brkSetSave(); paintSeg(); planNote();
+  });
+  $('#brkPct', body).addEventListener('input', function(){
+    var v = clamp(parseInt(this.value, 10) || 0, 0, 100);
+    BRK_SET.mixedPct = v; brkSetSave(); paintSeg(); planNote();
+  });
 
   function info(){
     var pool = availablePlayers();
@@ -2347,26 +2365,46 @@ function openBracketModal(){
     var women = pool.length - men;
     var tests = pool.filter(function(p){ return p.test; }).length;
     $('#brkInfo', body).innerHTML =
-      '대진표에 넣을 <b>' + pool.length + '명</b> (남 ' + men + ' · 여 ' + women + ')' +
+      '대진표에 넣을 <b>' + pool.length + '명</b> (남 <b>' + men + '</b> · 여 <b>' + women + '</b>)' +
       (tests ? ' · 그중 테스트 <b>' + tests + '명</b>' : '') +
       '<br>코트 <b>' + state.courtCount + '면</b>' +
       (state.queue.length ? ' · 대기열 <b>' + state.queue.length + '경기</b>는 빼고 짭니다' : '');
     return pool;
   }
 
+  /* 고른 비율이 실제로 몇 경기로 잡히는지 미리 보여 준다 */
+  function planNote(){
+    var pool = availablePlayers();
+    var men = pool.filter(function(p){ return p.gender === 'M'; }).length;
+    var women = pool.length - men;
+    var games = clamp(parseInt($('#brkGames', body).value, 10) || BRK_SET.games, 3, 12);
+    var pl = (pool.length >= 4) ? brkPlan(men, women, games, BRK_SET.mixedPct) : null;
+    if (!pl){ $('#brkPlanNote', body).textContent = ''; return; }
+    var tot = pl.mm + pl.ff + pl.x;
+    var txt = '혼복 <b>' + pl.x + '경기</b>(' + (tot ? Math.round(pl.x / tot * 100) : 0) + '%) · 남복 ' + pl.mm + ' · 여복 ' + pl.ff;
+    if (pl.note) txt += '<br>' + pl.note;
+    $('#brkPlanNote', body).innerHTML = txt;
+  }
+  $('#brkGames', body).addEventListener('input', planNote);
+
   function chips(st){
     var out = [];
     out.push('<span class="k">총 <b>' + st.total + '</b>경기 · <b>' + st.slots + '</b>타임</span>');
+    out.push('<span class="' + (st.empty ? 'bad' : 'k') + '">빈 코트 <b>' + st.empty + '</b></span>');
     out.push('<span class="' + (st.gMin === st.gMax ? 'k' : '') + '">인당 <b>' + (st.gMin === st.gMax ? st.gMax : st.gMin + '~' + st.gMax) + '</b>게임</span>');
     if (st.mixedCount) out.push('<span class="k">남복 ' + st.types.M + ' · 여복 ' + st.types.F + ' · 혼복 ' + st.types.X + '</span>');
     else out.push('<span class="k">남복 ' + st.types.M + ' · 여복 ' + st.types.F + '</span>');
     out.push('<span class="' + (st.consec ? 'bad' : 'k') + '">연속 출전 <b>' + st.consec + '</b>건</span>');
-    out.push('<span>파트너 중복 <b>' + st.partnerRep + '</b>쌍</span>');
+    out.push('<span class="' + (st.partnerRep ? 'bad' : 'k') + '">파트너 중복 <b>' + st.partnerRep + '</b>쌍</span>');
     out.push('<span>상대 중복 <b>' + st.oppRepPct + '%</b></span>');
     out.push('<span class="' + (st.oppMax > 2 ? 'bad' : 'k') + '">상대 최다 <b>' + st.oppMax + '회</b></span>');
     out.push('<span class="' + (st.quadMax > 1 ? 'bad' : 'k') + '">같은 4인 <b>' + (st.quadMax > 1 ? st.quadMax + '회' : '없음') + '</b></span>');
-    out.push('<span>빡겜 상대 <b>' + (st.hardDiff > 0 ? '+' : '') + st.hardDiff.toFixed(2) + '</b>급</span>');
-    out.push('<span>즐겜 상대 <b>' + (st.easyDiff > 0 ? '+' : '') + st.easyDiff.toFixed(2) + '</b>급</span>');
+    out.push('<span>팀 전력차 <b>' + st.teamDiff.toFixed(2) + '</b>급</span>');
+    if (st.mode === 'mixhi') out.push('<span>팀 안 급수차 <b>' + st.mateDiff.toFixed(2) + '</b>급</span>');
+    else {
+      out.push('<span>빡겜 상대 <b>' + (st.hardDiff > 0 ? '+' : '') + st.hardDiff.toFixed(2) + '</b>급</span>');
+      out.push('<span>즐겜 상대 <b>' + (st.easyDiff > 0 ? '+' : '') + st.easyDiff.toFixed(2) + '</b>급</span>');
+    }
     return out.join('');
   }
 
@@ -2396,10 +2434,10 @@ function openBracketModal(){
   function run(){
     var pool = info();
     var games = clamp(parseInt($('#brkGames', body).value, 10) || 7, 3, 12);
-    var mixed = !!$('#brkMixed', body).checked;
     $('#brkGames', body).value = String(games);
-    BRK_SET = { games: games, mixed: mixed };
+    BRK_SET.games = games;
     brkSetSave();
+    planNote();
     if (pool.length < 4){
       statBox.innerHTML = '';
       var queued = state.queue.filter(function(q){ return q.mode === 'bracket'; }).length;
@@ -2414,19 +2452,26 @@ function openBracketModal(){
       return;
     }
     var t0 = now();
-    cur = brkBuild(pool, { games: games, mixed: mixed, courts: state.courtCount });
+    cur = brkBuild(pool, { games: games, mixPct: BRK_SET.mixedPct, mode: BRK_SET.mode, courts: state.courtCount });
     cur.pool = pool.length;
     var ms = now() - t0;
+    if (!cur.slots.length || !cur.stats.total){
+      statBox.innerHTML = '';
+      wrap.innerHTML = '<div class="bempty" style="padding:22px 12px;text-align:center;line-height:1.7">' +
+        '이 인원·코트 수로는 대진표를 짤 수 없어요.<br>코트 수를 줄이거나 인원을 늘려 보세요.</div>';
+      return;
+    }
     statBox.innerHTML = chips(cur.stats);
     wrap.innerHTML = table(cur.slots);
     var parts = [];
-    parts.push(cur.stats.mixedCount ? '혼복 경기 ' + cur.stats.mixedCount + '개 포함' : '혼복 없이 남복·여복만');
-    parts.push('같은 타임에는 한 사람이 한 경기만, 바로 다음 타임 연속 출전은 넣지 않았어요');
-    parts.push('파트너는 ' + (cur.stats.partnerRep ? '<b>중복 ' + cur.stats.partnerRep + '쌍</b>만 남기고' : '<b>겹치지 않게</b>') +
-               ' 짝지었고, 상대는 가장 많이 만난 사이가 <b>' + cur.stats.oppMax + '회</b>' +
-               (cur.stats.quadMax > 1 ? ', 같은 4명이 <b>' + cur.stats.quadMax + '회</b>' : ', 같은 4명이 다시 만난 경기 <b>없음</b>') +
-               ' — 빡겜은 센 상대·즐겜은 편한 상대 쪽으로 맞췄어요');
-    if (cur.stats.consec) parts.push('<b>인원(' + cur.pool + '명)에 비해 코트가 많아 연속 출전 ' + cur.stats.consec + '건</b>이 생겼어요 — 코트를 줄이거나 인원을 늘리면 0건이 됩니다');
+    var st = cur.stats;
+    parts.push(st.mixedCount ? '혼복 <b>' + st.mixedCount + '경기</b> 포함' : '혼복 없이 남복·여복만');
+    parts.push('코트를 비우지 않고 <b>' + st.slots + '타임</b>에 꽉 채웠어요' + (st.empty ? ' (빈 코트 ' + st.empty + '칸)' : ''));
+    parts.push('같은 타임에는 한 사람이 한 경기만');
+    parts.push('파트너는 ' + (st.partnerRep ? '<b>중복 ' + st.partnerRep + '쌍</b>만 남기고' : '<b>겹치지 않게</b>') + ' 짝지었어요');
+    parts.push('상대는 가장 많이 만난 사이가 <b>' + st.oppMax + '회</b>' +
+               (st.quadMax > 1 ? ', 같은 4명이 <b>' + st.quadMax + '회</b>' : ', 같은 4명이 다시 만난 경기 <b>없음</b>'));
+    if (st.consec) parts.push('<b>연속 출전 ' + st.consec + '건</b> — 인원(' + cur.pool + '명)에 비해 코트가 많아 생긴 최소한이에요. 코트를 줄이거나 인원을 늘리면 0건이 됩니다');
     parts.push('계산 ' + ms + 'ms');
     note.innerHTML = parts.join(' · ') + '.<br>' +
       '마음에 안 들면 <b>🔄 다시 짜기</b>로 새 조합을 뽑고, <b>📥 이미지</b>로 단톡방 공지용 PNG를 받으세요.';
@@ -2472,16 +2517,601 @@ function openBracketModal(){
   run();
 }
 
-/* ------------------------------ 대진표 엔진 ------------------------------ */
+/* =====================================================================
+   대진표 엔진 (v40)
+   ---------------------------------------------------------------------
+   ① 인원·경기 계획   — 성별 풀에서 남복·여복·혼복 경기 수를 정한다
+   ② 타임 배치        — 그 경기들을 T = ceil(M/C) 타임에 꽉 채워 나눈다
+   ③ 출전 선수 배정   — 타임마다 뛸 사람을 정한다(연속 출전 최소)
+   ④ 짝·상대 묶기     — 같은 파트너를 피해 짝을 짓고, 상대 재회를 보며 붙인다
+   ⑤ 지역 탐색        — 선수를 맞바꿔 가며 파트너·연속·상대를 더 다듬는다
+   ===================================================================== */
+var BRK_BUDGET = 280;             /* 탐색 예산(ms) */
+var BRK_W_CONSEC = 120000;        /* 연속 출전 1건의 벌점 — 사실상 금지 */
+var BRK_W_MATE = 1e9;             /* 같은 파트너 — 하드 제약(이동 중 거부) */
+
 function brkPair(h, a, b){
   var m = h[a] || (h[a] = {});
-  return m[b] || (m[b] = { pt:0, op:0 });
+  return m[b] || (m[b] = { pt: 0, op: 0 });
+}
+function brkPairKey(a, b){ return a < b ? a + '|' + b : b + '|' + a; }
+function brkQuadKey(ids){ var x = ids.slice(); x.sort(); return x.join(','); }
+function brkShuffle(a){
+  for (var i=a.length-1;i>0;i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function brkRand(n){ return Math.floor(Math.random() * n); }
+
+/* 상대 재회 — 2회째는 가볍게, 3회째부터 급격히 (4회는 사실상 금지) */
+function brkOppPen(c){
+  if (c <= 1) return 0;
+  if (c === 2) return 12;
+  if (c === 3) return 150;
+  if (c === 4) return 1000;
+  return 4200 + (c - 5) * 2600;
+}
+/* 같은 4명이 다시 모이는 것 */
+function brkQuadPen(c){
+  if (c <= 1) return 0;
+  if (c === 2) return 800;
+  if (c === 3) return 7000;
+  return 26000;
 }
 
-/* 빡겜은 자기보다 센 상대·파트너 / 즐겜은 편한 상대·파트너 쪽으로 점수를 낮춘다 */
+/* ------------------------------ ① 인원·경기 계획 ------------------------------
+   남복·여복 1경기 = 4명, 혼복 1경기 = 남2·여2. 혼복 2경기는 남복1+여복1과 같은 인원이라
+   전체 경기 수(M)는 혼복 비율과 상관없이 n×게임수/4 로 유지됩니다. */
+function brkPlan(mc, fc, G, pct){
+  var p = { mm:0, ff:0, x:0, mSlots:0, fSlots:0, note:'' };
+  pct = clamp(pct || 0, 0, 100);
+  if (mc >= 4 && fc >= 4){
+    var Mt = Math.round(mc * G / 4), Ft = Math.round(fc * G / 4);
+    var tot = Mt + Ft;
+    var x = Math.round(tot * pct / 100);
+    if (x % 2) x += 1;                                  /* 혼복은 짝수라야 남복·여복이 4명씩 맞는다 */
+    x = Math.min(x, 2 * Math.min(Mt, Ft));
+    if (x % 2) x -= 2;
+    if (x < 0) x = 0;
+    p.x = x; p.mm = Mt - x / 2; p.ff = Ft - x / 2;
+    p.mSlots = 4 * p.mm + 2 * p.x;
+    p.fSlots = 4 * p.ff + 2 * p.x;
+    return p;
+  }
+  /* 한쪽 성별이 4명이 안 될 때 — 그 성별은 혼복으로만 들어간다 */
+  var bigN = mc >= 4 ? mc : fc, smallN = mc >= 4 ? fc : mc;
+  if (bigN < 4) return null;
+  var bigG = Math.max(1, Math.round(bigN * G / 4));
+  if (smallN >= 2){
+    var conv = clamp(Math.round(smallN * G / 4), 1, bigG);   /* 큰 쪽 경기 1개 ↔ 혼복 2개 */
+    p.x = conv * 2;
+    if (mc >= 4){ p.mm = bigG - conv; p.ff = 0; }
+    else { p.ff = bigG - conv; p.mm = 0; }
+    p.mSlots = 4 * p.mm + 2 * p.x;
+    p.fSlots = 4 * p.ff + 2 * p.x;
+    p.note = (smallN === 3 ? '3' : smallN + '') + '명뿐인 성별은 4명이 안 돼 혼복으로만 넣었습니다';
+    return p;
+  }
+  if (mc >= 4){ p.mm = bigG; p.mSlots = 4 * bigG; }
+  else { p.ff = bigG; p.fSlots = 4 * bigG; }
+  if (smallN === 1) p.note = '1명뿐인 성별은 짝이 없어 이번 대진표에서 빠집니다';
+  return p;
+}
+
+/* 인당 게임 수 목표 — 총 좌석을 인원수로 고르게 나눈다 */
+function brkTargets(n, slots){
+  var q = Math.floor(slots / n), r = slots % n, arr = [];
+  for (var i=0;i<n;i++) arr.push(q + (i < r ? 1 : 0));
+  return brkShuffle(arr);
+}
+
+/* ------------------------------ ② 타임 배치 ------------------------------
+   경기 종류(M·F·X)를 전체 타임에 고르게 흩뿌리고, 타임마다 그 타임에 필요한
+   남·여 인원이 풀 인원을 넘지 않게 종류를 맞바꿔 고친다. */
+function brkSmoothSeq(counts){
+  var keys = [], total = 0, k;
+  for (k in counts){ if (counts[k] > 0){ keys.push(k); total += counts[k]; } }
+  var used = {}, out = [];
+  for (var i=0;i<total;i++){
+    var best = null, bestDue = 1e18;
+    for (var j=0;j<keys.length;j++){
+      var key = keys[j];
+      var due = ((used[key] || 0) + 0.5) * total / counts[key] + Math.random() * 0.02;
+      if (due < bestDue){ bestDue = due; best = key; }
+    }
+    out.push(best); used[best] = (used[best] || 0) + 1;
+  }
+  return out;
+}
+function brkSlotNeed(slot){
+  var mm = 0, ff = 0, x = 0;
+  for (var i=0;i<slot.length;i++){
+    if (slot[i] === 'M') mm++;
+    else if (slot[i] === 'F') ff++;
+    else x++;
+  }
+  return { mm: mm, ff: ff, x: x, men: 4 * mm + 2 * x, women: 4 * ff + 2 * x };
+}
+function brkLayout(plan, T, C, mc, fc){
+  var seq = brkSmoothSeq({ M: plan.mm, F: plan.ff, X: plan.x });
+  var times = [], k = 0;
+  for (var t=0;t<T;t++){
+    var n = Math.min(C, seq.length - k);
+    times.push(seq.slice(k, k + n));
+    k += n;
+  }
+  /* 한 타임에 필요한 인원 + 이웃한 두 타임의 합(연속 출전 없이 채우려면 합이 풀 인원 이하여야 한다) */
+  function demandOf(slot){ return brkSlotNeed(slot); }
+  function okAt(t){
+    var d = demandOf(times[t]);
+    if (d.men > mc || d.women > fc) return false;
+    if (t > 0){
+      var p0 = demandOf(times[t-1]);
+      if (p0.men + d.men > mc || p0.women + d.women > fc) return false;
+    }
+    if (t + 1 < times.length){
+      var p2 = demandOf(times[t+1]);
+      if (p2.men + d.men > mc || p2.women + d.women > fc) return false;
+    }
+    return true;
+  }
+  for (var guard=0; guard<800; guard++){
+    var viol = -1;
+    for (t=0;t<T;t++) if (!okAt(t)){ viol = t; break; }
+    if (viol < 0) break;
+    var fixed = false;
+    for (var g1=0; g1<times[viol].length && !fixed; g1++){
+      for (var t2=0; t2<T && !fixed; t2++){
+        if (t2 === viol) continue;
+        for (var g2=0; g2<times[t2].length && !fixed; g2++){
+          if (times[viol][g1] === times[t2][g2]) continue;
+          var a = times[viol].slice(), b = times[t2].slice();
+          var tmp = a[g1]; a[g1] = b[g2]; b[g2] = tmp;
+          var oldA = times[viol], oldB = times[t2];
+          times[viol] = a; times[t2] = b;
+          if (okAt(viol) && okAt(t2) && (viol > 0 ? okAt(viol - 1) : true) &&
+              (t2 > 0 ? okAt(t2 - 1) : true) &&
+              (viol + 1 < T ? okAt(viol + 1) : true) && (t2 + 1 < T ? okAt(t2 + 1) : true)){
+            fixed = true;
+          } else {
+            times[viol] = oldA; times[t2] = oldB;
+          }
+        }
+      }
+    }
+    if (!fixed) break;
+  }
+  return times;
+}
+
+/* ------------------------------ ③ 출전 선수 배정 ------------------------------
+   타임을 앞에서부터 채우되, '앞으로 뛸 수 있는 자리가 얼마 남지 않은 사람'을 먼저 넣습니다.
+   (예: 여 8명이 4·5·6·7타임에 4명씩 나가야 하면, 4타임에 뛴 사람이 6타임에 뛰어야 하고
+    5타임에 뛴 사람이 7타임에 뛰어야 합니다 — 급한 사람부터 넣어야 이 구조가 지켜집니다.) */
+function brkSeats(pool, demand, targets, T){
+  var n = pool.length, i, t;
+  var rem = targets.slice();
+  var at = [], times = [];
+  for (i=0;i<n;i++) at.push({});
+  for (t=0;t<T;t++) times.push([]);
+
+  function legalFuture(i, from){
+    var c = 0;
+    for (var u=from; u<T; u++){
+      if (at[i][u] || at[i][u-1] || at[i][u+1]) continue;
+      c++;
+    }
+    return c;
+  }
+
+  for (t=0;t<T;t++){
+    var need = demand[t];
+    if (!need) continue;
+    var cands = [];
+    for (i=0;i<n;i++){
+      if (at[i][t]) continue;
+      var slack = legalFuture(i, t + 1) - Math.max(0, rem[i] - 1);
+      cands.push({
+        i: i, adj: at[i][t-1] ? 1 : 0, rem: rem[i],
+        must: (rem[i] > 0 && slack <= 0) ? 0 : 1,
+        slack: slack, rnd: Math.random()
+      });
+    }
+    cands.sort(function(a, b){
+      if (a.must !== b.must) return a.must - b.must;      /* 지금 안 나가면 못 채우는 사람 먼저 */
+      if (a.adj !== b.adj) return a.adj - b.adj;          /* 연속 출전은 마지막 수단 */
+      if (a.slack !== b.slack) return a.slack - b.slack;  /* 남은 자리가 빠듯한 사람 먼저 */
+      if (a.rem !== b.rem) return b.rem - a.rem;
+      return a.rnd - b.rnd;
+    });
+    for (var c=0; c<cands.length && times[t].length < need; c++){
+      var pick = cands[c];
+      times[t].push(pick.i); at[pick.i][t] = 1; rem[pick.i]--;
+    }
+    if (times[t].length < need) return null;
+  }
+  return { times: times, at: at, rem: rem };
+}
+
+/* at(선수×타임) 을 times 에서 다시 만든다 — 두 자료가 어긋나지 않게 */
+function brkRebuildAt(seats, T){
+  var n = seats.at.length, i, t;
+  var at = [];
+  for (i=0;i<n;i++) at.push({});
+  for (t=0;t<T;t++){
+    for (var k=0;k<seats.times[t].length;k++) at[seats.times[t][k]][t] = 1;
+  }
+  seats.at = at;
+}
+/* 배정이 성립하는지 — 타임마다 인원이 맞고 같은 사람이 두 번 없어야 한다 */
+function brkSeatOK(seats, demand, T){
+  for (var t=0;t<T;t++){
+    if (!seats || seats.times[t].length !== demand[t]) return false;
+    var seen = {};
+    for (var k=0;k<seats.times[t].length;k++){
+      var v = seats.times[t][k];
+      if (seen[v]) return false;
+      seen[v] = 1;
+    }
+  }
+  return true;
+}
+function brkAdjOf(at, id, T){
+  var o = at[id], c = 0;
+  for (var t=0;t+1<T;t++) if (o[t] && o[t+1]) c++;
+  return c;
+}
+/* 연속 출전·게임 수를 맞바꿔 가며 고친다 (게임 수는 그대로)
+   times(타임별 선수 목록)만 고치고, at 은 필요할 때 다시 만든다 — 두 자료가 어긋나지 않게. */
+function brkSeatRepair(seats, demand, T, deadline, targets){
+  var times = seats.times, n = seats.at.length;
+  var tg = targets || seats.targets || null;
+  function has(id, t){ return t >= 0 && t < T && times[t].indexOf(id) >= 0; }
+  function cnt(id){
+    var c = 0;
+    for (var t=0;t<T;t++) if (times[t].indexOf(id) >= 0) c++;
+    return c;
+  }
+  function sw(id, t1, j, t2){
+    var a = times[t1].indexOf(id), b = times[t2].indexOf(j);
+    if (a < 0 || b < 0) return false;
+    times[t1][a] = j; times[t2][b] = id;
+    return true;
+  }
+  /* 1) 게임 수가 목표와 다른 사람 맞추기 */
+  if (tg){
+    var guard = 0;
+    while (now() < deadline && guard++ < 200){
+      var under = -1, over = -1, i, c;
+      for (i=0;i<n;i++){
+        c = cnt(i);
+        if (c < tg[i]) under = i;
+        if (c > tg[i]) over = i;
+      }
+      if (under < 0 || over < 0) break;
+      var moved = false;
+      for (var t=0; t<T && !moved; t++){
+        if (!has(over, t) || has(under, t)) continue;
+        if (has(under, t-1) || has(under, t+1)) continue;
+        var p0 = times[t].indexOf(over);
+        times[t][p0] = under;
+        moved = true;
+      }
+      if (!moved) break;
+    }
+  }
+  /* 2) 연속 출전 없애기 */
+  var guard2 = 0;
+  while (now() < deadline && guard2++ < 60){
+    var order = [], sig = 0;
+    for (var q=0;q<n;q++){
+      for (var t2=0;t2+1<T;t2++){
+        if (has(q, t2) && has(q, t2+1)){ order.push([q, t2]); break; }
+      }
+    }
+    if (!order.length) break;
+    brkShuffle(order);
+    for (var oi=0; oi<order.length && now() < deadline; oi++){
+      var id = order[oi][0], t0v = order[oi][1];
+      if (!(has(id, t0v) && has(id, t0v+1))) continue;
+      var best = null, bestDelta = -1e-9;
+      /* id 를 t0v+1 에서 빼고, j 의 타임 u 와 맞바꾼다 */
+      for (var j=0; j<n; j++){
+        if (j === id) continue;
+        for (var u=0; u<T; u++){
+          if (!has(j, u)) continue;
+          if (has(id, u)) continue;
+          if (has(j, t0v + 1)) continue;      /* j 가 그 타임에 이미 있으면 중복 */
+          if (u === t0v + 1) continue;
+          var before = adjOf(id) + adjOf(j);
+          if (!sw(id, t0v + 1, j, u)) continue;      /* 시험 적용 */
+          var delta = adjOf(id) + adjOf(j) - before;
+          sw(j, t0v + 1, id, u);                     /* 되돌리기 */
+          if (delta < bestDelta){ bestDelta = delta; best = [j, u]; }
+        }
+      }
+      if (!best) continue;
+      if (sw(id, t0v + 1, best[0], best[1])){ sig++; }
+    }
+    if (!sig) break;
+  }
+  function adjOf(id){
+    var c = 0;
+    for (var t=0;t+1<T;t++) if (has(id, t) && has(id, t+1)) c++;
+    return c;
+  }
+  brkRebuildAt(seats, T);
+  return seats;
+}
+
+/* 동반자 다양성 보충 — 새 사람을 만날 수 있게 시간을 맞바꾼다(연속 출전은 그대로 0) */
+function brkSeatDiversify(seats, T, deadline, targets){
+  var times = seats.times, n = seats.at.length;
+  var tg = targets || seats.targets || null;
+  function has(id, t){ return t >= 0 && t < T && times[t].indexOf(id) >= 0; }
+  function coAll(){
+    var got = [];
+    for (var i=0;i<n;i++) got.push({});
+    for (var t=0;t<T;t++){
+      var arr = times[t];
+      for (var a=0;a<arr.length;a++) for (var b=0;b<arr.length;b++){
+        if (a !== b) got[arr[a]][arr[b]] = 1;
+      }
+    }
+    return got;
+  }
+  var got = coAll();
+  function gamesOf(id){ var g = 0; for (var t=0;t<T;t++) if (has(id, t)) g++; return g; }
+  function adjOf(id){
+    var c = 0;
+    for (var t=0;t+1<T;t++) if (has(id, t) && has(id, t+1)) c++;
+    return c;
+  }
+  var guard = 0;
+  while (now() < deadline && guard++ < 60){
+    var progress = 0;
+    for (var i=0;i<n;i++){
+      var cnt = 0, k;
+      for (k in got[i]) cnt++;
+      if (cnt >= gamesOf(i)) continue;
+      var done = false;
+      for (var t=0; t<T && !done; t++){
+        if (!has(i, t)) continue;
+        for (var u=0; u<T && !done; u++){
+          if (has(i, u)) continue;
+          if (has(i, u-1) || has(i, u+1)) continue;
+          var arr = times[u], fresh = -1;
+          for (var z=0; z<arr.length; z++){
+            if (arr[z] !== i && !got[i][arr[z]]){ fresh = z; break; }
+          }
+          if (fresh < 0) continue;
+          var j = arr[fresh];
+          if (has(j, t-1) || has(j, t) || has(j, t+1)) continue;
+          var pi = times[t].indexOf(i);
+          times[t][pi] = j; times[u][fresh] = i;
+          if (adjOf(i) === 0 && adjOf(j) === 0){ progress++; done = true; got = coAll(); }
+          else { times[t][pi] = i; times[u][fresh] = j; }
+        }
+      }
+    }
+    if (!progress) break;
+  }
+  brkRebuildAt(seats, T);
+  return seats;
+}
+
+/* ------------------------------ ④ 짝·상대 묶기 ------------------------------ */
+/* 같은 파트너를 피해 짝짓기 — 이미 쓴 짝은 mate 에 있다 */
+function brkPairUp(list, mate, tries){
+  var best = null, bestBad = 1e9;
+  for (var k=0;k<(tries || 8);k++){
+    var pool = brkShuffle(list.slice()), pairs = [], bad = 0;
+    while (pool.length >= 2){
+      /* 남은 선택지가 가장 적은 사람부터 — 뒤에서 짝이 없어 겹치는 일을 줄인다 */
+      var bi = 0, bOpt = 1e9;
+      for (var x=0; x<pool.length; x++){
+        var o = 0;
+        for (var y=0; y<pool.length; y++){
+          if (y === x) continue;
+          if (!mate[brkPairKey(pool[x].p.id, pool[y].p.id)]) o++;
+        }
+        if (o < bOpt){ bOpt = o; bi = x; }
+      }
+      var a = pool[bi], opts = [];
+      for (var z=0; z<pool.length; z++){
+        if (z === bi) continue;
+        if (!mate[brkPairKey(a.p.id, pool[z].p.id)]) opts.push(z);
+      }
+      var ci;
+      if (!opts.length){ ci = brkRand(pool.length); if (ci === bi) ci = (ci + 1) % pool.length; bad++; }
+      else ci = opts[brkRand(opts.length)];
+      var b = pool[ci];
+      pool.splice(Math.max(bi, ci), 1);
+      pool.splice(Math.min(bi, ci), 1);
+      pairs.push([a, b]);
+    }
+    if (bad < bestBad){ bestBad = bad; best = pairs; }
+    if (!bad) break;
+  }
+  return { pairs: best || [], bad: bestBad };
+}
+/* 혼복 — 남 1 + 여 1 짝. 이미 쓴 짝을 피해 짝짓는다(작으면 전수 탐색) */
+function brkPairMixed(men, wom, mate){
+  var n = Math.min(men.length, wom.length);
+  if (n && n <= 8){
+    var best = null;
+    function rec(mi, used, acc){
+      if (mi >= men.length){ best = acc.slice(); return true; }
+      for (var wi=0; wi<wom.length; wi++){
+        if (used[wi]) continue;
+        if (mate[brkPairKey(men[mi].p.id, wom[wi].p.id)]) continue;
+        used[wi] = 1;
+        if (rec(mi + 1, used, acc.concat([[men[mi], wom[wi]]]))) return true;
+        used[wi] = 0;
+      }
+      return false;
+    }
+    rec(0, [], []);
+    if (best) return { pairs: best, bad: 0 };
+  }
+  var pool = men.slice(), wp = wom.slice(), pairs = [];
+  while (pool.length && wp.length){
+    var a = pool.pop(), ci = -1;
+    for (var z=0; z<wp.length; z++){ if (!mate[brkPairKey(a.p.id, wp[z].p.id)]){ ci = z; break; } }
+    if (ci < 0) ci = brkRand(wp.length);
+    pairs.push([a, wp.splice(ci, 1)[0]]);
+  }
+  return { pairs: pairs, bad: 1 };
+}
+/* 같은 타임 안에서 '이미 쓴 짝'을 피하는 짝짓기 — 작으면 전수 탐색.
+   앞으로 그 사람이 만날 수 있는 사람까지 세어, 뒤에서 짝이 막히지 않게 고른다. */
+function brkPairTime(list, mate, fut){
+  var n = list.length;
+  if (n > 10) return brkPairUp(list, mate, 8);
+  var sols = [];
+  function rec(rest, acc){
+    if (sols.length >= 80) return;
+    if (!rest.length){ sols.push(acc.slice()); return; }
+    var a = rest[0];
+    for (var i=1; i<rest.length; i++){
+      var b = rest[i];
+      if (mate[brkPairKey(a.p.id, b.p.id)]) continue;
+      var nr = rest.slice(1);
+      nr.splice(i - 1, 1);
+      rec(nr, acc.concat([[a, b]]));
+    }
+  }
+  rec(list, []);
+  if (!sols.length) return brkPairUp(list, mate, 8);
+  if (sols.length === 1 || !fut) return { pairs: sols[0], bad: 0 };
+  var best = null, bestScore = -1;
+  for (var k=0; k<sols.length; k++){
+    var used = {}, minim = 1e9;
+    for (var z=0; z<sols[k].length; z++){
+      used[sols[k][z][0].p.id] = sols[k][z][1].p.id;
+      used[sols[k][z][1].p.id] = sols[k][z][0].p.id;
+    }
+    for (var z2=0; z2<sols[k].length; z2++){
+      for (var side=0; side<2; side++){
+        var me = sols[k][z2][side], cnt = 0;
+        var o = fut[me.p.id] || {};
+        for (var oid in o){
+          if (used[me.p.id] === oid) continue;
+          if (mate[brkPairKey(me.p.id, oid)]) continue;
+          cnt++;
+        }
+        if (cnt < minim) minim = cnt;
+      }
+    }
+    if (minim > bestScore){ bestScore = minim; best = sols[k]; }
+  }
+  return { pairs: best || sols[0], bad: 0 };
+}
+function brkPairUp(list, mate, tries){
+  var best = null, bestBad = 1e9;
+  for (var k=0;k<(tries || 8);k++){
+    var pool = brkShuffle(list.slice()), pairs = [], bad = 0;
+    while (pool.length >= 2){
+      /* 남은 선택지가 가장 적은 사람부터 — 뒤에서 짝이 없어 겹치는 일을 줄인다 */
+      var bi = 0, bOpt = 1e9;
+      for (var x=0; x<pool.length; x++){
+        var o = 0;
+        for (var y=0; y<pool.length; y++){
+          if (y === x) continue;
+          if (!mate[brkPairKey(pool[x].p.id, pool[y].p.id)]) o++;
+        }
+        if (o < bOpt){ bOpt = o; bi = x; }
+      }
+      var a = pool[bi], opts = [];
+      for (var z=0; z<pool.length; z++){
+        if (z === bi) continue;
+        if (!mate[brkPairKey(a.p.id, pool[z].p.id)]) opts.push(z);
+      }
+      var ci;
+      if (!opts.length){ ci = brkRand(pool.length); if (ci === bi) ci = (ci + 1) % pool.length; bad++; }
+      else ci = opts[brkRand(opts.length)];
+      var b = pool[ci];
+      pool.splice(Math.max(bi, ci), 1);
+      pool.splice(Math.min(bi, ci), 1);
+      pairs.push([a, b]);
+    }
+    if (bad < bestBad){ bestBad = bad; best = pairs; }
+    if (!bad) break;
+  }
+  return { pairs: best || [], bad: bestBad };
+}
+/* 혼복 — 남 1 + 여 1 짝. 이미 쓴 짝을 피해 짝짓는다(작으면 전수 탐색) */
+function brkPairMixed(men, wom, mate){
+  var n = Math.min(men.length, wom.length);
+  if (n && n <= 8){
+    var best = null;
+    function rec(mi, used, acc){
+      if (mi >= men.length){ best = acc.slice(); return true; }
+      for (var wi=0; wi<wom.length; wi++){
+        if (used[wi]) continue;
+        if (mate[brkPairKey(men[mi].p.id, wom[wi].p.id)]) continue;
+        used[wi] = 1;
+        if (rec(mi + 1, used, acc.concat([[men[mi], wom[wi]]]))) return true;
+        used[wi] = 0;
+      }
+      return false;
+    }
+    rec(0, [], []);
+    if (best) return { pairs: best, bad: 0 };
+  }
+  var pool = men.slice(), wp = wom.slice(), pairs = [];
+  while (pool.length && wp.length){
+    var a = pool.pop(), ci = -1;
+    for (var z=0; z<wp.length; z++){ if (!mate[brkPairKey(a.p.id, wp[z].p.id)]){ ci = z; break; } }
+    if (ci < 0) ci = brkRand(wp.length);
+    pairs.push([a, wp.splice(ci, 1)[0]]);
+  }
+  return { pairs: pairs, bad: 1 };
+}
+/* 같은 타임 안에서 '이미 쓴 짝'을 피하는 짝짓기 — 작으면 전수 탐색 */
+function brkPairTime(list, mate){
+  var n = list.length;
+  if (n <= 10){
+    var best = null;
+    function rec(rest, acc){
+      if (!rest.length){ best = acc.slice(); return true; }
+      var a = rest[0];
+      for (var i=1; i<rest.length; i++){
+        var b = rest[i];
+        if (mate[brkPairKey(a.p.id, b.p.id)]) continue;
+        var nr = rest.slice(1);
+        nr.splice(i - 1, 1);
+        if (rec(nr, acc.concat([[a, b]]))) return true;
+      }
+      return false;
+    }
+    rec(list, []);
+    if (best) return { pairs: best, bad: 0 };
+  }
+  return brkPairUp(list, mate, 8);
+}
+function brkMarkPairs(pairs, mate){
+  for (var i=0;i<pairs.length;i++) mate[brkPairKey(pairs[i][0].p.id, pairs[i][1].p.id)] = 1;
+}
+
+/* 한 경기의 지역 비용 — 두 팀 전력·팀 안 급수·강도 기울기 */
+function brkMatchLocal(A, B, mode){
+  var sa = lvl(A[0].p) + lvl(A[1].p), sb = lvl(B[0].p) + lvl(B[1].p);
+  var c = Math.abs(sa - sb) * 6;
+  var dA = Math.abs(lvl(A[0].p) - lvl(A[1].p)), dB = Math.abs(lvl(B[0].p) - lvl(B[1].p));
+  if (mode === 'mixhi'){
+    c -= (dA + dB) * 3.2;                     /* 팀 안은 고수 + 초보 */
+  } else {
+    c += (dA + dB) * 1.6;                     /* 실력별은 비슷한 급수끼리 */
+    c += (brkDesire(A, B) + brkDesire(B, A)) * 0.5;
+  }
+  return c;
+}
+/* 빡겜은 자기보다 센 상대 / 즐겜은 편한 상대 쪽으로 */
 function brkDesire(team, opp){
-  var o = (lvl(opp[0].p) + lvl(opp[1].p)) / 2;
-  var s = 0;
+  var o = (lvl(opp[0].p) + lvl(opp[1].p)) / 2, s = 0;
   for (var i=0;i<2;i++){
     var own = lvl(team[i].p), mate = lvl(team[1-i].p);
     var want = team[i].p.intensity === '빡겜' ? 1 : -1;
@@ -2490,165 +3120,60 @@ function brkDesire(team, opp){
   }
   return s;
 }
-
-/* ------------------------------ v39 엔진 ------------------------------
-   v38은 '① 누가 어느 타임에 뛸지 정하고 ② 그 타임에 모인 사람으로 4명 경기를 짜는' 두 단계였습니다.
-   그래서 타임마다 누가 누구와 붙는지가 그 순간에만 정해졌고, 8명짜리 풀에서는 4명이 뛰면 다음 타임은
-   '남은 4명'으로 자동 결정되어 같은 4명이 파트너만 바꿔 계속 붙는 돌려치기가 생겼습니다.
-   v39는 한 바퀴(라운드)를 단위로 짭니다.
-   ① 라운드마다 그 풀의 모든 선수가 한 경기씩 뜁니다 — 파트너는 라운드마다 겹치지 않게 새로 정합니다
-      (파트너 중복 0쌍).
-   ② 라운드 안에서 '누구와 누구를 붙일지'를 전체 이력(상대 재회·같은 4인)을 보며 지역탐색으로 정합니다 —
-      상대는 두 번째부터 큰 벌점, 세 번째부터는 사실상 금지 수준입니다.
-   ③ 라운드끼리는 최소 한 타임을 띄워 놓습니다 — 연속 출전 0건이 구조적으로 보장됩니다.
-   ④ 시간 예산 안에서 여러 번 짜 보고 가장 좋은 대진표를 씁니다.
-   ------------------------------------------------------------------------------ */
-var BRK_TIME_BUDGET = 300;          /* 탐색 예산(ms) */
-var BRK_SPL = [[[0,1],[2,3]], [[0,2],[1,3]], [[0,3],[1,2]]];  /* 4명을 둘로 나누는 세 가지 */
-var BRK_DBG = {};
-var BRK_REPAIR = true;
-/* 벌점 — 2회째는 가볍게, 3회째부터 급격히 (4회재는 사실상 금지) */
-var BRK_OPP_PEN  = [0, 0, 9, 60, 220];
-var BRK_QUAD_PEN = [0, 0, 45, 320, 1100];
-var BRK_MATE_PEN = 90000;
-
-function brkOppPen(c){
-  if (c <= 1) return 0;
-  if (c <= 4) return BRK_OPP_PEN[c];
-  return 620 + (c - 5) * 400;
-}
-function brkQuadPen(c){
-  if (c <= 1) return 0;
-  if (c <= 3) return BRK_QUAD_PEN[c];
-  return 1100 + (c - 4) * 700;
-}
-
-function brkShuffle(a){
-  for (var i=a.length-1;i>0;i--){
-    var j = Math.floor(Math.random() * (i + 1));
-    var t = a[i]; a[i] = a[j]; a[j] = t;
-  }
-  return a;
-}
-function brkKey(a, b){ return a < b ? a + '|' + b : b + '|' + a; }
-function brkQKey(ids){
-  var x = ids.slice();
-  x.sort();
-  return x.join(',');
-}
-function brkIdsOf(A, B){ return [A[0].p.id, A[1].p.id, B[0].p.id, B[1].p.id]; }
-
-/* 두 팀이 서로 붙을 수 있는 짝인가 — 남복끼리·여복끼리, 또는 혼복팀끼리 */
-function brkTeamOK(A, B){
-  var sa = A[0].p.gender === A[1].p.gender;
-  var sb = B[0].p.gender === B[1].p.gender;
-  if (sa && sb) return A[0].p.gender === B[0].p.gender;
-  return !sa && !sb;
-}
-function brkGenderOf(A, B){
-  if (A[0].p.gender === A[1].p.gender && B[0].p.gender === B[1].p.gender &&
-      A[0].p.gender === B[0].p.gender) return A[0].p.gender;
-  return 'X';
-}
-
-/* ------------------------------ ① 한 라운드의 짝(파트너) 정하기 ------------------------------
-   라운드마다 모든 선수가 한 번씩 뛰고, 파트너는 대회 내내 한 번만 맺어집니다. */
-function brkPairRound(players, used){
-  var pool = players.slice(), pairs = [], guard = 0;
-  while (pool.length >= 2 && guard++ < 400){
-    var bi = 0, bOpt = 1e9, i, j;
-    for (i=0;i<pool.length;i++){
-      var o = 0;
-      for (j=0;j<pool.length;j++){
-        if (j === i) continue;
-        if (pool[j].p.gender !== pool[i].p.gender) continue;
-        if (!used[brkKey(pool[i].p.id, pool[j].p.id)]) o++;
-      }
-      if (o < bOpt){ bOpt = o; bi = i; }
-    }
-    var a = pool[bi], opts = [];
-    for (j=0;j<pool.length;j++){
-      if (j === bi) continue;
-      if (pool[j].p.gender !== a.p.gender) continue;
-      if (used[brkKey(a.p.id, pool[j].p.id)]) continue;
-      opts.push(j);
-    }
-    if (!opts.length) return null;                    /* 파트너가 모자라면 이 시도는 버린다 */
-    var bj = opts[Math.floor(Math.random() * opts.length)];
-    pairs.push([a, pool[bj]]);
-    pool.splice(Math.max(bi, bj), 1);
-    pool.splice(Math.min(bi, bj), 1);
-  }
-  return pool.length ? null : pairs;
-}
-
-/* ------------------------------ ② 라운드 안에서 짝 2개 = 1경기 ------------------------------
-   라운드 안의 짝들을 둘씩 묶어 경기를 만듭니다. 전체 이력(상대 재회·같은 4인)을 보고
-   가장 좋은 묶음을 고릅니다 — 짝이 적으면 모든 경우를, 많으면 2-swap 지역탐색으로. */
-function brkPairCost(ctx, a, b){
-  var c = 0, x, y;
-  for (x=0;x<2;x++) for (y=0;y<2;y++){
-    var kk = brkKey(a[x].p.id, b[y].p.id);
+function brkMatchCostOf(ctx, A, B, mode){
+  var c = 0, i, j;
+  for (i=0;i<2;i++) for (j=0;j<2;j++){
+    var kk = brkPairKey(A[i].p.id, B[j].p.id);
     c += brkOppPen((ctx.opp[kk] || 0) + 1) - brkOppPen(ctx.opp[kk] || 0);
   }
-  var qk = brkQKey([a[0].p.id, a[1].p.id, b[0].p.id, b[1].p.id]);
+  var qk = brkQuadKey([A[0].p.id, A[1].p.id, B[0].p.id, B[1].p.id]);
   c += brkQuadPen((ctx.quad[qk] || 0) + 1) - brkQuadPen(ctx.quad[qk] || 0);
-  var sa = lvl(a[0].p) + lvl(a[1].p), sb = lvl(b[0].p) + lvl(b[1].p);
-  c += Math.abs(sa - sb) * 7;
-  c += (brkDesire(a, b) + brkDesire(b, a)) * 0.5;
-  return c;
+  return c + brkMatchLocal(A, B, mode);
 }
-
-/* 짝 묶기 — 작으면 모든 경우, 크면 지역탐색 */
-function brkGroupRound(pairs, f, ctx, budget){
+/* 짝 목록을 둘씩 묶어 경기로 — 작으면 전수, 크면 탐욕 + 2-opt */
+function brkGroupPairs(pairs, ctx, mode){
   var P = pairs.length;
   if (P < 2) return [];
+  if (P % 2) return null;
   var i, j, best = null;
-  if (P <= 10){                                   /* (2f-1)!! ≤ 945 — 전수 */
-    var used = [];
+  if (P <= 12){
+    var used = [], acc = [], bc = Infinity;
     for (i=0;i<P;i++) used.push(false);
-    var acc = [], bc = Infinity;
     function rec(sc){
       if (sc >= bc) return;
       var lo = -1;
       for (var z=0;z<P;z++) if (!used[z]){ lo = z; break; }
       if (lo < 0){ bc = sc; best = acc.slice(); return; }
       used[lo] = true;
-      for (var w=lo+1;w<P;w++){
+      for (var w=lo+1; w<P; w++){
         if (used[w]) continue;
-        if (!brkTeamOK(pairs[lo], pairs[w])) continue;
         used[w] = true;
         acc.push([lo, w]);
-        rec(sc + brkPairCost(ctx, pairs[lo], pairs[w]));
+        rec(sc + brkMatchCostOf(ctx, pairs[lo], pairs[w], mode));
         acc.pop();
         used[w] = false;
       }
       used[lo] = false;
     }
     rec(0);
-    if (!best) return [];
+    if (!best) return null;
   } else {
     var idx = [];
     for (i=0;i<P;i++) idx.push(i);
     brkShuffle(idx);
     var ms = [], costs = [];
-    for (i=0;i<f;i++) ms.push([idx[2*i], idx[2*i+1]]);
-    for (i=0;i<f;i++) costs.push(brkPairCost(ctx, pairs[ms[i][0]], pairs[ms[i][1]]));
+    for (i=0;i<P/2;i++) ms.push([idx[2*i], idx[2*i+1]]);
+    for (i=0;i<ms.length;i++) costs.push(brkMatchCostOf(ctx, pairs[ms[i][0]], pairs[ms[i][1]], mode));
     var improved = true, guard = 0;
-    while (improved && guard++ < 3000){
+    while (improved && guard++ < 4000){
       improved = false;
-      if (budget && now() > budget) break;
-      for (i=0;i<f && !improved;i++) for (j=i+1;j<f && !improved;j++){
+      for (i=0;i<ms.length && !improved;i++) for (j=i+1;j<ms.length && !improved;j++){
         for (var sw=0; sw<2 && !improved; sw++){
           var m1 = ms[i].slice(), m2 = ms[j].slice();
           if (sw === 0){ ms[i] = [m1[0], m2[1]]; ms[j] = [m2[0], m1[1]]; }
           else { ms[i] = [m1[0], m2[0]]; ms[j] = [m1[1], m2[1]]; }
-          if (ms[i][0] === ms[i][1] || ms[j][0] === ms[j][1]){ ms[i] = m1; ms[j] = m2; continue; }
-          if (!brkTeamOK(pairs[ms[i][0]], pairs[ms[i][1]]) || !brkTeamOK(pairs[ms[j][0]], pairs[ms[j][1]])){
-            ms[i] = m1; ms[j] = m2; continue;
-          }
-          var c1 = brkPairCost(ctx, pairs[ms[i][0]], pairs[ms[i][1]]);
-          var c2 = brkPairCost(ctx, pairs[ms[j][0]], pairs[ms[j][1]]);
+          var c1 = brkMatchCostOf(ctx, pairs[ms[i][0]], pairs[ms[i][1]], mode);
+          var c2 = brkMatchCostOf(ctx, pairs[ms[j][0]], pairs[ms[j][1]], mode);
           if (c1 + c2 < costs[i] + costs[j] - 0.001){
             costs[i] = c1; costs[j] = c2; improved = true;
           } else { ms[i] = m1; ms[j] = m2; }
@@ -2657,425 +3182,858 @@ function brkGroupRound(pairs, f, ctx, budget){
     }
     best = ms;
   }
-  /* 확정 — ctx 는 건드리지 않는다(부르는 쪽에서 더한다) */
   var out = [];
   for (i=0;i<best.length;i++){
     var a = pairs[best[i][0]], b = pairs[best[i][1]];
-    var A = [a[0], a[1]], B = [b[0], b[1]];
-    out.push({ teamA: A, teamB: B, gender: brkGenderOf(A, B) });
+    out.push({ teamA: [a[0], a[1]], teamB: [b[0], b[1]],
+               gender: (a[0].p.gender === a[1].p.gender && b[0].p.gender === b[1].p.gender &&
+                        a[0].p.gender === b[0].p.gender) ? a[0].p.gender : 'X' });
+  }
+  return out;
+}
+function brkGroupAdd(ctx, matches){
+  for (var z=0;z<matches.length;z++){
+    var m = matches[z], A = m.teamA, B = m.teamB;
+    for (var i=0;i<2;i++) for (var j=0;j<2;j++){
+      var kk = brkPairKey(A[i].p.id, B[j].p.id);
+      ctx.opp[kk] = (ctx.opp[kk] || 0) + 1;
+    }
+    var qk = brkQuadKey([A[0].p.id, A[1].p.id, B[0].p.id, B[1].p.id]);
+    ctx.quad[qk] = (ctx.quad[qk] || 0) + 1;
+  }
+}
+
+/* 한 타임의 경기를 조립한다 */
+function brkFutureMap(seats, T){
+  var out = [], t, u, a, b;
+  for (t=0;t<T;t++){
+    var m = {};
+    var arr = seats ? seats.times[t] : [];
+    for (a=0;a<arr.length;a++){
+      var id = arr[a], set = {};
+      for (u=t+1;u<T;u++){
+        var ar2 = seats.times[u], has = false;
+        for (b=0;b<ar2.length;b++) if (ar2[b] === id){ has = true; break; }
+        if (!has) continue;
+        for (b=0;b<ar2.length;b++) if (ar2[b] !== id) set[ar2[b]] = 1;
+      }
+      m[id] = set;
+    }
+    out.push(m);
+  }
+  return out;
+}
+/* 타임별로 누가 어느 경기에 들어가는지 나눈다 (짝짓기는 따로 계획한다) */
+function brkSplitTimes(layout, seatsM, seatsF, menPool, womPool, T){
+  var out = [];
+  for (var t=0;t<T;t++){
+    var d = brkSlotNeed(layout[t]);
+    var menHere = (seatsM ? seatsM.times[t] : []).map(function(i){ return { p: menPool[i] }; });
+    var womHere = (seatsF ? seatsF.times[t] : []).map(function(i){ return { p: womPool[i] }; });
+    var msh = brkShuffle(menHere.slice()), wsh = brkShuffle(womHere.slice());
+    out.push({
+      d: d,
+      mGameMen: msh.slice(0, 4 * d.mm),
+      fGameWom: wsh.slice(0, 4 * d.ff),
+      mixMen: msh.slice(4 * d.mm, 4 * d.mm + 2 * d.x),
+      mixWom: wsh.slice(4 * d.ff, 4 * d.ff + 2 * d.x)
+    });
   }
   return out;
 }
 
-/* 경기 묶음을 이력에 더하거나(+1) 빼고(-1), 그때의 벌점 변화를 돌려준다 */
-function brkApplySet(ctx, matches, dir){
-  var oppKeys = {}, quadKeys = {}, i, j, kk, a, b, m;
-  for (var z=0;z<matches.length;z++){
-    m = matches[z]; a = m.teamA; b = m.teamB;
-    for (i=0;i<2;i++) for (j=0;j<2;j++){
-      kk = brkKey(a[i].p.id, b[j].p.id);
-      oppKeys[kk] = 1;
-    }
-    quadKeys[brkQKey([a[0].p.id, a[1].p.id, b[0].p.id, b[1].p.id])] = 1;
+/* 짝 계획 — 타임 사이를 오가며 되짚어(backtracking) 같은 파트너가 생기지 않게 짠다 */
+function brkPairPlan(lists, T, deadline){
+  var used = {}, out = new Array(T), nodes = 0;
+  function matchings(list){
+    var res = [];
+    (function rec(rest, acc){
+      if (res.length >= 30) return;
+      if (!rest.length){ res.push(acc.slice()); return; }
+      /* 남은 선택지가 가장 적은 사람부터 */
+      var bi = 0, bo = 1e9, x, y;
+      for (x=0;x<rest.length;x++){
+        var o = 0;
+        for (y=0;y<rest.length;y++){
+          if (y !== x && !used[brkPairKey(rest[x].p.id, rest[y].p.id)]) o++;
+        }
+        if (o < bo){ bo = o; bi = x; }
+      }
+      var a = rest[bi], base = rest.slice(0, bi).concat(rest.slice(bi + 1));
+      for (var i=0;i<base.length;i++){
+        var b = base[i];
+        if (used[brkPairKey(a.p.id, b.p.id)]) continue;
+        var nr = base.slice();
+        nr.splice(i, 1);
+        rec(nr, acc.concat([[a, b]]));
+      }
+    })(list, []);
+    return res;
   }
-  var before = 0, after = 0;
-  for (kk in oppKeys) before += brkOppPen(ctx.opp[kk] || 0);
-  for (kk in quadKeys) before += brkQuadPen(ctx.quad[kk] || 0);
-  for (z=0;z<matches.length;z++){
-    m = matches[z]; a = m.teamA; b = m.teamB;
-    for (i=0;i<2;i++) for (j=0;j<2;j++){
-      kk = brkKey(a[i].p.id, b[j].p.id);
-      var v = (ctx.opp[kk] || 0) + dir;
-      if (v <= 0) delete ctx.opp[kk]; else ctx.opp[kk] = v;
+  function dfs(t){
+    if (t >= T) return true;
+    if (nodes++ > 30000 || now() > deadline) return false;
+    var list = lists[t];
+    if (!list || !list.length){ out[t] = []; return dfs(t + 1); }
+    var ms = matchings(list);
+    if (!ms.length) return false;
+    for (var k=0;k<ms.length;k++){
+      var keys = [];
+      for (var z=0;z<ms[k].length;z++) keys.push(brkPairKey(ms[k][z][0].p.id, ms[k][z][1].p.id));
+      for (z=0;z<keys.length;z++) used[keys[z]] = 1;
+      out[t] = ms[k];
+      if (dfs(t + 1)) return true;
+      for (z=0;z<keys.length;z++) delete used[keys[z]];
     }
-    var qk = brkQKey([a[0].p.id, a[1].p.id, b[0].p.id, b[1].p.id]);
-    var qv = (ctx.quad[qk] || 0) + dir;
-    if (qv <= 0) delete ctx.quad[qk]; else ctx.quad[qk] = qv;
-    var k1 = brkKey(a[0].p.id, a[1].p.id), k2 = brkKey(b[0].p.id, b[1].p.id);
-    if (ctx.mate){
-      var mv = (ctx.mate[k1] || 0) + dir;
-      if (mv <= 0) delete ctx.mate[k1]; else ctx.mate[k1] = mv;
-      mv = (ctx.mate[k2] || 0) + dir;
-      if (mv <= 0) delete ctx.mate[k2]; else ctx.mate[k2] = mv;
-    }
+    out[t] = null;
+    return false;
   }
-  for (kk in oppKeys) after += brkOppPen(ctx.opp[kk] || 0);
-  for (kk in quadKeys) after += brkQuadPen(ctx.quad[kk] || 0);
-  return after - before;
+  return dfs(0) ? out : null;
+}
+/* 혼복 짝 계획 — 남 1 · 여 1 (서로 다른 성별이라 남복·여복 짝과 겹치지 않는다) */
+function brkPairPlanMixed(mixMen, mixWom, T, deadline){
+  var used = {}, out = new Array(T), nodes = 0;
+  function matchings(ms, ws){
+    var res = [];
+    (function rec(i, left, acc){
+      if (res.length >= 40) return;
+      if (i >= ms.length){ res.push(acc.slice()); return; }
+      for (var z=0; z<left.length; z++){
+        if (used[brkPairKey(ms[i].p.id, left[z].p.id)]) continue;
+        var nl = left.slice();
+        nl.splice(z, 1);
+        rec(i + 1, nl, acc.concat([[ms[i], left[z]]]));
+      }
+    })(0, ws, []);
+    return res;
+  }
+  function dfs(t){
+    if (t >= T) return true;
+    if (nodes++ > 20000 || now() > deadline) return false;
+    var ms = mixMen[t] || [], ws = mixWom[t] || [];
+    if (!ms.length){ out[t] = []; return dfs(t + 1); }
+    var sets = matchings(ms, ws);
+    if (!sets.length) return false;
+    for (var k=0;k<sets.length;k++){
+      var keys = [];
+      for (var z=0;z<sets[k].length;z++) keys.push(brkPairKey(sets[k][z][0].p.id, sets[k][z][1].p.id));
+      for (z=0;z<keys.length;z++) used[keys[z]] = 1;
+      out[t] = sets[k];
+      if (dfs(t + 1)) return true;
+      for (z=0;z<keys.length;z++) delete used[keys[z]];
+    }
+    out[t] = null;
+    return false;
+  }
+  return dfs(0) ? out : null;
 }
 
-/* ------------------------------ ③ 한 풀의 라운드 설계 ------------------------------
-   라운드마다 파트너를 정하고, 라운드 안에서 짝을 묶습니다. 파트너를 조금씩 바꿔 보며(2-opt)
-   상대 재회·같은 4인 벌점이 가장 낮은 설계를 찾습니다. */
-function brkRoundPSets(pool, G, f){
-  var n = pool.length;
-  var used = {}, sitCount = {}, rounds = [], i;
-  for (i=0;i<n;i++) sitCount[pool[i].p.id] = 0;
-  for (var r=0;r<G;r++){
-    var sitN = n - 4 * f;
-    var order = pool.slice().sort(function(a, b){
-      var d = sitCount[a.p.id] - sitCount[b.p.id];
-      if (d) return d;
-      return Math.random() - 0.5;
-    });
-    var players = order.slice(sitN);
-    var pairs = brkPairRound(players, used);
-    if (!pairs) return null;
-    for (i=0;i<pairs.length;i++) used[brkKey(pairs[i][0].p.id, pairs[i][1].p.id)] = 1;
-    rounds.push({ pairs: pairs, matches: null, sit: order.slice(0, sitN) });
+/* 계획한 짝으로 한 타임의 경기를 조립한다 */
+function brkAssembleTime(t, types, part, pairsM, pairsF, pairsX, mate, ctx, mode){
+  var d = part.d, out = [];
+  if (d.mm){
+    var mp = pairsM && pairsM[t];
+    if (!mp) { mp = brkPairTime(brkShuffle(part.mGameMen.slice()), mate, null).pairs; }
+    brkMarkPairs(mp, mate);
+    var mm = brkGroupPairs(mp, ctx, mode);
+    if (!mm) return null;
+    for (var i=0;i<mm.length;i++){ mm[i].gender = 'M'; out.push(mm[i]); }
+    brkGroupAdd(ctx, mm);
   }
-  return rounds;
+  if (d.ff){
+    var fp = pairsF && pairsF[t];
+    if (!fp) { fp = brkPairTime(brkShuffle(part.fGameWom.slice()), mate, null).pairs; }
+    brkMarkPairs(fp, mate);
+    var ff = brkGroupPairs(fp, ctx, mode);
+    if (!ff) return null;
+    for (var j=0;j<ff.length;j++){ ff[j].gender = 'F'; out.push(ff[j]); }
+    brkGroupAdd(ctx, ff);
+  }
+  if (d.x){
+    var xp = pairsX && pairsX[t];
+    if (!xp) xp = brkPairMixed(brkShuffle(part.mixMen.slice()), brkShuffle(part.mixWom.slice()), mate).pairs;
+    brkMarkPairs(xp, mate);
+    var xx = brkGroupPairs(xp, ctx, mode);
+    if (!xx) return null;
+    for (var k=0;k<xx.length;k++){ xx[k].gender = 'X'; out.push(xx[k]); }
+    brkGroupAdd(ctx, xx);
+  }
+  if (out.length !== types.length) return null;
+  return out;
 }
 
-function brkDesignPool(pool, G, deadline){
-  var n = pool.length, f = Math.floor(n / 4);
-  if (f < 1) return null;
-  var rounds = brkRoundPSets(pool, G, f);
-  if (!rounds) return null;
-  var ctx = { opp: {}, quad: {}, mate: {} }, i;
-  for (i=0;i<rounds.length;i++){
-    rounds[i].matches = brkGroupRound(rounds[i].pairs, f, ctx, deadline);
-    if (rounds[i].matches.length !== f) return null;
-    brkApplySet(ctx, rounds[i].matches, 1);
-  }
-  var cost = 0, kk;
-  for (kk in ctx.opp) cost += brkOppPen(ctx.opp[kk]);
-  for (kk in ctx.quad) cost += brkQuadPen(ctx.quad[kk]);
-
-  var snapshot = function(){
-    return rounds.map(function(r){
-      return { pairs: r.pairs.map(function(x){ return x.slice(); }), matches: r.matches.slice(), sit: r.sit };
-    });
-  };
-  var best = snapshot(), bestCost = cost, moves = 0, curCost = cost;
-  var tStart = now(), tSpan = Math.max(1, deadline - tStart);
-  while (now() < deadline && moves < 120000){
-    moves++;
-    var frac = (now() - tStart) / tSpan;
-    var T = 26 * Math.pow(0.02, frac);            /* 담금질 — 처음엔 조금 나빠져도 넘어간다 */
-    var ri = Math.floor(Math.random() * rounds.length);
-    var rd = rounds[ri], P = rd.pairs.length;
-    if (P < 4) continue;
-    var a = Math.floor(Math.random() * P), b = Math.floor(Math.random() * P);
-    if (a === b) continue;
-    var p1 = rd.pairs[a], p2 = rd.pairs[b];
-    var na = [p1[0], p2[0]], nb = [p1[1], p2[1]];
-    if (na[0].p.gender !== na[1].p.gender) continue;
-    if (nb[0].p.gender !== nb[1].p.gender) continue;
-    if (na[0].p.id === na[1].p.id || nb[0].p.id === nb[1].p.id) continue;
-    var k1 = brkKey(na[0].p.id, na[1].p.id), k2 = brkKey(nb[0].p.id, nb[1].p.id);
-    if (ctx.mate[k1] || ctx.mate[k2]) continue;              /* 다른 라운드에서 이미 파트너 */
-    if (ctx.mate[brkKey(p1[0].p.id, p1[1].p.id)] > 1) continue;
-    /* 빼고 → 다시 묶고 → 비교 */
-    var oldPairs = rd.pairs, oldMatches = rd.matches;
-    var baseCost = cost + brkApplySet(ctx, oldMatches, -1);
-    var np = rd.pairs.slice(); np[a] = na; np[b] = nb;
-    rd.pairs = np;
-    var nm = brkGroupRound(np, f, ctx, deadline);
-    if (nm.length !== f){
-      brkApplySet(ctx, oldMatches, 1);
-      rd.pairs = oldPairs;
-      continue;
-    }
-    var newCost = baseCost + brkApplySet(ctx, nm, 1);
-    var worse = newCost - curCost;
-    var take = (worse <= 0) || (Math.random() < Math.exp(-worse / T));
-    if (take){
-      curCost = newCost; cost = newCost;
-      rd.matches = nm;
-      if (cost < bestCost){ bestCost = cost; best = snapshot(); }
-    } else {
-      brkApplySet(ctx, nm, -1);
-      brkApplySet(ctx, oldMatches, 1);
-      rd.pairs = oldPairs;
-      cost = baseCost;                     /* 빼기만 한 상태와 같다 */
-      cost = curCost;
-    }
-  }
-  BRK_DBG.moves = moves;
-  BRK_DBG.designCost = bestCost;
-  return { rounds: best, cost: bestCost };
+/* ------------------------------ ⑤ 지역 탐색 ------------------------------ */
+function brkNewState(T){
+  return { T: T, opp: {}, quad: {}, mate: {}, play: {}, adj: {}, adjSum: 0,
+           oppCost: 0, quadCost: 0, local: 0, mateBad: 0 };
 }
-
-/* ------------------------------ ④ 경기를 타임에 놓기 ------------------------------
-   라운드 순서대로 한 경기씩 '가장 이른 빈 자리'에 넣습니다. 한 선수는 같은 타임에 한 번,
-   바로 앞 타임에 뛴 선수는 넣지 않습니다 — 연속 출전 0건이 여기서 지켜집니다.
-   (라운드를 통째로 놓으면 사이에 빈 타임이 생겨 대기열에서 연속이 되므로, 경기 단위로 놓습니다.) */
-function brkScheduleRounds(plans, C){
-  /* 순서를 조금씩 바꿔 가며 3번 시도 — 연속 출전이 가장 적은 것을 쓴다 */
-  var bestSlots = null, bestCons = 1e9;
-  for (var tryN=0; tryN<3; tryN++){
-    var got = brkScheduleOnce(plans, C, tryN);
-    var cons = brkConsecOf(got);
-    if (cons < bestCons){ bestCons = cons; bestSlots = got; }
-    if (bestCons === 0) break;
+function brkStateAdd(st, m, dir){
+  var A = m.teamA, B = m.teamB, i, j, kk, v, qk;
+  for (i=0;i<2;i++) for (j=0;j<2;j++){
+    kk = brkPairKey(A[i].p.id, B[j].p.id);
+    v = (st.opp[kk] || 0);
+    st.oppCost += brkOppPen(v + dir) - brkOppPen(v);
+    v += dir;
+    if (v <= 0) delete st.opp[kk]; else st.opp[kk] = v;
   }
-  return bestSlots;
-}
-function brkConsecOf(slots){
-  var prev = null, c = 0;
-  slots.forEach(function(slot){
-    var here = {};
-    slot.forEach(function(m){ brkIdsOf(m.teamA, m.teamB).forEach(function(id){ here[id] = 1; }); });
-    if (prev) for (var id in here) if (prev[id]) c++;
-    prev = here;
+  qk = brkQuadKey([A[0].p.id, A[1].p.id, B[0].p.id, B[1].p.id]);
+  v = (st.quad[qk] || 0);
+  st.quadCost += brkQuadPen(v + dir) - brkQuadPen(v);
+  v += dir;
+  if (v <= 0) delete st.quad[qk]; else st.quad[qk] = v;
+
+  var k1 = brkPairKey(A[0].p.id, A[1].p.id), k2 = brkPairKey(B[0].p.id, B[1].p.id);
+  [k1, k2].forEach(function(k){
+    var c = (st.mate[k] || 0);
+    if (dir > 0 && c === 1) st.mateBad++;
+    if (dir < 0 && c === 2) st.mateBad--;
+    c += dir;
+    if (c <= 0) delete st.mate[k]; else st.mate[k] = c;
   });
+  var ids = [A[0].p.id, A[1].p.id, B[0].p.id, B[1].p.id];
+  for (i=0;i<4;i++){
+    var id = ids[i];
+    var p = st.play[id] || (st.play[id] = {});
+    if (dir > 0) p[m.t] = (p[m.t] || 0) + 1;
+    else { p[m.t] = (p[m.t] || 0) - 1; if (p[m.t] <= 0) delete p[m.t]; }
+  }
+  if (dir > 0) st.local += brkMatchLocal(A, B, brkMode);
+  else st.local -= brkMatchLocal(A, B, brkMode);
+}
+function brkStateInit(slots, T, mode){
+  brkMode = mode;
+  var st = brkNewState(T);
+  slots.forEach(function(slot, t){
+    slot.forEach(function(m){ m.t = t; brkStateAdd(st, m, 1); });
+  });
+  st.adjSum = brkRecalcAdj(st, T);
+  return st;
+}
+function brkRecalcAdj(st, T){
+  var s = 0;
+  for (var id in st.play){
+    var p = st.play[id], c = 0;
+    for (var t=0;t+1<T;t++) if (p[t] && p[t+1]) c++;
+    st.adj[id] = c; s += c;
+  }
+  return s;
+}
+function brkUpdAdj(st, ids, T){
+  ids.forEach(function(id){
+    var p = st.play[id] || {}, c = 0, old = st.adj[id] || 0;
+    for (var t=0;t+1<T;t++) if (p[t] && p[t+1]) c++;
+    st.adj[id] = c; st.adjSum += c - old;
+  });
+}
+function brkStateCost(st){
+  return st.oppCost + st.quadCost + st.local + st.adjSum * BRK_W_CONSEC + st.mateBad * BRK_W_MATE;
+}
+var brkMode = 'level';
+
+function brkSnap(slots){
+  return slots.map(function(slot){
+    return slot.map(function(m){
+      return { teamA: m.teamA.slice(), teamB: m.teamB.slice(), gender: m.gender, t: m.t };
+    });
+  });
+}
+function brkRestore(slots, snap){
+  for (var t=0;t<slots.length;t++) for (var k=0;k<slots[t].length;k++){
+    var a = slots[t][k], b = snap[t][k];
+    a.teamA = b.teamA.slice(); a.teamB = b.teamB.slice(); a.gender = b.gender;
+  }
+}
+/* 선수 한 명을 다른 경기의 같은 성별 자리와 맞바꾼다 — 검사 없이(되돌리기에도 쓴다) */
+function brkDoSwap(st, m1, s1, i1, m2, s2, i2, T){
+  var T1 = s1 ? m1.teamB : m1.teamA, T2 = s2 ? m2.teamB : m2.teamA;
+  var a = T1[i1], b = T2[i2];
+  brkStateAdd(st, m1, -1); brkStateAdd(st, m2, -1);
+  T1[i1] = b; T2[i2] = a;
+  brkStateAdd(st, m1, 1); brkStateAdd(st, m2, 1);
+  if (m1.t !== m2.t) brkUpdAdj(st, [a.p.id, b.p.id], T);
+  return { m1: m1, s1: s1, i1: i1, m2: m2, s2: s2, i2: i2 };
+}
+/* 검사하고 맞바꾼다 — 안 되면 null */
+function brkSwapPlayers(st, m1, s1, i1, m2, s2, i2, T){
+  var T1 = s1 ? m1.teamB : m1.teamA, T2 = s2 ? m2.teamB : m2.teamA;
+  var a = T1[i1], b = T2[i2];
+  if (!a || !b) return null;
+  if (a.p.gender !== b.p.gender) return null;
+  if (m1.t !== m2.t){
+    if (st.play[b.p.id] && st.play[b.p.id][m1.t]) return null;
+    if (st.play[a.p.id] && st.play[a.p.id][m2.t]) return null;
+  }
+  return brkDoSwap(st, m1, s1, i1, m2, s2, i2, T);
+}
+/* 한 경기의 편 나누기를 바꾼다 */
+function brkResplit(st, m, mode){
+  var four = m.teamA.concat(m.teamB);
+  var cur = -1, sp;
+  for (sp=0;sp<3;sp++){
+    if (m.teamA[0] === four[BRK_SPLITS[sp][0][0]] && m.teamA[1] === four[BRK_SPLITS[sp][0][1]] &&
+        m.teamB[0] === four[BRK_SPLITS[sp][1][0]] && m.teamB[1] === four[BRK_SPLITS[sp][1][1]]) cur = sp;
+  }
+  if (cur < 0) return null;
+  var opts = [0,1,2].filter(function(x){ return x !== cur; });
+  var ns = opts[brkRand(opts.length)];
+  var A = [four[BRK_SPLITS[ns][0][0]], four[BRK_SPLITS[ns][0][1]]];
+  var B = [four[BRK_SPLITS[ns][1][0]], four[BRK_SPLITS[ns][1][1]]];
+  if (A[0].p.gender !== A[1].p.gender && B[0].p.gender !== B[1].p.gender){
+    if (m.gender !== 'X') return null;
+  } else if (m.gender === 'X') {
+    return null;                                  /* 혼복은 반드시 남1·여1 두 팀 */
+  }
+  brkStateAdd(st, m, -1);
+  var oldA = m.teamA, oldB = m.teamB;
+  m.teamA = A; m.teamB = B;
+  brkStateAdd(st, m, 1);
+  return { m: m, oldA: oldA, oldB: oldB };
+}
+
+function brkOptimize(slots, T, C, mode, deadline){
+  var flat = [];
+  slots.forEach(function(slot){ slot.forEach(function(m){ flat.push(m); }); });
+  if (flat.length < 2) return;
+  var st = brkStateInit(slots, T, mode);
+  var mateBad0 = st.mateBad;
+
+  var span0 = Math.max(1, deadline - now());
+  /* ① 연속 출전부터 확실히 없앤다 (게임 수·코트 배치는 그대로) */
+  brkFixConsec(st, flat, T, mateBad0);
+  brkMateFix(st, flat, T, mateBad0, now() + span0 * 0.15);
+
+  /* ② 담금질 — 연속은 사실상 고정, 상대 재회·같은 4인을 줄인다 */
+  var cur = brkStateCost(st);
+  var bestSlots = brkSnap(slots), bestCost = cur;
+  var moves = 0, accepted = 0;
+  var t0 = now();
+  var saEnd = t0 + span0 * 0.62;
+  var span = Math.max(1, saEnd - t0);
+  while (true){
+    if ((moves & 127) === 0 && now() > saEnd) break;
+    moves++;
+    var frac = Math.min(1, (now() - t0) / span);
+    var Temp = 9 * Math.pow(0.05, frac);
+    var kind = Math.random();
+    var before = cur, nowC = cur;
+    if (kind < 0.9 || flat.length < 3){
+      var m1 = flat[brkRand(flat.length)], m2 = flat[brkRand(flat.length)];
+      if (m1 === m2) continue;
+      var s1 = Math.random() < 0.5 ? 1 : 0, i1 = Math.random() < 0.5 ? 1 : 0;
+      var s2 = Math.random() < 0.5 ? 1 : 0, i2 = Math.random() < 0.5 ? 1 : 0;
+      var A1 = s1 ? m1.teamB : m1.teamA, A2 = s2 ? m2.teamB : m2.teamA;
+      if (A1[i1].p.gender !== A2[i2].p.gender) continue;
+      var adjBefore = st.adjSum;
+      var undo = brkSwapPlayers(st, m1, s1, i1, m2, s2, i2, T);
+      if (!undo) continue;
+      nowC = brkStateCost(st);
+      if (st.mateBad > mateBad0){                      /* 같은 파트너가 새로 생기면 되돌린다 */
+        brkDoSwap(st, m1, s1, i1, m2, s2, i2, T);
+        continue;
+      }
+      var worse = nowC - before;
+      if (st.adjSum > adjBefore){ brkDoSwap(st, m1, s1, i1, m2, s2, i2, T); continue; }
+      if (worse <= 0 || Math.random() < Math.exp(-worse / Temp)){
+        cur = nowC; accepted++;
+        if (cur < bestCost){ bestCost = cur; bestSlots = brkSnap(slots); }
+      } else {
+        brkDoSwap(st, m1, s1, i1, m2, s2, i2, T);
+      }
+    } else {
+      var mm = flat[brkRand(flat.length)];
+      var oldA = mm.teamA.slice(), oldB = mm.teamB.slice();
+      var ok = brkResplit(st, mm, mode);
+      if (!ok) continue;
+      nowC = brkStateCost(st);
+      if (st.mateBad > mateBad0){
+        brkStateAdd(st, mm, -1);
+        mm.teamA = oldA; mm.teamB = oldB;
+        brkStateAdd(st, mm, 1);
+        continue;
+      }
+      var worse2 = nowC - before;
+      if (worse2 <= 0 || Math.random() < Math.exp(-worse2 / Temp)){
+        cur = nowC; accepted++;
+        if (cur < bestCost){ bestCost = cur; bestSlots = brkSnap(slots); }
+      } else {
+        brkStateAdd(st, mm, -1);
+        mm.teamA = oldA; mm.teamB = oldB;
+        brkStateAdd(st, mm, 1);
+      }
+    }
+  }
+  brkRestore(slots, bestSlots);
+
+  /* ③ 마무리 — 연속 재확인 + 같은 타임 두 경기를 8명으로 다시 나누기 */
+  brkPolish(slots, T, C, mode, deadline);
+  BRK_DBG.moves = moves;
+}
+var BRK_DBG = {};
+
+/* 경기 안에서 선수 위치 찾기 */
+function brkPosOf(m, id){
+  if (m.teamA[0].p.id === id) return { s: 0, i: 0 };
+  if (m.teamA[1].p.id === id) return { s: 0, i: 1 };
+  if (m.teamB[0].p.id === id) return { s: 1, i: 0 };
+  if (m.teamB[1].p.id === id) return { s: 1, i: 1 };
+  return null;
+}
+
+/* 연속 출전 제거 — 위반한 선수를 다른 타임의 같은 성별 선수와 맞바꾼다 */
+function brkFixConsec(st, flat, T, mateBad0){
+  var tried = {}, rounds = 0, fixed = 0;
+  while (rounds++ < 8){
+    var ids = [], id;
+    for (id in st.adj) if (st.adj[id] > 0 && !tried[id]) ids.push(id);
+    if (!ids.length) break;
+    var progress = 0;
+    for (var oi=0; oi<ids.length; oi++){
+      var pid = ids[oi];
+      var p = st.play[pid] || {};
+      if (!(st.adj[pid] > 0)){ delete tried[pid]; continue; }
+      var done = false;
+      for (var k=0; k<flat.length && !done; k++){
+        var m1 = flat[k], pos = brkPosOf(m1, pid);
+        if (!pos) continue;
+        var t = m1.t;
+        if (!(p[t-1] || p[t+1])) continue;
+        var bestC = brkStateCost(st), bestMv = null;
+        for (var k2=0; k2<flat.length; k2++){
+          var m2 = flat[k2];
+          if (m2 === m1) continue;
+          if (p[m2.t] || p[m2.t-1] || p[m2.t+1]) continue;
+          for (var s2=0; s2<2; s2++) for (var i2=0; i2<2; i2++){
+            var q = (s2 ? m2.teamB : m2.teamA)[i2];
+            var me = pos.s ? m1.teamB[pos.i] : m1.teamA[pos.i];
+            if (q.p.gender !== me.p.gender) continue;
+            var qp = st.play[q.p.id];
+            if (qp && qp[t]) continue;
+            var u = brkSwapPlayers(st, m1, pos.s, pos.i, m2, s2, i2, T);
+            if (!u) continue;
+            var c = brkStateCost(st);
+            if (st.mateBad <= mateBad0 && c < bestC - 1e-9){ bestC = c; bestMv = [m1, pos, m2, s2, i2]; }
+            brkDoSwap(st, m1, pos.s, pos.i, m2, s2, i2, T);
+          }
+        }
+        if (bestMv){
+          brkDoSwap(st, bestMv[0], bestMv[1].s, bestMv[1].i, bestMv[2], bestMv[3], bestMv[4], T);
+          done = true; fixed++; progress++;
+        }
+      }
+      if (!done) tried[pid] = 1;
+    }
+    if (!progress) break;
+  }
+  return fixed;
+}
+
+/* 같은 파트너가 두 번 나온 곳을 집중적으로 고친다 */
+function brkMateFix(st, flat, T, mateBad0, deadline){
+  var guard = 0, fixed = 0;
+  while (now() < deadline && guard++ < 40){
+    var pairKey = null, k;
+    for (k in st.mate){ if (st.mate[k] > 1){ pairKey = k; break; } }
+    if (!pairKey) break;
+    var ids = pairKey.split('|');
+    var done = false;
+    for (var side=0; side<2 && !done; side++){
+      var pid = ids[side], other = ids[1 - side];
+      for (var k1=0; k1<flat.length && !done; k1++){
+        var m1 = flat[k1], pos = brkPosOf(m1, pid);
+        if (!pos) continue;
+        var pp = st.play[pid] || {};
+        for (var k2=0; k2<flat.length && !done; k2++){
+          var m2 = flat[k2];
+          if (m2 === m1) continue;
+          if (pp[m2.t] || pp[m2.t-1] || pp[m2.t+1]) continue;
+          for (var s2=0; s2<2 && !done; s2++) for (var i2=0; i2<2 && !done; i2++){
+            var q = (s2 ? m2.teamB : m2.teamA)[i2];
+            var me = pos.s ? m1.teamB[pos.i] : m1.teamA[pos.i];
+            if (q.p.gender !== me.p.gender) continue;
+            if (q.p.id === other) continue;
+            var qp = st.play[q.p.id];
+            if (qp && qp[m1.t]) continue;
+            var adj0 = st.adjSum, mb0 = st.mateBad;
+            var u = brkSwapPlayers(st, m1, pos.s, pos.i, m2, s2, i2, T);
+            if (!u) continue;
+            if (st.mateBad < mb0 && st.adjSum <= adj0){
+              done = true; fixed++;
+            } else {
+              brkDoSwap(st, m1, pos.s, pos.i, m2, s2, i2, T);
+            }
+          }
+        }
+      }
+    }
+    if (!done) break;
+  }
+  return fixed;
+}
+
+/* 같은 타임의 같은 종류 두 경기를 8명으로 다시 나눠 본다 */
+function brkBigSwap(st, m1, m2, T, mode, mateBad0, tries){
+  if (m1.t !== m2.t || m1.gender !== m2.gender) return false;
+  var pool = m1.teamA.concat(m1.teamB, m2.teamA, m2.teamB);
+  var isX = m1.gender === 'X';
+  var men = pool.filter(function(x){ return x.p.gender === 'M'; });
+  var wom = pool.filter(function(x){ return x.p.gender === 'F'; });
+  var oA = m1.teamA, oB = m1.teamB, oC = m2.teamA, oD = m2.teamB;
+  var before = brkStateCost(st), best = null;
+  for (var k=0;k<tries;k++){
+    var A, B, Cc, D;
+    if (isX){
+      var msx = brkShuffle(men.slice()), wsx = brkShuffle(wom.slice());
+      A = [msx[0], wsx[0]]; B = [msx[1], wsx[1]];
+      Cc = [msx[2], wsx[2]]; D = [msx[3], wsx[3]];
+    } else {
+      var psx = brkShuffle(pool.slice());
+      A = [psx[0], psx[1]]; B = [psx[2], psx[3]];
+      Cc = [psx[4], psx[5]]; D = [psx[6], psx[7]];
+    }
+    brkStateAdd(st, m1, -1); brkStateAdd(st, m2, -1);
+    m1.teamA = A; m1.teamB = B; m2.teamA = Cc; m2.teamB = D;
+    brkStateAdd(st, m1, 1); brkStateAdd(st, m2, 1);
+    var c = brkStateCost(st);
+    if (st.mateBad <= mateBad0 && c < before - 1e-9 && (!best || c < best.c)){
+      best = { A: A, B: B, Cc: Cc, D: D, c: c };
+    }
+    brkStateAdd(st, m1, -1); brkStateAdd(st, m2, -1);
+    m1.teamA = oA; m1.teamB = oB; m2.teamA = oC; m2.teamB = oD;
+    brkStateAdd(st, m1, 1); brkStateAdd(st, m2, 1);
+  }
+  if (!best) return false;
+  brkStateAdd(st, m1, -1); brkStateAdd(st, m2, -1);
+  m1.teamA = best.A; m1.teamB = best.B; m2.teamA = best.Cc; m2.teamB = best.D;
+  brkStateAdd(st, m1, 1); brkStateAdd(st, m2, 1);
+  return true;
+}
+
+/* 상대가 가장 많이 겹친 쌍을 집중적으로 흔든다 */
+function brkOppPolish(st, slots, T, mode, mateBad0, deadline){
+  var flat = [];
+  slots.forEach(function(slot){ slot.forEach(function(m){ flat.push(m); }); });
+  var guard = 0, fixed = 0, skip = {};
+  while (now() < deadline && guard++ < 200){
+    var worstK = null, worstC = 1, k;
+    for (k in st.opp){ if (skip[k]) continue; if (st.opp[k] > worstC){ worstC = st.opp[k]; worstK = k; } }
+    if (!worstK) break;
+    var ids = worstK.split('|');
+    var m0 = null;
+    for (var z=0; z<flat.length; z++){
+      var q = flat[z];
+      if (brkPosOf(q, ids[0]) && brkPosOf(q, ids[1])){ m0 = q; break; }
+    }
+    if (!m0) break;
+    var improved = false;
+    /* 먼저 이 경기 안에서 편을 다시 나눠 본다 */
+    var four = m0.teamA.concat(m0.teamB), sp;
+    for (sp=0; sp<3 && !improved; sp++){
+      var nA = [four[BRK_SPLITS[sp][0][0]], four[BRK_SPLITS[sp][0][1]]];
+      var nB = [four[BRK_SPLITS[sp][1][0]], four[BRK_SPLITS[sp][1][1]]];
+      if (nA[0] === m0.teamA[0] && nA[1] === m0.teamA[1] && nB[0] === m0.teamB[0] && nB[1] === m0.teamB[1]) continue;
+      var okG = (m0.gender === 'X')
+        ? (nA[0].p.gender !== nA[1].p.gender && nB[0].p.gender !== nB[1].p.gender)
+        : (m0.gender === 'M' ? true : true);
+      if (!okG) continue;
+      var baseC = brkStateCost(st), mb1 = st.mateBad;
+      brkStateAdd(st, m0, -1);
+      var oA = m0.teamA, oB = m0.teamB;
+      m0.teamA = nA; m0.teamB = nB;
+      brkStateAdd(st, m0, 1);
+      if (st.mateBad <= mb1 && brkStateCost(st) < baseC - 1e-9){ improved = true; fixed++; }
+      else {
+        brkStateAdd(st, m0, -1);
+        m0.teamA = oA; m0.teamB = oB;
+        brkStateAdd(st, m0, 1);
+      }
+    }
+    if (improved) continue;
+    for (var pi=0; pi<4 && !improved; pi++){
+      var pos0 = [[0,0],[0,1],[1,0],[1,1]][pi];
+      var me = (pos0[0] ? m0.teamB : m0.teamA)[pos0[1]];
+      var base = brkStateCost(st);
+      for (var z2=0; z2<flat.length && !improved; z2++){
+        var m2 = flat[z2];
+        if (m2 === m0) continue;
+        var pme = st.play[me.p.id];
+        if (pme[m2.t] || pme[m2.t-1] || pme[m2.t+1]) continue;
+        for (var s2=0; s2<2 && !improved; s2++) for (var i2=0; i2<2 && !improved; i2++){
+          var q2 = (s2 ? m2.teamB : m2.teamA)[i2];
+          if (q2.p.gender !== me.p.gender) continue;
+          var qp = st.play[q2.p.id];
+          if (qp && qp[m0.t]) continue;
+          var mb = st.mateBad, ad = st.adjSum;
+          var u = brkSwapPlayers(st, m0, pos0[0], pos0[1], m2, s2, i2, T);
+          if (!u) continue;
+          if (st.mateBad <= mateBad0 && st.adjSum <= ad && brkStateCost(st) < base - 1e-9){
+            improved = true; fixed++;
+          } else {
+            brkDoSwap(st, m0, pos0[0], pos0[1], m2, s2, i2, T);
+          }
+        }
+      }
+    }
+    if (!improved) skip[worstK] = 1;   /* 이 쌍은 이번엔 더 못 줄인다 */
+  }
+  return fixed;
+}
+
+function brkPolish(slots, T, C, mode, deadline){
+  var flat = [];
+  slots.forEach(function(slot){ slot.forEach(function(m){ flat.push(m); }); });
+  if (flat.length < 2) return;
+  var st = brkStateInit(slots, T, mode);
+  var mateBad0 = st.mateBad;
+  brkFixConsec(st, flat, T, mateBad0);
+  brkMateFix(st, flat, T, mateBad0, deadline);
+  /* 타임마다 같은 종류 두 경기를 8명으로 다시 나누기 */
+  var round = 0;
+  while (now() < deadline && round++ < 6){
+    var any = false;
+    for (var t=0; t<slots.length && now() < deadline; t++){
+      var arr = slots[t];
+      for (var i=0;i<arr.length && now() < deadline;i++){
+        for (var j=i+1;j<arr.length && now() < deadline;j++){
+          if (arr[i].gender !== arr[j].gender) continue;
+          if (brkBigSwap(st, arr[i], arr[j], T, mode, mateBad0, 10)) any = true;
+        }
+      }
+    }
+    if (!any) break;
+  }
+  brkOppPolish(st, slots, T, mode, mateBad0, deadline);
+  brkFixConsec(st, flat, T, mateBad0);
+}
+
+/* ------------------------------ 대진표 만들기 ------------------------------ */
+/* 동반자 다양성 보충 — 새 사람을 만날 수 있게 시간을 맞바꾼다(연속 출전은 그대로 0) */
+function brkSeatDiversify(seats, T, deadline){
+  brkRebuildAt(seats, T);
+  var times = seats.times, at = seats.at, n = at.length, i, j, t, u;
+  function coAll(){
+    var got = [];
+    for (i=0;i<n;i++) got.push({});
+    for (t=0;t<T;t++){
+      var arr = times[t];
+      for (var a=0;a<arr.length;a++) for (var b=0;b<arr.length;b++){
+        if (a !== b) got[arr[a]][arr[b]] = 1;
+      }
+    }
+    return got;
+  }
+  var got = coAll();
+  function gamesOf(id){ var g = 0; for (var tt=0;tt<T;tt++) if (at[id][tt]) g++; return g; }
+  var guard = 0;
+  while (now() < deadline && guard++ < 60){
+    var progress = 0;
+    for (i=0;i<n;i++){
+      var cnt = 0, k;
+      for (k in got[i]) cnt++;
+      if (cnt >= gamesOf(i)) continue;
+      var done = false;
+      for (t=0; t<T && !done; t++){
+        if (!at[i][t] || times[t].indexOf(i) < 0) continue;
+        for (u=0; u<T && !done; u++){
+          if (at[i][u]) continue;
+          if (at[i][u-1] || at[i][u+1]) continue;
+          var arr = times[u], fresh = -1;
+          for (var z=0; z<arr.length; z++){
+            if (arr[z] !== i && !got[i][arr[z]]){ fresh = z; break; }
+          }
+          if (fresh < 0) continue;
+          j = arr[fresh];
+          if (at[j][t-1] || at[j][t] || at[j][t+1]) continue;
+          var pi = times[t].indexOf(i), pj = fresh;
+          times[t][pi] = j; times[u][pj] = i;
+          at[i][t] = 0; at[i][u] = 1; at[j][u] = 0; at[j][t] = 1;
+          if (brkAdjOf(at, i, T) === 0 && brkAdjOf(at, j, T) === 0){
+            progress++; done = true;
+            got = coAll();
+          } else {
+            times[t][pi] = i; times[u][pj] = j;
+            at[i][t] = 1; at[i][u] = 0; at[j][u] = 1; at[j][t] = 0;
+          }
+        }
+      }
+    }
+    if (!progress) break;
+  }
+  return seats;
+}
+/* 각 선수가 만나는 '서로 다른 동반자' 가 충분한가 — 모자라면 같은 파트너가 생길 수밖에 없다 */
+function brkSeatDiversity(seats, T){
+  if (!seats) return 0;
+  var times = seats.times, n = seats.at.length, i, t, j;
+  var got = [], need = [];
+  for (i=0;i<n;i++){ got.push({}); need.push(0); }
+  for (t=0;t<T;t++){
+    var arr = times[t];
+    for (var a=0;a<arr.length;a++){
+      for (var b=0;b<arr.length;b++){
+        if (a === b) continue;
+        got[arr[a]][arr[b]] = 1;
+      }
+    }
+  }
+  var deficit = 0;
+  for (i=0;i<n;i++){
+    var cnt = 0;
+    for (j in got[i]) cnt++;
+    var games = 0;
+    for (t=0;t<T;t++) if (seats.at[i][t]) games++;
+    if (cnt < games) deficit += games - cnt;
+  }
+  return deficit;
+}
+function brkSeatConsec(seats, T){
+  if (!seats) return 0;
+  var c = 0;
+  for (var i=0;i<seats.at.length;i++) c += brkAdjOf(seats.at, i, T);
   return c;
 }
-function brkScheduleOnce(plans, C, tryN){
-  var order = [], maxR = 0, k, r;
-  for (k=0;k<plans.length;k++) if (plans[k].length > maxR) maxR = plans[k].length;
-  for (r=0;r<maxR;r++){
-    for (k=0;k<plans.length;k++){
-      var rd = plans[k][r];
-      if (!rd || !rd.matches) continue;
-      for (var i=0;i<rd.matches.length;i++) order.push(rd.matches[i]);
-    }
-  }
-  if (tryN === 1) order.sort(function(){ return Math.random() - 0.5; });
-  else if (tryN === 2){
-    /* 라운드 안 경기 순서를 섞는다 */
-    var mixed = [], from = order[0];
-    order = order.slice();
-    for (var q=0;q<order.length;q+=C){
-      var blk = order.slice(q, q + C);
-      blk.sort(function(){ return Math.random() - 0.5; });
-      for (var z=0;z<blk.length;z++) mixed.push(blk[z]);
-    }
-    order = mixed;
-  }
-  var times = {}, slots = [], pending = order, t = 0, guard = 0;
-  while (pending.length && guard++ < 600){
-    var slot = [], rest = [], i, j;
-    for (i=0;i<pending.length;i++){
-      var m = pending[i];
-      var ps = [m.teamA[0].p.id, m.teamA[1].p.id, m.teamB[0].p.id, m.teamB[1].p.id];
-      if (slot.length >= C){ rest.push(m); continue; }
-      var ok = true;
-      for (j=0;j<4;j++){
-        var o = times[ps[j]] || {};
-        if (o[t] || o[t-1]){ ok = false; break; }
-      }
-      if (!ok){ rest.push(m); continue; }
-      slot.push(m);
-      for (j=0;j<4;j++){ (times[ps[j]] || (times[ps[j]] = {}))[t] = 1; }
-    }
-    if (!slot.length){                     /* 이 타임엔 아무도 못 들어간다 — 한 타임 쉰다 */
-      slots.push([]);
-      pending = rest;
-      t++;
-      continue;
-    }
-    slots.push(slot);
-    pending = rest;
-    t++;
-  }
-  /* 남은 경기가 있으면 마지막에 이어 붙인다(자리가 없을 때만) */
-  if (pending.length){
-    for (var z=0; z<pending.length; z += C) slots.push(pending.slice(z, z + C));
-  }
-  return brkCompactSlots(slots, C);
-}
+function brkBuild(players, cfg){
+  var t0 = now();
+  var G = clamp(parseInt(cfg.games, 10) || 7, 3, 12);
+  var C = clamp(parseInt(cfg.courts, 10) || 4, 1, 12);
+  var pct = clamp(cfg.mixPct || 0, 0, 100);
+  var mode = cfg.mode === 'mixhi' ? 'mixhi' : 'level';
+  brkMode = mode;
+  var men = [], women = [];
+  players.forEach(function(p){ (p.gender === 'F' ? women : men).push(p); });
 
-/* 빈 타임을 없애고, 그 때문에 생긴 연속 출전은 경기를 뒤로 옮겨 없앤다 */
-function brkCompactSlots(slots, C){
-  var out = [], i, k;
-  for (i=0;i<slots.length;i++) if (slots[i].length) out.push(slots[i]);
-  function ps(m){ return [m.teamA[0].p.id, m.teamA[1].p.id, m.teamB[0].p.id, m.teamB[1].p.id]; }
-  var guard = 0;
-  while (guard++ < 80){
-    var times = {};
-    out.forEach(function(slot, t){
-      slot.forEach(function(m){
-        ps(m).forEach(function(id){
-          (times[id] || (times[id] = {}))[t] = 1;
-        });
-      });
-    });
-    function freeAt(id, t){
-      var o = times[id] || {};
-      return !o[t] && !o[t-1] && !o[t+1];
-    }
-    var fixed = false;
-    for (var t=1;t<out.length && !fixed;t++){
-      for (k=0;k<out[t].length && !fixed;k++){
-        var m = out[t][k];
-        var bad = ps(m).some(function(id){ return (times[id] || {})[t-1]; });
-        if (!bad) continue;
-            for (var u=t+2; u<out.length && !fixed; u++){
-          if (out[u].length < C && ps(m).every(function(id){ return freeAt(id, u); })){
-            out[t].splice(k, 1);
-            out[u].push(m);
-            fixed = true;
-          }
-        }
-        if (fixed) break;
-        /* 앞쪽 빈 자리도 본다 */
-        for (u=0; u<=t-2 && !fixed; u++){
-          if (out[u].length >= C) continue;
-          if (!ps(m).every(function(id){ return freeAt(id, u); })) continue;
-          out[t].splice(k, 1);
-          out[u].push(m);
-          fixed = true;
-        }
-        if (fixed) break;
-        /* 빈 자리가 없으면 뒤 타임의 경기와 자리를 맞바꾼다 */
-        for (u=t+2; u<out.length && !fixed; u++){
-          for (var w=0; w<out[u].length && !fixed; w++){
-            var m2 = out[u][w];
-            if (!ps(m2).every(function(id){
-                  var o = times[id] || {};
-                  return !o[t] && !o[t-1] && !o[t+1];
-                })) continue;
-            if (!ps(m).every(function(id){ return freeAt(id, u); })) continue;
-            out[t][k] = m2; out[u][w] = m;
-            fixed = true;
-          }
-        }
-      }
-    }
-    if (!fixed) break;
-  }
-  return out.filter(function(x){ return x.length; });
-}
+  var plan = brkPlan(men.length, women.length, G, pct);
+  if (!plan) return { slots: [], stats: brkStats([], players, C, mode), cfg: cfg, plan: null };
+  var M = plan.mm + plan.ff + plan.x;
+  if (M < 1) return { slots: [], stats: brkStats([], players, C, mode), cfg: cfg, plan: plan };
 
-/* ------------------------------ 마지막 다듬기 ------------------------------
-   같은 타임에 같은 풀의 경기가 둘 이상이면, 그 안에서 선수를 맞바꾸거나 편 나누기를 바꿔
-   상대 재회·같은 4인 벌점을 더 낮춘다(연속 출전·게임 수는 그대로). */
-function brkRepairLocal(slots, deadline){
-  var flat = [], s, k;
-  for (s=0;s<slots.length;s++) for (k=0;k<slots[s].length;k++) flat.push({ t: s, m: slots[s][k], idx: k });
-  if (flat.length < 2) return slots;
-  var opp = {}, quad = {}, mate = {};
-  function addM(m, d){
-    var A = m.teamA, B = m.teamB, i, j, kk;
-    for (i=0;i<2;i++) for (j=0;j<2;j++){
-      kk = brkKey(A[i].p.id, B[j].p.id);
-      var v = (opp[kk] || 0) + d;
-      if (v <= 0) delete opp[kk]; else opp[kk] = v;
-    }
-    var qk = brkQKey([A[0].p.id, A[1].p.id, B[0].p.id, B[1].p.id]);
-    var qv = (quad[qk] || 0) + d;
-    if (qv <= 0) delete quad[qk]; else quad[qk] = qv;
-    var k1 = brkKey(A[0].p.id, A[1].p.id), k2 = brkKey(B[0].p.id, B[1].p.id);
-    var mv = (mate[k1] || 0) + d; if (mv <= 0) delete mate[k1]; else mate[k1] = mv;
-    mv = (mate[k2] || 0) + d; if (mv <= 0) delete mate[k2]; else mate[k2] = mv;
-  }
-  slots.forEach(function(slot){ slot.forEach(function(m){ addM(m, 1); }); });
-  function costOf(){
-    var c = 0, kk;
-    for (kk in opp) c += brkOppPen(opp[kk]);
-    for (kk in quad) c += brkQuadPen(quad[kk]);
-    return c;
-  }
-  /* 같은 타임 안의 두 경기만 다룬다 */
-  var groups = {};
-  flat.forEach(function(g){
-    var key = g.t + ':' + g.m.gender;
-    (groups[key] || (groups[key] = [])).push(g);
-  });
-  var pairs2 = [];
-  Object.keys(groups).forEach(function(key){
-    var arr = groups[key];
-    for (var i=0;i<arr.length;i++) for (var j=i+1;j<arr.length;j++) pairs2.push([arr[i], arr[j]]);
-  });
-  if (!pairs2.length) return slots;
-  var cur = costOf(), guard = 0;
-  while (now() < deadline && guard++ < 60000){
-    var pr = pairs2[Math.floor(Math.random() * pairs2.length)];
-    var m1 = pr[0].m, m2 = pr[1].m;
-    if (Math.random() < 0.75){
-      /* 선수 맞바꾸기 */
-      var sd1 = Math.random() < 0.5, sd2 = Math.random() < 0.5;
-      var i1 = Math.random() < 0.5 ? 0 : 1, i2 = Math.random() < 0.5 ? 0 : 1;
-      var TA = sd1 ? m1.teamA : m1.teamB, TB = sd2 ? m2.teamA : m2.teamB;
-      var p1 = TA[i1], q1 = TB[i2], pa1 = TA[1 - i1], pa2 = TB[1 - i2];
-      if (p1.p.gender !== q1.p.gender) continue;
-      var om1 = brkKey(p1.p.id, pa1.p.id), om2 = brkKey(q1.p.id, pa2.p.id);
-      var nm1 = brkKey(p1.p.id, pa2.p.id), nm2 = brkKey(q1.p.id, pa1.p.id);
-      if (nm1 === nm2) continue;
-      addM(m1, -1); addM(m2, -1);
-      if (mate[nm1] || mate[nm2]){ addM(m1, 1); addM(m2, 1); continue; }
-      TA[i1] = q1; TB[i2] = p1;
-      addM(m1, 1); addM(m2, 1);
-      var nv = costOf();
-      if (nv <= cur){ cur = nv; }
-      else {
-        addM(m1, -1); addM(m2, -1);
-        TA[i1] = p1; TB[i2] = q1;
-        addM(m1, 1); addM(m2, 1);
-      }
-    } else {
-      /* 한 경기 편 나누기 */
-      var four = [m1.teamA[0], m1.teamA[1], m1.teamB[0], m1.teamB[1]];
-      var curSp = -1, sp;
-      for (sp=0;sp<3;sp++){
-        if (m1.teamA[0] === four[BRK_SPL[sp][0][0]] && m1.teamA[1] === four[BRK_SPL[sp][0][1]] &&
-            m1.teamB[0] === four[BRK_SPL[sp][1][0]] && m1.teamB[1] === four[BRK_SPL[sp][1][1]]) curSp = sp;
-      }
-      if (curSp < 0) continue;
-      var alts = [0,1,2].filter(function(x){ return x !== curSp; });
-      var ns = alts[Math.floor(Math.random() * alts.length)];
-      var nA = [four[BRK_SPL[ns][0][0]], four[BRK_SPL[ns][0][1]]];
-      var nB = [four[BRK_SPL[ns][1][0]], four[BRK_SPL[ns][1][1]]];
-      if (!brkTeamOK(nA, nB)) continue;
-      var oM = [brkKey(m1.teamA[0].p.id, m1.teamA[1].p.id), brkKey(m1.teamB[0].p.id, m1.teamB[1].p.id)];
-      var nM = [brkKey(nA[0].p.id, nA[1].p.id), brkKey(nB[0].p.id, nB[1].p.id)];
-      addM(m1, -1);
-      if (mate[nM[0]] || mate[nM[1]]){ addM(m1, 1); continue; }
-      m1.teamA = nA; m1.teamB = nB;
-      addM(m1, 1);
-      var nv2 = costOf();
-      if (nv2 <= cur){ cur = nv2; }
-      else {
-        addM(m1, -1);
-        m1.teamA = [four[BRK_SPL[curSp][0][0]], four[BRK_SPL[curSp][0][1]]];
-        m1.teamB = [four[BRK_SPL[curSp][1][0]], four[BRK_SPL[curSp][1][1]]];
-        addM(m1, 1);
-      }
-    }
-  }
-  BRK_DBG.repairMoves = guard;
-  return slots;
-}
+  var T = Math.ceil(M / C);
+  var layout = null, mDemand = [], fDemand = [];
+  layout = brkLayout(plan, T, C, men.length, women.length);
+  layout.forEach(function(slot){ var d = brkSlotNeed(slot); mDemand.push(d.men); fDemand.push(d.women); });
 
+  var deadline = t0 + BRK_BUDGET;
+  var seatEnd = t0 + (deadline - t0) * 0.4;
+  /* ③ 출전 배정 — 연속 출전 0 인 배정이 나올 때까지 여러 번 뽑는다(배정은 싸다) */
+  var seatCands = [], fallback = null, tries = 0;
+  while (now() < seatEnd && tries < 40){
+    tries++;
+    var tgM = plan.mSlots ? brkTargets(men.length, plan.mSlots) : null;
+    var tgF = plan.fSlots ? brkTargets(women.length, plan.fSlots) : null;
+    var seatsM = plan.mSlots ? brkSeats(men, mDemand, tgM, T) : null;
+    var seatsF = plan.fSlots ? brkSeats(women, fDemand, tgF, T) : null;
+    if (plan.mSlots && !seatsM) continue;
+    if (plan.fSlots && !seatsF) continue;
+    var half = now() + (seatEnd - now()) / 2;
+    if (seatsM) brkSeatRepair(seatsM, mDemand, T, plan.fSlots ? half : seatEnd, tgM);
+    if (seatsF) brkSeatRepair(seatsF, fDemand, T, seatEnd, tgF);
+    if (seatsM) brkSeatDiversify(seatsM, T, plan.fSlots ? half : seatEnd, tgM);
+    if (seatsF) brkSeatDiversify(seatsF, T, seatEnd, tgF);
+    if (seatsM && !brkSeatOK(seatsM, mDemand, T)) continue;
+    if (seatsF && !brkSeatOK(seatsF, fDemand, T)) continue;
+    var cs = brkSeatConsec(seatsM, T) + brkSeatConsec(seatsF, T);
+    var dv = brkSeatDiversity(seatsM, T) + brkSeatDiversity(seatsF, T);
+    var cand = { M: seatsM, F: seatsF, consec: cs, div: dv };
+    if (!fallback || cs * 100 + dv < fallback.consec * 100 + fallback.div) fallback = cand;
+    if (cs === 0 && dv === 0){ seatCands.push(cand); if (seatCands.length >= 3) break; }
+  }
+  if (!seatCands.length && fallback) seatCands.push(fallback);
+  if (!seatCands.length){
+    return { slots: [], stats: brkStats([], players, C, mode), cfg: cfg, plan: plan };
+  }
+
+  /* ④ 짝·상대 묶기 — 배정 후보마다 짝을 먼저 계획하고, 그 위에 상대를 묶는다 */
+  var best = null, bestScore = Infinity;
+  var asmEnd = t0 + (deadline - t0) * 0.6;
+  function buildFrom(cd, until){
+    var bestSlots = null, bestBad = 1e9;
+    for (var tryA=0; tryA<4 && now() < until; tryA++){
+      var mate = {}, ctx = { opp: {}, quad: {} };
+      var parts = brkSplitTimes(layout, cd.M, cd.F, men, women, T);
+      var listsM = [], listsF = [], mixM = [], mixW = [];
+      for (var t=0;t<T;t++){
+        listsM.push(parts[t].mGameMen);
+        listsF.push(parts[t].fGameWom);
+        mixM.push(parts[t].mixMen);
+        mixW.push(parts[t].mixWom);
+      }
+      var lim = now() + Math.max(20, (until - now()) / 2);
+      var pairsM = null, pairsF = null, pairsX = null;
+      if (plan.mm) pairsM = brkPairPlan(listsM, T, lim);
+      if (plan.ff) pairsF = brkPairPlan(listsF, T, lim);
+      if (plan.x) pairsX = brkPairPlanMixed(mixM, mixW, T, lim);
+      var slots = [], ok = true;
+      for (var t2=0;t2<T;t2++){
+        var res = brkAssembleTime(t2, layout[t2], parts[t2], pairsM, pairsF, pairsX, mate, ctx, mode);
+        if (!res){ ok = false; break; }
+        slots.push(res);
+      }
+      if (!ok) continue;
+      var pr = 0, kk;
+      for (kk in mate){ if (mate[kk] > 1) pr++; }
+      if (pr < bestBad){ bestBad = pr; bestSlots = slots; }
+      if (!pr) break;
+    }
+    return bestSlots;
+  }
+  for (var ci=0; ci<seatCands.length && now() < asmEnd; ci++){
+    var slots = buildFrom(seatCands[ci], now() + (asmEnd - now()) / 2);
+    if (!slots){
+      slots = buildFrom(seatCands[ci], asmEnd);
+      if (!slots) continue;
+    }
+    var st0 = brkStats(slots, players, C, mode);
+    var score = st0.partnerRep * 1e6 + st0.consec * 1e5 + st0.oppMax * 400 +
+                st0.quadMax * 300 + st0.empty * 1e6 + (st0.gMax - st0.gMin) * 120 +
+                st0.teamDiff * 8;
+    if (score < bestScore){ bestScore = score; best = { slots: slots, plan: plan }; }
+  }
+  if (!best){
+    var s3 = buildFrom(seatCands[0], now() + 400);
+    if (!s3) return { slots: [], stats: brkStats([], players, C, mode), cfg: cfg, plan: plan };
+    best = { slots: s3, plan: plan };
+  }
+  /* ⑤ 지역 탐색 */
+  brkOptimize(best.slots, T, C, mode, t0 + BRK_BUDGET);
+  var stats = brkStats(best.slots, players, C, mode);
+  return { slots: best.slots, stats: stats, cfg: cfg, plan: best.plan, planNote: plan.note };
+}
 /* ------------------------------ 통계 ------------------------------ */
-function brkStats(slots, players){
-  var games = {}, partner = {}, opp = {}, levelSum = {}, levelN = {}, quad = {};
-  var types = { M:0, F:0, X:0 };
-  var total = 0, consec = 0, prev = {};
+function brkStats(slots, players, C, mode){
+  C = C || state.courtCount || 4;
+  mode = mode || brkMode || 'level';
+  var games = {}, partner = {}, opp = {}, levelSum = {}, levelN = {};
+  var quad = {}, types = { M:0, F:0, X:0 };
+  var total = 0, consec = 0, prev = {}, empty = 0, teamDiffSum = 0, mateDiffSum = 0;
   slots.forEach(function(slot, si){
     var here = {};
+    if (si < slots.length - 1) empty += Math.max(0, C - slot.length);
     slot.forEach(function(m){
       total++;
       types[m.gender] = (types[m.gender] || 0) + 1;
       var A = m.teamA, B = m.teamB, i, j;
-      for (i=0;i<2;i++){
-        var q = A[i], o = B;
-        games[q.p.id] = (games[q.p.id] || 0) + 1;
-        levelSum[q.p.id] = (levelSum[q.p.id] || 0) + (lvl(o[0].p) + lvl(o[1].p)) / 2;
-        levelN[q.p.id] = (levelN[q.p.id] || 0) + 1;
-        var pb = brkPair(partner, q.p.id, A[1 - i].p.id); pb.pt++;
-        for (j=0;j<2;j++){ var ob = brkPair(opp, q.p.id, B[j].p.id); ob.op++; }
+      for (var side=0; side<2; side++){
+        var T1 = side ? B : A, T2 = side ? A : B;
+        for (i=0;i<2;i++){
+          var q = T1[i], o = T2;
+          games[q.p.id] = (games[q.p.id] || 0) + 1;
+          levelSum[q.p.id] = (levelSum[q.p.id] || 0) + (lvl(o[0].p) + lvl(o[1].p)) / 2;
+          levelN[q.p.id] = (levelN[q.p.id] || 0) + 1;
+          var pb = brkPair(partner, q.p.id, T1[1 - i].p.id); pb.pt++;
+          for (j=0;j<2;j++){ var ob = brkPair(opp, q.p.id, T2[j].p.id); ob.op++; }
+          here[q.p.id] = 1;
+        }
       }
-      for (i=0;i<2;i++){
-        var q2 = B[i], o2 = A;
-        games[q2.p.id] = (games[q2.p.id] || 0) + 1;
-        levelSum[q2.p.id] = (levelSum[q2.p.id] || 0) + (lvl(o2[0].p) + lvl(o2[1].p)) / 2;
-        levelN[q2.p.id] = (levelN[q2.p.id] || 0) + 1;
-        var pb2 = brkPair(partner, q2.p.id, B[1 - i].p.id); pb2.pt++;
-        for (j=0;j<2;j++){ var ob2 = brkPair(opp, q2.p.id, A[j].p.id); ob2.op++; }
-      }
-      A.concat(B).forEach(function(x){ here[x.p.id] = 1; });
-      var qk = brkQKey(brkIdsOf(A, B));
+      var qk = brkQuadKey([A[0].p.id, A[1].p.id, B[0].p.id, B[1].p.id]);
       quad[qk] = (quad[qk] || 0) + 1;
+      teamDiffSum += Math.abs((lvl(A[0].p) + lvl(A[1].p)) - (lvl(B[0].p) + lvl(B[1].p)));
+      mateDiffSum += Math.abs(lvl(A[0].p) - lvl(A[1].p)) + Math.abs(lvl(B[0].p) - lvl(B[1].p));
     });
     if (si){ Object.keys(here).forEach(function(id){ if (prev[id]) consec++; }); }
     prev = here;
   });
 
   var ids = Object.keys(games);
-  var gMin = ids.length ? 99 : 0, gMax = 0;
+  var gMin = ids.length ? 999 : 0, gMax = 0;
   ids.forEach(function(id){
     var g = games[id];
     if (g < gMin) gMin = g;
@@ -3087,8 +4045,7 @@ function brkStats(slots, players){
       if (a < b && partner[a][b].pt > 1) partnerRep += partner[a][b].pt - 1;
     });
   });
-  var oppMeet = 0, oppRep = 0, oppMax = 0, opp3 = 0;
-  var distinct = {};
+  var oppMeet = 0, oppRep = 0, oppMax = 0;
   Object.keys(opp).forEach(function(a){
     Object.keys(opp[a]).forEach(function(b){
       if (a >= b) return;
@@ -3096,16 +4053,7 @@ function brkStats(slots, players){
       oppMeet += c;
       if (c > 1) oppRep += c - 1;
       if (c > oppMax) oppMax = c;
-      if (c >= 3) opp3++;
-      (distinct[a] || (distinct[a] = {}))[b] = 1;
-      (distinct[b] || (distinct[b] = {}))[a] = 1;
     });
-  });
-  var dSum = 0, dN = 0, dMin = 99;
-  Object.keys(distinct).forEach(function(id){
-    var n = Object.keys(distinct[id]).length;
-    dSum += n; dN++;
-    if (n < dMin) dMin = n;
   });
   var quadMax = 0, quadRep = 0;
   Object.keys(quad).forEach(function(kk){
@@ -3120,135 +4068,19 @@ function brkStats(slots, players){
   });
   return {
     slots: slots.length, total: total, gMin: gMin, gMax: gMax,
-    players: ids.length, types: types, consec: consec,
+    players: ids.length, types: types, consec: consec, empty: empty,
     partnerRep: partnerRep, oppRepPct: oppMeet ? Math.round(oppRep / oppMeet * 100) : 0,
-    oppMax: oppMax, opp3: opp3, quadMax: quadMax, quadRep: quadRep,
-    distMin: dN ? dMin : 0, distAvg: dN ? Math.round(dSum / dN * 10) / 10 : 0,
+    oppMax: oppMax, quadMax: quadMax, quadRep: quadRep,
+    teamDiff: total ? teamDiffSum / total : 0,
+    mateDiff: total ? mateDiffSum / (total * 2) : 0,
     hardDiff: hardN ? hardS / hardN : 0, easyDiff: easyN ? easyS / easyN : 0,
-    mixedCount: types.X || 0
+    mixedCount: types.X || 0, mode: mode
   };
 }
 
-function brkTrueCost(slots){
-  var opp = {}, quad = {};
-  slots.forEach(function(slot){
-    slot.forEach(function(m){
-      for (var i=0;i<2;i++) for (var j=0;j<2;j++){
-        var kk = brkKey(m.teamA[i].p.id, m.teamB[j].p.id);
-        opp[kk] = (opp[kk] || 0) + 1;
-      }
-      var qk = brkQKey(brkIdsOf(m.teamA, m.teamB));
-      quad[qk] = (quad[qk] || 0) + 1;
-    });
-  });
-  var c = 0, kk;
-  for (kk in opp) c += brkOppPen(opp[kk]);
-  for (kk in quad) c += brkQuadPen(quad[kk]);
-  return c;
-}
-
-/* ------------------------------ 대진표 만들기 ------------------------------ */
-function brkBuild(players, cfg){
-  var t0 = now();
-  var G = Math.max(3, Math.min(12, cfg.games || 7));
-  var C = Math.max(1, cfg.courts || 4);
-  var mixed = !!cfg.mixed;
-  var men = [], women = [];
-  players.forEach(function(p){ (p.gender === 'F' ? women : men).push(p); });
-
-  var pools = [];
-  if (men.length >= 4) pools.push(men);
-  if (women.length >= 4) pools.push(women);
-  if (!pools.length && players.length >= 4) pools.push(players.slice());
-  if (!pools.length) return { slots: [], stats: brkStats([], players), cfg: cfg, rounds: 0 };
-  /* 엔진 안에서는 {p: 선수} 로 감싼 것을 쓴다 */
-  pools = pools.map(function(pl){ return pl.map(function(pp){ return { p: pp }; }); });
-
-  var budget = Math.max(150, BRK_TIME_BUDGET);
-  var deadline = t0 + budget * 0.62;
-  var best = null, bestScore = Infinity, tries = 0;
-  var nTries = 4, prevEnd = now();
-  while (tries < nTries){
-    var plans = [], okAll = true;
-    tries++;
-    var sliceEnd = t0 + budget * 0.92 * (tries / nTries);
-    for (var k=0;k<pools.length;k++){
-      var poolEnd = prevEnd + (sliceEnd - prevEnd) * (k + 1) / pools.length;
-      var d = brkDesignPool(pools[k], G, poolEnd);
-      if (!d){ okAll = false; break; }
-      plans.push(d);
-    }
-    prevEnd = sliceEnd;
-    if (!okAll || !plans.length) continue;
-    var roundsByPool = plans.map(function(d){ return d.rounds; });
-    var slots = brkScheduleRounds(roundsByPool, C);
-    if (!slots.length) continue;
-    var st = brkStats(slots, players);
-    var designCost = 0;
-    plans.forEach(function(d){ designCost += d.cost; });
-    var score = designCost + st.consec * 400 + st.partnerRep * 800 + (st.gMax - st.gMin) * 60 +
-                (st.total < players.length * G / 4 - 0.5 ? 200 : 0) + slots.length * 0.8;
-    BRK_DBG.lastDesignCost = designCost;
-    if (score < bestScore - 0.0001){
-      bestScore = score;
-      best = { slots: slots, stats: st, cfg: cfg, rounds: G };
-    }
-  }
-  if (!best) return { slots: [], stats: brkStats([], players), cfg: cfg, rounds: G };
-  BRK_DBG.attempts = tries;
-  BRK_DBG.score = bestScore;
-  if (BRK_REPAIR) brkRepairLocal(best.slots, t0 + budget);
-  if (mixed){
-    var mateC = {};
-    best.slots.forEach(function(slot){
-      slot.forEach(function(m){
-        var k1 = brkKey(m.teamA[0].p.id, m.teamA[1].p.id), k2 = brkKey(m.teamB[0].p.id, m.teamB[1].p.id);
-        mateC[k1] = (mateC[k1] || 0) + 1; mateC[k2] = (mateC[k2] || 0) + 1;
-      });
-    });
-    brkMixify(best.slots, mateC);
-  }
-  best.stats = brkStats(best.slots, players);
-  return best;
-}
-
-/* ------------------------------ 혼복 포함 ------------------------------ */
-function brkMixify(slots, mateC){
-  slots.forEach(function(slot){
-    var mi = -1, fi = -1, i;
-    for (i=0;i<slot.length;i++){
-      if (slot[i].gender === 'M' && mi < 0) mi = i;
-      if (slot[i].gender === 'F' && fi < 0) fi = i;
-    }
-    if (mi < 0 || fi < 0) return;
-    if (Math.random() > 0.8) return;
-    var men = slot[mi].teamA.concat(slot[mi].teamB);
-    var wom = slot[fi].teamA.concat(slot[fi].teamB);
-    var best = null, bestSc = 1e9;
-    for (var trial=0;trial<32;trial++){
-      var perm = [0,1,2,3];
-      brkShuffle(perm);
-      var prs = [], sc = 0;
-      for (var q=0;q<4;q++){
-        var mm = men[q], ww = wom[perm[q]];
-        if (mateC[brkKey(mm.p.id, ww.p.id)]) sc += 100;
-        prs.push([mm, ww]);
-      }
-      if (sc < bestSc){ bestSc = sc; best = prs; }
-      if (sc === 0) break;
-    }
-    if (!best) return;
-    slot[mi] = { teamA: best[0], teamB: best[1], gender: 'X' };
-    slot[fi] = { teamA: best[2], teamB: best[3], gender: 'X' };
-    for (var z=0;z<4;z++){
-      var kk = brkKey(best[z][0].p.id, best[z][1].p.id);
-      mateC[kk] = (mateC[kk] || 0) + 1;
-    }
-  });
-  return slots;
-}
-
-/* ------------------------------ 공지용 PNG ------------------------------ */
+/* =====================================================================
+   공지용 PNG
+   ===================================================================== */
 function brkF(F, size, weight){ return (weight || 700) + ' ' + size + 'px ' + F; }
 function brkEll(c, text, maxW, F, size, weight){
   var t = String(text);
@@ -3265,20 +4097,12 @@ function brkRound(c, x, y, w, h, r){
   c.arcTo(x, y, x + w, y, r); c.closePath();
 }
 
-/* 엑셀 시트형 타임테이블 — 진한 머리띠(제목·요약·범례) + 격자 셀(남 연파랑·여 연분홍·혼복 연보라·빈 칸 연회색)
-   셀 안 이름은 칸의 가로·세로 정중앙에 위아래 같은 여백으로 놓는다 */
 function brkBuildCanvas(cur){
   var F = '"Pretendard","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif';
   var C = cur.cfg.courts || state.courtCount;
   var slots = cur.slots, st = cur.stats;
-  var SC = 2;
-  var pad = 40;
-  var bY = 26, bH = 132;          /* 상단 머리띠 */
-  var thH = 56;                   /* 컬럼 머리 */
-  var rowH = 92;                  /* 팀1 · VS · 팀2 가 정중앙 대칭으로 놓일 행 높이 */
-  var footH = 84;
-  var tw0 = 96;                   /* 타임 칸 폭 */
-  /* 코트 수가 늘어도 이름이 격자선에 닿지 않게 코트 한 칸 최소 폭을 지킨다 — 6코트면 캔버스 1712px */
+  var SC = 2, pad = 40;
+  var bY = 26, bH = 132, thH = 56, rowH = 92, footH = 84, tw0 = 96;
   var colW = C <= 6 ? 256 : Math.max(196, 256 - (C - 6) * 10);
   var W = Math.max(1240, pad * 2 + tw0 + C * colW);
   var tW = W - pad * 2;
@@ -3297,7 +4121,6 @@ function brkBuildCanvas(cur){
   c.fillStyle = '#ffffff';
   c.fillRect(0, 0, W, H);
 
-  /* ── 상단 머리띠: 제목 · 요약 · 범례 ── */
   brkRound(c, pad, bY, tW, bH, 16);
   c.fillStyle = P.accent; c.fill();
 
@@ -3306,7 +4129,6 @@ function brkBuildCanvas(cur){
                 two(nowD.getHours()) + ':' + two(nowD.getMinutes());
   var gTxt = (st.gMin === st.gMax ? st.gMax : st.gMin + '~' + st.gMax);
 
-  /* 범례 칩 (오른쪽 위) — 칩 폭을 먼저 재서 오른쪽부터 자리를 잡는다 */
   var lg = [{ t: '남복', dot: '#3b7ddd' }, { t: '여복', dot: '#e8709f' }];
   if (st.mixedCount) lg.push({ t: '혼복', dot: '#9b7be0' });
   var chipH = 34, chipGap = 8, dotD = 12;
@@ -3345,7 +4167,6 @@ function brkBuildCanvas(cur){
   });
   c.textBaseline = 'alphabetic';
 
-  /* ── 컬럼 머리 (진한 네이비) ── */
   c.fillStyle = P.accent;
   c.fillRect(pad, ty, tW, thH);
   c.fillStyle = '#ffffff';
@@ -3363,10 +4184,8 @@ function brkBuildCanvas(cur){
     c.beginPath(); c.moveTo(hx, ty); c.lineTo(hx, ty + thH); c.stroke();
   }
 
-  /* ── 본문 격자 셀 ── */
   for (var s=0;s<slots.length;s++){
     var y2 = ty + thH + s * rowH;
-    /* 타임 칸 */
     c.fillStyle = '#f7fafd';
     c.fillRect(pad, y2, tw0, rowH);
     c.fillStyle = P.accent;
@@ -3406,7 +4225,6 @@ function brkBuildCanvas(cur){
 
   var tblB = ty + thH + slots.length * rowH;
 
-  /* ── 엑셀 격자선 (흰색) ── */
   c.strokeStyle = '#ffffff';
   c.lineWidth = 2;
   for (var gi=0; gi<C; gi++){
@@ -3419,18 +4237,16 @@ function brkBuildCanvas(cur){
   }
   c.beginPath(); c.moveTo(pad, ty + thH); c.lineTo(pad + tW, ty + thH); c.stroke();
 
-  /* ── 바깥 테두리 ── */
   c.strokeStyle = P.line;
   c.lineWidth = 1.5;
   c.strokeRect(pad + 0.75, ty + 0.75, tW - 1.5, (thH + slots.length * rowH) - 1.5);
 
-  /* ── 아래 안내 ── */
   var fy = tblB + 40;
   c.fillStyle = P.ink3;
   c.font = brkF(F, 15, 700);
   c.textAlign = 'left';
   var ftxt = '※ 색 구분 — 남복 연파랑 · 여복 연분홍' + (st.mixedCount ? ' · 혼복 연보라' : '') +
-    ' · 회색 칸은 그 타임에 경기 없음  ·  인당 ' + gTxt + '게임 · 총 ' + st.total + '경기';
+    ' · 회색 칸은 마지막 타임 자투리  ·  인당 ' + gTxt + '게임 · 총 ' + st.total + '경기';
   c.fillText(ftxt, pad, fy);
   c.textAlign = 'right';
   c.fillText(CLUB_NAME, W - pad, fy);
@@ -3511,7 +4327,7 @@ function brkApply(cur, replace){
     });
   });
 
-  state.lastMode = 'level';
+  state.lastMode = 'bracket';
   save(); render();
   if (state.feedMode === 'auto') reconcile();
   toast('대진표 ' + list.length + '경기를 대기열에 넣었어요 — [자동 투입]을 켜고 코트 [종료]를 누르면 순서대로 들어갑니다', {kind:'warn', ms:4600});
@@ -4865,7 +5681,7 @@ function openMoreMenu(){
     '<div style="display:flex;flex-direction:column;gap:7px">' +
       '<button class="btn" data-mo="endMeeting" style="justify-content:flex-start;border:2px solid var(--red);background:var(--redL);color:var(--red);font-weight:800;font-size:13px;padding:11px 12px">🧹 모임 종료 · 명단 전체 비우기 <small style="font-weight:700;color:var(--red)">(명단·기록 삭제)</small></button>' +
       '<div style="border-top:1px solid var(--line2);margin:1px 0 2px"></div>' +
-      '<label class="swrow" for="swAutoPanel"><span class="sw-t">🤖 자동 매칭 패널 표시<small>위쪽 [🤖 자동매칭] 버튼과 같아요 — 대기열 위에 자동 매칭 박스를 펼쳐 둡니다(기본: 접힘)</small></span><input type="checkbox" id="swAutoPanel"><span class="sw-u" aria-hidden="true"></span></label>' +
+      '<label class="swrow" for="swAutoFill"><span class="sw-t">🎯 코트가 비면 대기열 자동 채우기<small>코트가 비어 있을 때 대기열을 6경기까지 미리 만들어 둡니다</small></span><input type="checkbox" id="swAutoFill"><span class="sw-u" aria-hidden="true"></span></label>' +
       '<button class="btn" data-mo="courts" style="justify-content:flex-start;border-color:var(--greenB)">🏟️ 코트 수 설정 <small style="font-weight:700;color:var(--greenD)">(현재 ' + state.courtCount + '면 · 1~12면)</small></button>' +
       '<button class="btn" data-mo="testfill" style="justify-content:flex-start">🧪 테스트 인원 넣기 <small style="font-weight:600;color:var(--ink3)">(코트×10명 = ' + brkTestCount() + '명)</small></button>' +
       '<button class="btn" data-mo="testclear" style="justify-content:flex-start">🧹 테스트 인원만 비우기 <small style="font-weight:600;color:var(--ink3)">(실제 참가자는 유지)</small></button>' +
@@ -4887,10 +5703,14 @@ function openMoreMenu(){
       '기록은 이 화면에만 저장돼요(새로고침해도 유지). 코트 수·명단·대기열 모두 그대로 남습니다.<br>' +
       '맨 위 <b>🧹 모임 종료 · 명단 전체 비우기</b> — 시트 주소·부제목·코트 수는 그대로 두고 명단만 비웁니다.</p>';
   var m = openModal({ title:'설정', body:body, actions:[{ label:'닫기', kind:'ghost' }] });
-  var swAuto = $('#swAutoPanel', body);
-  if (swAuto){
-    swAuto.checked = autoOpen;
-    swAuto.addEventListener('change', function(){ setAutoOpen(this.checked); });
+  var swFill = $('#swAutoFill', body);
+  if (swFill){
+    swFill.checked = !!state.settings.autoFill;
+    swFill.addEventListener('change', function(){
+      state.settings.autoFill = this.checked;
+      if (this.checked) fillQueue(6);
+      save(); render();
+    });
   }
   body.addEventListener('click', function(e){
     var b = e.target.closest('[data-mo]');
@@ -5060,7 +5880,7 @@ function openHelp(){
       '<ul><li><b>[수동 투입]</b>: 대기열 카드의 <b>[투입]</b>을 눌러야 코트로 올라갑니다.</li>' +
       '<li><b>[자동 투입]</b>: 코트에서 <b>[종료]</b>를 누르면 <b>대기열 1순위가 그 자리로 즉시 입장</b>.</li>' +
       '<li><b>혼복 / 상·하위</b>를 누르면 자동 매칭 한 팀이 대기열에 추가됩니다.</li>' +
-      '<li><b>실력별</b>은 <b>전체 라운드 대진표</b> 창을 엽니다 — 인당 게임 수(기본 7)를 정하면 전원이 같은 게임 수로, 연속 출전 없이, 같은 파트너·같은 상대를 피해서 짜집니다. <b>📥 대진표 이미지 다운로드</b>로 단톡방 공지용 PNG를 받고, <b>🚀 대진표대로 대기열 등록</b>을 누르면 순서대로 코트에 들어갑니다.</li>' +
+      '<li>위쪽 <b>🤖 자동매칭</b>을 누르면 <b>자동 매칭 대진표</b> 창이 열립니다 — 인당 게임 수(기본 7)를 정하면 코트를 비우지 않고, 같은 파트너·연속 출전·같은 상대를 피해서 짜집니다. <b>📥 대진표 이미지 다운로드</b>로 단톡방 공지용 PNG를 받고, <b>🚀 대진표대로 대기열 등록</b>을 누르면 순서대로 코트에 들어갑니다.</li>' +
       '<li>대기열 카드의 <b>↑</b>로 순서를 올리고, <b>취소</b>로 빼면 4명이 명단으로 돌아옵니다.</li></ul>' +
       '<b>④ 매칭 기본 원칙 (항상 적용)</b>' +
       '<ul><li>게임 수가 적은 사람 우선 · 직전 파트너/상대 중복 회피 · 방금 뛴 사람 연속 경기 방지.</li></ul>' +
@@ -5208,15 +6028,6 @@ function bindEvents(){
     if ($('#cpick')) closeCourtPicker(); else openCourtPicker(this);
   });
 
-  // 자동 매칭 모드 버튼
-  $$('.mode').forEach(function(b){
-    b.addEventListener('click', function(){
-      /* 실력별 = 전체 라운드 대진표 창 (혼복·상·하위는 예전처럼 한 경기) */
-      if (b.dataset.mode === 'level'){ openBracketModal(); return; }
-      runAutoMatch(b.dataset.mode);
-    });
-  });
-
   // 수동/자동 투입
   $('#feedSeg').addEventListener('click', function(e){
     var b = e.target.closest('button[data-feed]');
@@ -5231,17 +6042,10 @@ function bindEvents(){
   $('#btnEvent').addEventListener('click', openEventModal);
   $('#btnRefresh').addEventListener('click', refreshRoster);
   $('#btnMore').addEventListener('click', openMoreMenu);
-  $('#btnAuto').addEventListener('click', function(){ setAutoOpen(!autoOpen); });
+  $('#btnAuto').addEventListener('click', function(){ openBracketModal(); });
   $('#btnCheck').addEventListener('click', openCheckIn);
   $('#btnSubtitle').addEventListener('click', openMeetingName);
   $('#btnVoice').addEventListener('click', toggleVoice);
-
-  // 대기열 자동 채우기 스위치
-  $('#chkAutoFill').addEventListener('change', function(){
-    state.settings.autoFill = this.checked;
-    if (this.checked) fillQueue(6);
-    save(); render();
-  });
 
   // 바깥 클릭 시 팝업 닫기
   document.addEventListener('pointerdown', function(e){
@@ -5326,7 +6130,6 @@ function boot(){
   var cleaned = cleanSeedOnce();   // 옛 예시 24명이 남은 기기는 처음 한 번만 자동으로 비운다
   var cleanedEn = cleanEnglishSeedOnce();   // 옛 영문 샘플 30명이 남은 기기도 처음 한 번만 비운다
   if (!loaded) save({ noTouch:true });  // 처음 한 번만 씨앗 저장(새 기기는 수정 시각 0 → 서버 모임을 그대로 이어받음)
-  autoOpen = readAutoOpen();
   bindEvents();
   render();
   bootDone = true;
