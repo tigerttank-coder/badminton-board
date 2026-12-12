@@ -2802,6 +2802,27 @@ function brkDesignPool(pool, G, deadline){
    바로 앞 타임에 뛴 선수는 넣지 않습니다 — 연속 출전 0건이 여기서 지켜집니다.
    (라운드를 통째로 놓으면 사이에 빈 타임이 생겨 대기열에서 연속이 되므로, 경기 단위로 놓습니다.) */
 function brkScheduleRounds(plans, C){
+  /* 순서를 조금씩 바꿔 가며 3번 시도 — 연속 출전이 가장 적은 것을 쓴다 */
+  var bestSlots = null, bestCons = 1e9;
+  for (var tryN=0; tryN<3; tryN++){
+    var got = brkScheduleOnce(plans, C, tryN);
+    var cons = brkConsecOf(got);
+    if (cons < bestCons){ bestCons = cons; bestSlots = got; }
+    if (bestCons === 0) break;
+  }
+  return bestSlots;
+}
+function brkConsecOf(slots){
+  var prev = null, c = 0;
+  slots.forEach(function(slot){
+    var here = {};
+    slot.forEach(function(m){ brkIdsOf(m.teamA, m.teamB).forEach(function(id){ here[id] = 1; }); });
+    if (prev) for (var id in here) if (prev[id]) c++;
+    prev = here;
+  });
+  return c;
+}
+function brkScheduleOnce(plans, C, tryN){
   var order = [], maxR = 0, k, r;
   for (k=0;k<plans.length;k++) if (plans[k].length > maxR) maxR = plans[k].length;
   for (r=0;r<maxR;r++){
@@ -2810,6 +2831,18 @@ function brkScheduleRounds(plans, C){
       if (!rd || !rd.matches) continue;
       for (var i=0;i<rd.matches.length;i++) order.push(rd.matches[i]);
     }
+  }
+  if (tryN === 1) order.sort(function(){ return Math.random() - 0.5; });
+  else if (tryN === 2){
+    /* 라운드 안 경기 순서를 섞는다 */
+    var mixed = [], from = order[0];
+    order = order.slice();
+    for (var q=0;q<order.length;q+=C){
+      var blk = order.slice(q, q + C);
+      blk.sort(function(){ return Math.random() - 0.5; });
+      for (var z=0;z<blk.length;z++) mixed.push(blk[z]);
+    }
+    order = mixed;
   }
   var times = {}, slots = [], pending = order, t = 0, guard = 0;
   while (pending.length && guard++ < 600){
@@ -2875,6 +2908,15 @@ function brkCompactSlots(slots, C){
             out[u].push(m);
             fixed = true;
           }
+        }
+        if (fixed) break;
+        /* 앞쪽 빈 자리도 본다 */
+        for (u=0; u<=t-2 && !fixed; u++){
+          if (out[u].length >= C) continue;
+          if (!ps(m).every(function(id){ return freeAt(id, u); })) continue;
+          out[t].splice(k, 1);
+          out[u].push(m);
+          fixed = true;
         }
         if (fixed) break;
         /* 빈 자리가 없으면 뒤 타임의 경기와 자리를 맞바꾼다 */
