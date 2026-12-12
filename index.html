@@ -204,6 +204,34 @@ h1,h2,h3,p{margin:0}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(2,132,199,.5)}70%{box-shadow:0 0 0 6px rgba(2,132,199,0)}100%{box-shadow:0 0 0 0 rgba(2,132,199,0)}}
 /* 깜빡이는 점 + 경과 시간을 한 덩어리로 묶어 카드 오른쪽 끝에 정렬 */
 .ctime{margin-left:auto; flex:0 0 auto; display:flex; align-items:center; gap:5px; min-width:0}
+/* ===== v41 — 경기 중 코트의 [⇄ 이동] 버튼 · 코트 옮기기/맞바꾸기 창 ===== */
+.cmove{
+  font-family:inherit; font-size:9.5px; font-weight:900; letter-spacing:-.3px; line-height:1.25;
+  color:var(--greenD); background:#fff; border:1px solid var(--greenB); border-radius:6px;
+  padding:1px 5px; cursor:pointer; white-space:nowrap; flex:0 0 auto;
+}
+.cmove:hover{background:var(--greenL)}
+.cmove:active{transform:translateY(1px)}
+.cmove .mvtx{display:none}
+/* 코트가 좁아지는 화면(폰·작은 태블릿)에서는 ⇄ 만 남겨 경과 시간이 잘리지 않게 한다 */
+@media (min-width:1150px){ .cmove .mvtx{display:inline} }
+.mvlist{display:flex; flex-direction:column; gap:7px}
+.mvitem{
+  display:flex; align-items:center; gap:9px; width:100%; text-align:left; font-family:inherit;
+  background:var(--panel); border:1.5px solid var(--line); border-radius:10px;
+  padding:9px 12px; min-height:46px; cursor:pointer; min-width:0;
+}
+.mvitem:hover{border-color:var(--greenB); background:var(--greenL)}
+.mvitem:active{transform:translateY(1px)}
+.mvitem .mvn{font-size:14px; font-weight:900; color:var(--ink); white-space:nowrap; flex:0 0 auto}
+.mvitem .mvs{font-size:11.5px; font-weight:800; color:var(--ink3); min-width:0}
+.mvitem.empty .mvs{color:var(--greenD)}
+.mvitem.swap{border-color:var(--purpleB); background:var(--purpleL)}
+.mvitem.swap .mvs{color:var(--purple)}
+@media (prefers-color-scheme: dark){
+  .cmove{background:var(--panel); border-color:#2c4058; color:#7dd3fc}
+  .cmove:hover{background:var(--panel2)}
+}
 .et{font-variant-numeric:tabular-nums; font-weight:900; color:var(--greenD); font-size:14.5px; letter-spacing:-.2px; white-space:nowrap}
 .et.warn{color:var(--amber)}
 .et.late{color:var(--red)}
@@ -1474,6 +1502,7 @@ function renderCourts(){
       '<div class="ch">' +
         '<span class="cnum">코트 ' + n + '</span>' +
         (m.event ? '<span class="evbadge">⚡이벤트</span>' : '') +
+        '<button class="cmove" type="button" data-act="move" data-court="' + i + '" title="코트 ' + n + ' 옮기기 · 맞바꾸기" aria-label="코트 ' + n + ' 옮기기">⇄<span class="mvtx"> 이동</span></button>' +
         '<span class="ctime"><span class="livedot"></span>' +
           '<span class="et" data-start="' + m.startedAt + '">' + fmtElapsed(now() - m.startedAt) + '</span></span>' +
       '</div>' +
@@ -1729,6 +1758,78 @@ function togglePlayerSel(id){
 function emptyCourtIndex(){
   for (var i=0;i<state.courts.length;i++) if (!state.courts[i]) return i;
   return -1;
+}
+
+/* =====================================================================
+   코트 옮기기 · 맞바꾸기 (v41)
+   현장에서 실제 코트 번호와 보드의 코트 번호가 다를 때, 경기 중인 코트의
+   [⇄ 이동]을 눌러 다른 코트로 그 경기를 통째로 옮긴다.
+   · 빈 코트를 고르면 → 경기 정보(팀·시작 시각·이벤트·게임 수 반영)를 그대로 옮기고 원래 코트는 빈다.
+   · 경기 중인 코트를 고르면 → 두 경기를 서로 맞바꾼다(스왑).
+   · 시작 시각(startedAt)도 같이 옮기므로 경과 시간은 이어집니다. 음성 호명은 하지 않습니다.
+   ===================================================================== */
+function courtMoveNames(ids){
+  return (ids || []).map(function(id){ return P(id) ? P(id).name : '?'; }).join('·');
+}
+/* 옮긴 코트만 초록 테두리로 반짝 — 음성 호명 없이 화면에서만 확인시켜 준다 */
+function flashCourt(idx){
+  ui.flash = ui.flash || {};
+  ui.flash[idx] = now();
+  clearTimeout(flashTimers[idx]);
+  flashTimers[idx] = setTimeout(function(){
+    if (ui.flash) delete ui.flash[idx];
+    renderCourts();
+  }, 1650);
+  renderCourts();
+}
+function openCourtMove(idx){
+  var m = state.courts[idx];
+  if (!m) return;
+  var rows = '';
+  for (var j=0;j<state.courts.length;j++){
+    if (j === idx) continue;
+    var t = state.courts[j];
+    rows += '<button class="mvitem' + (t ? ' swap' : ' empty') + '" type="button" data-to="' + j + '">' +
+      '<span class="mvn">코트 ' + (j+1) + '</span>' +
+      '<span class="mvs">' + (t
+        ? esc(courtMoveNames(t.teamA) + ' vs ' + courtMoveNames(t.teamB)) + ' 경기 중 — 맞바꾸기'
+        : '비어 있음 — 그대로 옮기기') + '</span>' +
+    '</button>';
+  }
+  var body = document.createElement('div');
+  body.innerHTML =
+    '<p class="note" style="margin:0 0 9px;line-height:1.55">' +
+      '<b>코트 ' + (idx+1) + '</b>의 경기(' + esc(courtMoveNames(m.teamA)) + ' vs ' + esc(courtMoveNames(m.teamB)) + ')를 어디로 옮길까요?<br>' +
+      '비어 있는 코트는 <b>그대로 옮기고</b>, 경기 중인 코트를 고르면 <b>두 경기를 서로 맞바꿉니다.</b>' +
+    '</p>' +
+    '<div class="mvlist">' + rows + '</div>';
+  var mv = openModal({
+    title: '코트 ' + (idx+1) + ' 옮기기',
+    sub: '코트 수 ' + state.courts.length + '면',
+    body: body,
+    actions: [{ label:'닫기', kind:'ghost' }]
+  });
+  body.addEventListener('click', function(e){
+    var b = e.target.closest('[data-to]');
+    if (!b) return;
+    var to = parseInt(b.dataset.to, 10);
+    mv.close();
+    applyCourtMove(idx, to);
+  });
+}
+function applyCourtMove(from, to){
+  if (from === to) return;
+  if (!(from >= 0 && from < state.courts.length)) return;
+  if (!(to >= 0 && to < state.courts.length)) return;
+  var m = state.courts[from];
+  if (!m) return;
+  pushUndo();
+  var target = state.courts[to] || null;
+  state.courts[to] = m;
+  state.courts[from] = target;
+  if (ui.flash){ delete ui.flash[from]; delete ui.flash[to]; }
+  save(); render();
+  flashCourt(to);
 }
 function courtFromQueueItem(q){
   return {
@@ -4464,6 +4565,8 @@ function bindLongPress(container, selector, onLong){
     var el = e.target.closest(selector);
     if (!el) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    /* 버튼 위에서 길게 눌러도 카드/코트 길게 누르기(경기 취소 등)가 뜨지 않게 한다 */
+    if (e.target.closest('button')) return;
     fired = false;
     startX = e.clientX; startY = e.clientY;
     cancel();
@@ -5891,6 +5994,10 @@ function openHelp(){
       '<b>⑥ 경기 종료</b>' +
       '<ul><li>[종료]를 누르면 <b>“N번 코트 경기를 종료할까요?” 확인 창</b>이 뜨고, 4명 이름·경과 시간을 보고 <b>[경기 종료]</b>를 눌러야 끝납니다. 4명이 명단으로 돌아오고 <b>게임 수 +1</b>, 파트너·상대 이력이 기록됩니다.</li>' +
       '<li>실수로 종료했다면 잠깐 뜨는 <b>[되돌리기]</b>를 누르세요.</li></ul>' +
+      '<b>⑥-2 코트 옮기기 ⇄</b>' +
+      '<ul><li>실제 코트 번호와 보드의 번호가 다를 때, 경기 중인 코트의 <b>코트 N 옆 [⇄ 이동]</b>을 누르세요.</li>' +
+      '<li><b>비어 있는 코트</b>를 고르면 그 경기를 그대로 옮기고, <b>경기 중인 코트</b>를 고르면 <b>두 경기를 서로 맞바꿉니다.</b> 경과 시간은 이어집니다.</li>' +
+      '<li>옮긴 뒤 <b>⋯ → ↩ 되돌리기</b>로 되돌릴 수 있어요.</li></ul>' +
       '<b>⑦ 음성 안내 · 코트 반짝임</b>' +
       '<ul><li>코트에 선수가 들어갈 때 <b>“3번 코트, 김민수 박성호 대 이재훈 정대현 입장하세요”</b>처럼 읽어 줍니다.</li>' +
       '<li>위쪽 <b>[🔊 음성]</b>을 누르면 끄고 켤 수 있어요(끈 상태는 이 기기에 저장).</li>' +
@@ -5928,6 +6035,12 @@ function bindEvents(){
     cancelCourt(i);
   });
   $('#courts').addEventListener('click', function(e){
+    var mv = e.target.closest('[data-act="move"]');
+    if (mv){
+      if (wasCourtLong()) return;
+      openCourtMove(parseInt(mv.dataset.court, 10));
+      return;
+    }
     var b = e.target.closest('[data-act="end"]');
     if (!b) return;
     if (wasCourtLong()) return;
