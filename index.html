@@ -445,9 +445,10 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .qtag{font-size:9.5px; font-weight:800; color:var(--ink2); background:var(--line2); padding:1px 5px; border-radius:5px; white-space:nowrap}
 .qtag.ev{background:var(--purple); color:#fff}
 .qtag.nocount{background:var(--amberL); color:var(--amber)}
-/* ===== v43 — 자동 모드(자동 투입·자동 운영)에서는 [투입]·[취소]를 숨겨 이름이 그 자리까지 씁니다 ===== */
-body.autoq .qcard .qact .mini.inject, body.autoq .qcard .qact .mini.del{display:none}
-body.autoq .qcard .qact{gap:4px}
+/* ===== v44 — 자동 모드(자동 투입·자동 운영)에서는 [↑]까지 숨겨 대기 번호와 선수 이름만 보입니다 =====
+   코트가 비면 자동으로 들어가므로 순서를 손으로 올릴 일이 없고, 그만큼 이름이 넓고 크게 쓰입니다.
+   수동 투입일 때는 예전처럼 [↑]·[투입]·[취소] 모두 보입니다. */
+body.autoq .qcard .qact{display:none}
 .qact{display:flex; align-items:center; gap:4px; flex:0 0 auto}
 .mini{
   font-family:inherit; font-size:9.5px; font-weight:800; border:1px solid var(--line); background:var(--panel);
@@ -655,6 +656,13 @@ body.qwide aside.panel.queue{grid-column:1 / -1}
   body.qwide .qact{grid-row:2; grid-column:1 / -1; justify-content:flex-end; gap:6px}
   body.qwide .qnames{font-size:16.5px}
   body.qwide .qlist .qempty{grid-column:1 / -1}
+}
+/* ===== v44 — 자동 모드 카드는 버튼 줄이 사라지므로 빈 열·행 간격 없이 번호와 이름만 ===== */
+body.autoq .qcard{grid-template-columns:var(--qordw,38px) minmax(0,1fr); padding-right:10px}
+body.autoq .qcard .qord{align-self:center; margin-top:0}
+body.autoq .qcard .qmain{align-self:center}
+@media (min-width:901px){
+  body.qwide .qcard{grid-template-rows:minmax(0,1fr); row-gap:0}
 }
 @media (max-width:900px){
   /* 폰·좁은 화면은 3열 대신 지금처럼 한 줄 — 아래 고정 수동 매칭 바가 없으니 아래 여백도 줄입니다 */
@@ -1533,9 +1541,9 @@ function setQueueWide(v){
   try { localStorage.setItem(LS_QWIDE, queueWide ? '1' : '0'); } catch(e){}
   applyQueueWide();
 }
-/* ===== v43 — 자동 모드 표시 =====
-   대기열 넓게(자동 운영) 또는 자동 투입이면 body.autoq — 대기열 카드의 [투입]·[취소]를 숨깁니다.
-   (코트가 비면 자동으로 들어가므로 손으로 누를 일이 없고, 이름이 그 자리까지 넓게 쓰입니다) */
+/* ===== v44 — 자동 모드 표시 =====
+   대기열 넓게(자동 운영) 또는 자동 투입이면 body.autoq — 대기열 카드의 [↑]·[투입]·[취소]를 모두 숨깁니다.
+   (코트가 비면 자동으로 들어가므로 손으로 누를 일이 없고, 대기 번호와 선수 이름만 크게 보입니다) */
 function syncAutoQueueClass(){
   var auto = !!queueWide || (state && state.feedMode === 'auto');
   document.body.classList.toggle('autoq', auto);
