@@ -379,10 +379,13 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .dchip.away{opacity:.78}
 
 /* ---------- 대기열 ---------- */
-.seg{display:flex; background:var(--panel2); border:1px solid var(--line2); border-radius:9px; padding:2px; margin-left:auto}
-.seg button{font-family:inherit; font-size:11px; font-weight:800; color:var(--ink2); background:transparent; border:0; padding:4px 9px; border-radius:7px; cursor:pointer; letter-spacing:-.2px}
-.seg button.on{background:var(--panel); color:var(--ink); box-shadow:0 1px 2px rgba(13,26,43,.14)}
-.seg button.on.auto{color:var(--greenD)}
+/* ===== v43 — 코트 투입 방식 스위치를 큼직하게(멀리서도 보이고 손가락으로 누르기 쉽게) ===== */
+.seg{display:flex; background:var(--panel2); border:1px solid var(--line2); border-radius:11px; padding:3px; margin-left:auto; gap:2px}
+.seg button{font-family:inherit; font-size:14.5px; font-weight:900; color:var(--ink2); background:transparent; border:0; padding:0 13px; min-height:36px; border-radius:9px; cursor:pointer; letter-spacing:-.4px; white-space:nowrap}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--panel); color:var(--ink); box-shadow:0 1px 3px rgba(13,26,43,.2)}
+.seg button.on.auto{color:var(--greenD); background:var(--greenL); box-shadow:inset 0 0 0 1.5px var(--greenB)}
+@media (max-width:900px){ .seg button{font-size:13px; min-height:32px; padding:0 10px} }
 /* 자동 매칭 패널 — 위쪽 [🤖 자동매칭] 버튼으로 대기열 위 자동 매칭 박스를 여닫습니다(기본: 접힘) */
 .tools .btn.autotoggle{gap:5px; font-size:13.5px}
 .tools .btn.autotoggle .car{font-size:9px; opacity:.85; display:inline-block; transition:transform .15s}
@@ -414,15 +417,16 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .mode:active{transform:scale(.97)}
 .hint{font-size:10.5px; color:var(--ink3); line-height:1.45; font-weight:600}
 .hint b{color:var(--ink2)}
-.qlist{flex:1 1 auto; overflow:auto; min-height:0; padding:7px; display:flex; flex-direction:column; gap:5px; overscroll-behavior:contain}
+.qlist{flex:1 1 auto; overflow:auto; min-height:0; padding:7px; display:flex; flex-direction:column; gap:5px; overscroll-behavior:contain; --qordw:38px}
 .qempty{margin:auto; text-align:center; color:var(--ink3); font-size:12px; font-weight:600; padding:20px 14px; line-height:1.7}
 .qcard{
-  display:grid; grid-template-columns:20px minmax(0,1fr) auto; align-items:center; gap:7px;
+  display:grid; grid-template-columns:var(--qordw,38px) minmax(0,1fr) auto; align-items:center; gap:7px;
   padding:6px 7px 6px 6px; border:1px solid var(--line); border-radius:10px; background:var(--panel);
 }
 .qcard.next{border-color:var(--greenB); background:var(--greenL)}
 .qcard.ev{border-color:var(--purpleB); background:var(--purpleL)}
-.qord{width:20px; height:20px; border-radius:50%; background:var(--line2); color:var(--ink2); font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center; flex:0 0 auto}
+/* ===== v43 — 대기 순번을 큼지막하게(원 38px · 숫자 20px) ===== */
+.qord{width:var(--qordw,38px); height:38px; border-radius:50%; background:var(--line2); color:var(--ink2); font-size:20px; font-weight:900; display:flex; align-items:center; justify-content:center; flex:0 0 auto; font-variant-numeric:tabular-nums; letter-spacing:-.5px}
 .qcard.next .qord{background:var(--green); color:#fff}
 .qcard.ev .qord{background:var(--purple); color:#fff}
 .qmain{min-width:0}
@@ -441,6 +445,9 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .qtag{font-size:9.5px; font-weight:800; color:var(--ink2); background:var(--line2); padding:1px 5px; border-radius:5px; white-space:nowrap}
 .qtag.ev{background:var(--purple); color:#fff}
 .qtag.nocount{background:var(--amberL); color:var(--amber)}
+/* ===== v43 — 자동 모드(자동 투입·자동 운영)에서는 [투입]·[취소]를 숨겨 이름이 그 자리까지 씁니다 ===== */
+body.autoq .qcard .qact .mini.inject, body.autoq .qcard .qact .mini.del{display:none}
+body.autoq .qcard .qact{gap:4px}
 .qact{display:flex; align-items:center; gap:4px; flex:0 0 auto}
 .mini{
   font-family:inherit; font-size:9.5px; font-weight:800; border:1px solid var(--line); background:var(--panel);
@@ -503,6 +510,7 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
   animation:tin .16s ease-out;
 }
 .toast.err{background:rgba(122,29,22,.95)}
+.toast.ok{background:rgba(13,92,58,.95)}
 .toast.out{opacity:0; transform:translateY(4px); transition:opacity .24s, transform .24s}
 @keyframes tin{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
 
@@ -640,7 +648,7 @@ body.qwide aside.panel.queue{grid-column:1 / -1}
 @media (min-width:901px){
   body.qwide .qlist{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; align-content:start}
   /* 카드 한 장이 3열 폭에 맞게 — 1행 순번+이름·배지, 2행 버튼(카드 전체 폭). 이름과 버튼이 잘리지 않습니다 */
-  body.qwide .qcard{grid-template-columns:24px minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; row-gap:7px; padding:8px 10px 8px 8px}
+  body.qwide .qcard{grid-template-columns:var(--qordw,38px) minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; row-gap:7px; padding:8px 10px 8px 8px}
   body.qwide .qcard .qmain{align-self:start}
   body.qwide .qcard .qord{grid-row:1; grid-column:1; align-self:start; margin-top:2px}
   body.qwide .qmain{grid-row:1; grid-column:2}
@@ -752,7 +760,6 @@ table.brk td.bc.x{background:var(--purpleL)}
 .bcell i{display:block; font-style:normal; font-size:8.5px; font-weight:900; color:var(--ink3); letter-spacing:.6px}
 .bcell em{font-style:normal; font-weight:800; color:var(--ink3); font-size:9.5px; margin-left:1px}
 .bempty{color:var(--ink3); font-size:12px; font-weight:800}
-.qtag.brk{background:var(--greenL); color:var(--greenD); border:1px solid var(--greenB)}
 /* 테스트 인원 성별 구성 고르기 */
 .brkmix{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:10px; padding-top:10px; border-top:1px solid var(--line2)}
 .brkmixt{font-size:11.5px; font-weight:900; color:var(--ink3); margin-right:2px; letter-spacing:-.2px}
@@ -1161,11 +1168,13 @@ function liveSnapshot(){
   var courts = state.courts.map(function(m){
     if (!m) return null;
     return { startedAt:m.startedAt || now(), event:!!m.event, countGame:m.countGame !== false,
+             mode:m.mode || 'manual', slot:m.slot || null,
              teamA:(m.teamA||[]).map(pk), teamB:(m.teamB||[]).map(pk) };
   });
   var queue = state.queue.map(function(q){
     return { teamA:(q.teamA||[]).map(pk), teamB:(q.teamB||[]).map(pk),
-             event:!!q.event, countGame:q.countGame !== false };
+             event:!!q.event, countGame:q.countGame !== false,
+             mode:q.mode || 'manual', slot:q.slot || null, court:q.court || null };
   });
   var players = state.players.map(function(p){
     return { id:p.id, name:p.name, level:p.level, gender:p.gender, games:p.games||0, status:p.status || 'idle' };
@@ -1232,11 +1241,13 @@ function applyServerState(data, opt){
   var courts = (data.courts || []).map(function(m){
     if (!m) return null;
     return { teamA:(m.teamA||[]).map(function(p){ return p.id; }), teamB:(m.teamB||[]).map(function(p){ return p.id; }),
-             startedAt:m.startedAt || now(), event:!!m.event, countGame:m.countGame !== false, mode:'manual' };
+             startedAt:m.startedAt || now(), event:!!m.event, countGame:m.countGame !== false,
+             mode:(m.mode === 'bracket' ? 'bracket' : 'manual'), slot:m.slot || null };
   });
   var queue = (data.queue || []).map(function(q){
     return { id:uid('q'), teamA:(q.teamA||[]).map(function(p){ return p.id; }), teamB:(q.teamB||[]).map(function(p){ return p.id; }),
-             mode:'manual', event:!!q.event, countGame:q.countGame !== false, createdAt:now() };
+             mode:(q.mode === 'bracket' ? 'bracket' : 'manual'), slot:q.slot || null, court:q.court || null,
+             event:!!q.event, countGame:q.countGame !== false, createdAt:now() };
   });
   var players = data.players.map(function(p){
     return makePlayer({ id:p.id, name:p.name, gender:p.gender, level:p.level, games:p.games, status:'idle' });
@@ -1404,7 +1415,7 @@ function normalize(s){
 function toast(msg, opt){
   opt = opt || {};
   var kind = opt.kind || '';
-  if (kind !== 'err' && kind !== 'warn') return;
+  if (kind !== 'err' && kind !== 'warn' && kind !== 'ok') return;
   var wrap = $('#toasts');
   var el = document.createElement('div');
   el.className = 'toast ' + kind;
@@ -1503,6 +1514,7 @@ function readQueueWide(){
 }
 function applyQueueWide(){
   document.body.classList.toggle('qwide', queueWide);
+  syncAutoQueueClass();
   var btn = $('#btnQwide');
   if (btn){
     btn.classList.toggle('on', queueWide);
@@ -1514,11 +1526,19 @@ function applyQueueWide(){
   }
   var tag = $('#qwideTag');
   if (tag) tag.hidden = !queueWide;
+  try { fitQueueNames(); } catch(e){}   // 폭이 바뀌면 이름 글씨를 다시 맞춥니다
 }
 function setQueueWide(v){
   queueWide = !!v;
   try { localStorage.setItem(LS_QWIDE, queueWide ? '1' : '0'); } catch(e){}
   applyQueueWide();
+}
+/* ===== v43 — 자동 모드 표시 =====
+   대기열 넓게(자동 운영) 또는 자동 투입이면 body.autoq — 대기열 카드의 [투입]·[취소]를 숨깁니다.
+   (코트가 비면 자동으로 들어가므로 손으로 누를 일이 없고, 이름이 그 자리까지 넓게 쓰입니다) */
+function syncAutoQueueClass(){
+  var auto = !!queueWide || (state && state.feedMode === 'auto');
+  document.body.classList.toggle('autoq', auto);
 }
 
 /* ------------------------------ 렌더 ------------------------------ */
@@ -1684,8 +1704,40 @@ function renderDrawer(){
   box.innerHTML = html;
 }
 
+/* ===== 이름 글씨 최대 확대 =====
+   카드에 잘리지도, 카드 밖으로 넘치지도 않는 가장 큰 크기를 카드마다 실제로 재서 고릅니다.
+   (폰·태블릿, 대기열 한 줄·3열 넓게 보기 어디서든 대기 선수 이름이 시원하게 보입니다) */
+var FIT_STEPS = [44,42,40,38,36,34,32,30,28,26,24,23,22,21,20,19,18,17,16,15,14,13];
+function fitTextOver(el){
+  if (el.scrollWidth > el.clientWidth + 1) return true;          // 카드 밖으로 넘침
+  var ns = el.getElementsByClassName('nm');
+  for (var i=0;i<ns.length;i++){
+    if (ns[i].scrollWidth > ns[i].clientWidth + 1) return true;   // 이름이 말줄임으로 잘림
+  }
+  return false;
+}
+function fitOneFont(el, cap){
+  var steps = FIT_STEPS.filter(function(s){ return s <= cap; });
+  if (!steps.length) steps = [FIT_STEPS[FIT_STEPS.length - 1]];
+  for (var i=0;i<steps.length;i++){
+    el.style.fontSize = steps[i] + 'px';
+    if (!fitTextOver(el)) return steps[i];
+  }
+  return steps[steps.length - 1];
+}
+function fitQueueNames(){
+  var wrap = $('#queue');
+  if (!wrap) return;
+  var wide = document.body.classList.contains('qwide') && (window.innerWidth || 1280) > 900;
+  var cap = wide ? 26 : 22;
+  $$('.qcard .qnames', wrap).forEach(function(el){
+    el.style.fontSize = fitOneFont(el, cap) + 'px';
+  });
+}
+
 function renderQueue(){
   var wrap = $('#queue');
+  syncAutoQueueClass();
   /* 자동 운영 모드에서 마지막 경기까지 코트로 들어가 대기열이 비면 원래 2단 화면으로 돌아옵니다 */
   if (queueWide && qwidePrevCount > 0 && !state.queue.length) setQueueWide(false);
   qwidePrevCount = state.queue.length;
@@ -1705,10 +1757,9 @@ function renderQueue(){
         '<span class="nm b ' + rowCls + '">' + ns.slice(1).join(' · ') + '</span>';
     };
     var hasEmpty = state.courts.some(function(m){ return !m; });
-    /* 배지는 이벤트·게임수 제외만 — 일반 '수동' 같은 배지로 이름 자리를 잡아먹지 않는다 */
+    /* 배지는 이벤트·게임수 제외만 — 대진표 번호 배지는 없앴습니다(이름이 카드 폭을 다 씀) */
     var tags = (q.event ? '<span class="qtag ev">⚡이벤트</span>' : '') +
-               (q.countGame ? '' : '<span class="qtag nocount">게임수 제외</span>') +
-               (q.mode === 'bracket' ? '<span class="qtag brk">대진표 ' + (q.slot ? q.slot + '-' + q.court : '') + '</span>' : '');
+               (q.countGame ? '' : '<span class="qtag nocount">게임수 제외</span>');
     return '<div class="qcard' + (i === 0 ? ' next' : '') + (q.event ? ' ev' : '') + '" data-qid="' + q.id + '">' +
       '<span class="qord">' + (i+1) + '</span>' +
       '<span class="qmain">' +
@@ -1722,6 +1773,7 @@ function renderQueue(){
       '</span>' +
     '</div>';
   }).join('');
+  fitQueueNames();
 }
 
 function renderFeed(){
@@ -1960,6 +2012,9 @@ function fillQueue(goal){
   if (!state.settings || !state.settings.autoFill) return 0;
   /* 대진표가 대기열에 있으면 임의 경기를 끼워 넣지 않는다 — 순서가 흐트러진다 */
   if (state.queue.some(function(q){ return q.mode === 'bracket'; })) return 0;
+  /* 코트에 대진표 경기가 서 있으면(대기열은 이미 비었어도) 새 경기를 만들지 않는다
+     — 대진표가 끝난 뒤 남은 사람으로 대기열 1번이 계속 다시 차던 문제 방지 */
+  if (state.courts.some(function(c){ return c && c.mode === 'bracket'; })) return 0;
   var target = goal || 6, added = 0, guard = 0;
   while (state.queue.length < target && guard++ < 12){
     var r = generateMatch(state.lastMode || 'level');
@@ -1973,6 +2028,18 @@ function fillQueue(goal){
     added++;
   }
   return added;
+}
+
+/* 자동 운영(대진표)이 모두 끝났는지 — 대기열과 코트가 모두 비었는데 입장 선수가 남아 있으면
+   🗂️ 넓게 보기(자동 운영)를 풀고 수동 투입으로 넘어가, 왼쪽 대기 명단과 수동 매칭 박스가 바로 보이게 합니다. */
+function finishAutoOperate(){
+  if (!state || !state.players.length) return false;
+  if (state.queue.length) return false;
+  if (state.courts.some(function(c){ return !!c; })) return false;
+  if (state.feedMode !== 'auto' && !queueWide) return false;
+  state.feedMode = 'manual';
+  setQueueWide(false);
+  return true;
 }
 
 /* 경기 종료 — 잘못 투입해 바로 내린 경기는 게임 수에 넣지 않는다(5분 미만) */
@@ -2012,8 +2079,17 @@ function endCourt(idx){
     courtEntered(idx, state.courts[idx]);
     filled = idx;
   }
-  if (state.settings.autoFill) fillQueue(6);
+  /* 대진표 경기를 끝냈거나 다른 코트에 대진표 경기가 아직 남아 있으면 6경기 자동 채우기를 하지 않는다
+     — 대진표 순서는 대진표대로만 흘러야 하고, 끝나면 대기열은 빈 채로 깔끔히 마무리된다 */
+  var bracketLeft = state.courts.some(function(c){ return c && c.mode === 'bracket'; });
+  if (state.settings.autoFill && m.mode !== 'bracket' && !bracketLeft) fillQueue(6);
+  /* 대진표 마지막 경기였고 대기열·코트가 모두 비었으면 수동 매칭 화면으로 넘어갑니다 */
+  var autoDone = (m.mode === 'bracket') ? finishAutoOperate() : false;
   save(); render();
+  if (autoDone){
+    toast('자동대진이 완료되었습니다.', { kind:'ok', ms:4000 });
+    speak('자동대진이 완료되었습니다. 수동 매칭으로 바뀌었습니다.');
+  }
 }
 
 /* [종료] 실수 방지 — 코트 번호·4명 이름·경과 시간을 보여 주고 [경기 종료]를 눌러야 실제로 끝난다 */
@@ -2039,7 +2115,9 @@ function confirmEndCourt(idx){
       '<p class="note" style="margin:0;text-align:center">' +
         (state.feedMode === 'auto' && state.queue.length
           ? '종료하면 <b>대기열 1순위가 ' + (idx+1) + '번 코트로 바로 입장</b>합니다.'
-          : '종료하면 이 4명은 대기 명단으로 돌아갑니다.') +
+          : (m.mode === 'bracket' && !state.queue.length && state.courts.filter(function(c){ return !!c; }).length <= 1
+              ? '대진표 <b>마지막 경기</b>예요. 종료하면 <b>수동 매칭</b> 화면으로 돌아갑니다.'
+              : '종료하면 이 4명은 대기 명단으로 돌아갑니다.')) +
       '</p>' +
     '</div>';
   askConfirm({
@@ -2060,7 +2138,12 @@ function cancelCourt(idx){
     if (!yes) return;
     pushUndo();
     state.courts[idx] = null;
+    var autoDone = (m.mode === 'bracket') ? finishAutoOperate() : false;
     save(); render();
+    if (autoDone){
+      toast('자동대진이 완료되었습니다.', { kind:'ok', ms:4000 });
+      speak('자동대진이 완료되었습니다. 수동 매칭으로 바뀌었습니다.');
+    }
   });
 }
 
@@ -4448,8 +4531,9 @@ function brkAskRegister(cur, after){
   var qn = state.queue.length;
   var body = '<p class="note">생성된 <b>' + total + '경기</b>를 대진 순서(<b>타임 1 → ' + cur.slots.length + '</b>) 그대로 매칭 대기열에 넣습니다.' +
     (qn ? '<br>지금 대기열에 <b>' + qn + '경기</b>가 있어요.' : '') +
-    '<br><br>등록하면 매칭 대기열이 <b>3열 넓게 보기</b>로 바뀝니다.' +
-    '<br>등록한 뒤 <b>자동 투입</b>을 켜고 코트에서 <b>[종료]</b>를 누르면 대진표 순서대로 코트에 들어갑니다.</p>';
+    '<br><br>등록하면 매칭 대기열이 <b>3열 넓게 보기</b>·<b>자동 투입</b>으로 바뀝니다.' +
+    '<br>코트에서 <b>[종료]</b>를 누르면 대진표 순서대로 다음 경기가 들어갑니다.' +
+    '<br>대진표가 모두 끝나면 자동으로 <b>수동 매칭</b> 화면으로 돌아옵니다.</p>';
   openModal({
     title: '🚀 대진표대로 대기열 등록',
     body: body,
@@ -4499,9 +4583,13 @@ function brkApply(cur, replace){
 
   state.lastMode = 'bracket';
   setQueueWide(true);            /* 대진표를 대기열에 등록하면 자동 운영(3열 넓게) 모드로 */
+  state.feedMode = 'auto';       /* 코트 [종료] 때 대진표 순서대로 바로 들어가게 자동 투입으로 */
+  /* 대진표 순서가 흐트러지지 않게 '6경기 자동 채우기'는 꺼 둔다
+     — 켜 두면 대진표가 다 코트로 빠진 뒤 남은 사람으로 새 경기가 대기열 1번에 계속 생긴다 */
+  state.settings.autoFill = false;
   save(); render();
   if (state.feedMode === 'auto') reconcile();
-  toast('대진표 ' + list.length + '경기를 대기열에 넣고 🗂️ 넓게 보기로 바꿨어요 — [자동 투입]을 켜고 코트 [종료]를 누르면 순서대로 들어갑니다', {kind:'warn', ms:4600});
+  toast('대진표 ' + list.length + '경기를 대기열에 넣고 🗂️ 넓게 보기·자동 투입으로 바꿨어요 — 코트 [종료]를 누르면 순서대로 들어가고, 다 끝나면 수동 매칭으로 돌아옵니다(자동 채우기는 꺼 둠)', {kind:'warn', ms:5600});
 }
 
 /* ------------------------------ 헤더/설정 동작 ------------------------------ */
@@ -6051,7 +6139,7 @@ function openHelp(){
       '<li>필터(성별·급수·강도)와 정렬(게임 수 적은 순 등)은 보기만 바꿔요.</li></ul>' +
       '<b>③ 오른쪽 — 매칭 대기열</b>' +
       '<ul><li><b>[수동 투입]</b>: 대기열 카드의 <b>[투입]</b>을 눌러야 코트로 올라갑니다.</li>' +
-      '<li><b>[자동 투입]</b>: 코트에서 <b>[종료]</b>를 누르면 <b>대기열 1순위가 그 자리로 즉시 입장</b>.</li>' +
+      '<li><b>[자동 투입]</b>: 코트에서 <b>[종료]</b>를 누르면 <b>대기열 1순위가 그 자리로 즉시 입장</b>합니다. 자동 모드(자동 투입·대기열 넓게)에서는 카드의 <b>[투입]·[취소]</b>가 숨겨져 이름이 넓게 보입니다 — 손으로 넣거나 뺄 때만 수동 투입으로 바꾸세요.</li>' +
       '<li><b>혼복 / 상·하위</b>를 누르면 자동 매칭 한 팀이 대기열에 추가됩니다.</li>' +
       '<li>위쪽 <b>🤖 자동매칭</b>을 누르면 <b>자동 매칭 대진표</b> 창이 열립니다 — 인당 게임 수(기본 7)를 정하면 코트를 비우지 않고, 같은 파트너·연속 출전·같은 상대를 피해서 짜집니다. <b>📥 대진표 이미지 다운로드</b>로 단톡방 공지용 PNG를 받고, <b>🚀 대진표대로 대기열 등록</b>을 누르면 순서대로 코트에 들어갑니다.</li>' +
       '<li>대기열 카드의 <b>↑</b>로 순서를 올리고, <b>취소</b>로 빼면 4명이 명단으로 돌아옵니다.</li></ul>' +
@@ -6217,7 +6305,7 @@ function bindEvents(){
     var b = e.target.closest('button[data-feed]');
     if (!b) return;
     state.feedMode = b.dataset.feed;
-    save(); renderFeed();
+    save(); renderFeed(); syncAutoQueueClass();   /* 수동이면 [투입]·[취소] 다시 보이게 */
     reconcile();
   });
 
@@ -6253,7 +6341,7 @@ function bindEvents(){
   var rsT = null;
   window.addEventListener('resize', function(){
     clearTimeout(rsT);
-    rsT = setTimeout(renderCourts, 120);
+    rsT = setTimeout(function(){ renderCourts(); try { fitQueueNames(); } catch(e){} }, 120);
   });
   $('#clock').textContent = fmtClock(new Date());
 }
