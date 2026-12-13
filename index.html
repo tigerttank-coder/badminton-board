@@ -625,6 +625,35 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 }
 
 
+/* ===== v42 — 자동 운영 모드(대기열 3열 넓게 보기) =====
+   · [🗂️ 대기열 넓게]를 누르면 대기자 명단·수동 매칭을 잠시 감추고 매칭 대기열을 화면 전체 폭으로 펼칩니다.
+   · 넓은 화면(901px 이상)에서만 3열 — 폰에서는 지금처럼 한 줄로 이어집니다. */
+.qwidebtn{font-size:12.5px; min-height:34px}
+.qwidebtn.on{background:var(--green); border-color:var(--green); color:#fff}
+.qwidebtn.on:hover{background:var(--greenD); border-color:var(--greenD)}
+.qwideTag{font-size:10.5px; font-weight:900; color:var(--greenD); background:var(--greenL); border:1px solid var(--greenB); border-radius:999px; padding:2px 8px; letter-spacing:-.2px; white-space:nowrap}
+.qemptyback{margin-top:10px}
+body.qwide main{grid-template-columns:minmax(0,1fr)}
+body.qwide .panel.wait{display:none}
+body.qwide .mfix{display:none}
+body.qwide aside.panel.queue{grid-column:1 / -1}
+@media (min-width:901px){
+  body.qwide .qlist{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; align-content:start}
+  /* 카드 한 장이 3열 폭에 맞게 — 1행 순번+이름·배지, 2행 버튼(카드 전체 폭). 이름과 버튼이 잘리지 않습니다 */
+  body.qwide .qcard{grid-template-columns:24px minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; row-gap:7px; padding:8px 10px 8px 8px}
+  body.qwide .qcard .qmain{align-self:start}
+  body.qwide .qcard .qord{grid-row:1; grid-column:1; align-self:start; margin-top:2px}
+  body.qwide .qmain{grid-row:1; grid-column:2}
+  body.qwide .qact{grid-row:2; grid-column:1 / -1; justify-content:flex-end; gap:6px}
+  body.qwide .qnames{font-size:16.5px}
+  body.qwide .qlist .qempty{grid-column:1 / -1}
+}
+@media (max-width:900px){
+  /* 폰·좁은 화면은 3열 대신 지금처럼 한 줄 — 아래 고정 수동 매칭 바가 없으니 아래 여백도 줄입니다 */
+  body.qwide main{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  body.qwide .qemptyback{width:100%}
+}
+
 /* ---------- 좁은 화면 ---------- */
 @media (max-width:900px){
   body{height:auto; min-height:100dvh; overflow:auto}
@@ -806,7 +835,8 @@ table.brk td.bc.x{background:var(--purpleL)}
 
   <aside class="panel queue">
     <div class="panel-head">
-      <div class="ttl">매칭 대기열 <span class="cnt" id="queueCount">0</span></div>
+      <div class="ttl">매칭 대기열 <span class="cnt" id="queueCount">0</span><span class="qwideTag" id="qwideTag" hidden>자동 운영 · 3열</span></div>
+      <button class="btn qwidebtn" id="btnQwide" type="button" aria-pressed="false" title="대기열을 화면 전체 폭 3열로 펼쳐 자동 운영합니다"><span aria-hidden="true">🗂️</span> 대기열 넓게</button>
       <div class="seg" id="feedSeg" role="group" aria-label="코트 투입 방식">
         <button data-feed="manual">수동 투입</button>
         <button data-feed="auto" class="auto">자동 투입</button>
@@ -858,6 +888,7 @@ var LS_KEY = 'badminton.board.v1';
 var LS_SEED_CLEAN = 'badminton.migrate.v2_clean_seed';   // 옛 예시 24명 자동 정리 1회 플래그
 var SCHEMA = 1;
 var LS_AUTO_PANEL = 'badminton.autoPanel.v1';   // 자동 매칭 패널 펼침 여부 — 이 기기에만 저장(기본 접힘)
+var LS_QWIDE = 'badminton.board.qwide.v1';   // 자동 운영 모드(대기열 3열 넓게 보기) — 이 기기에만 저장(기본 꺼짐)
 var CLUB_NAME = '내멋대로78';          // 모임 이름 — 인쇄 제목에 들어갑니다
 var OLD_CLUB = '인강클럽';             // 옛 모임 이름 — 저장된 모임 이름은 새 이름으로 바꿉니다
 /* 기본 응답 시트 — 구글 폼 응답이 쌓이는 실제 시트.
@@ -1459,6 +1490,37 @@ function askConfirm(opt){
   });
 }
 
+/* ------------------------- 자동 운영 모드(대기열 3열 넓게 보기) -------------------------
+   · 대기자 명단과 수동 매칭을 잠시 감추고, 매칭 대기열을 화면 전체 폭으로 펼칩니다.
+   · 넓은 화면(901px 이상)에서만 3열 — 폰에서는 지금처럼 한 줄로 이어집니다.
+   · 대진표를 대기열에 등록하면 자동으로 켜지고, [👥 명단 보기]로 언제든 되돌립니다.
+   · 마지막 경기까지 코트로 들어가 대기열이 비면 원래 2단 화면으로 돌아옵니다.
+   · 켜 둔 상태는 이 기기에만 저장합니다(다른 기기·회원 현황 화면에는 영향 없음). */
+var queueWide = false;
+var qwidePrevCount = 0;
+function readQueueWide(){
+  try { return localStorage.getItem(LS_QWIDE) === '1'; } catch(e){ return false; }
+}
+function applyQueueWide(){
+  document.body.classList.toggle('qwide', queueWide);
+  var btn = $('#btnQwide');
+  if (btn){
+    btn.classList.toggle('on', queueWide);
+    btn.setAttribute('aria-pressed', queueWide ? 'true' : 'false');
+    btn.innerHTML = queueWide ? '<span aria-hidden="true">👥</span> 명단 보기'
+                             : '<span aria-hidden="true">🗂️</span> 대기열 넓게';
+    btn.title = queueWide ? '대기자 명단과 수동 매칭을 다시 보여 줍니다 (일반 보기)'
+                          : '대기열을 화면 전체 폭 3열로 펼쳐 자동 운영합니다';
+  }
+  var tag = $('#qwideTag');
+  if (tag) tag.hidden = !queueWide;
+}
+function setQueueWide(v){
+  queueWide = !!v;
+  try { localStorage.setItem(LS_QWIDE, queueWide ? '1' : '0'); } catch(e){}
+  applyQueueWide();
+}
+
 /* ------------------------------ 렌더 ------------------------------ */
 function render(){
   rebuildIndex();
@@ -1624,8 +1686,14 @@ function renderDrawer(){
 
 function renderQueue(){
   var wrap = $('#queue');
+  /* 자동 운영 모드에서 마지막 경기까지 코트로 들어가 대기열이 비면 원래 2단 화면으로 돌아옵니다 */
+  if (queueWide && qwidePrevCount > 0 && !state.queue.length) setQueueWide(false);
+  qwidePrevCount = state.queue.length;
   if (!state.queue.length){
-    wrap.innerHTML = '<div class="qempty">대기열이 비어 있어요.<br>대기 명단에서 4명을 골라 매칭하거나,<br>위의 <b>자동 매칭</b>을 눌러 주세요.</div>';
+    wrap.innerHTML = '<div class="qempty">대기열이 비어 있어요.' +
+      (queueWide
+        ? '<br><button class="btn qemptyback" type="button" data-act="wideOff"><span aria-hidden="true">👥</span> 명단 보기로 돌아가기</button>'
+        : '<br>대기 명단에서 4명을 골라 매칭하거나,<br>위의 <b>자동 매칭</b>을 눌러 주세요.') + '</div>';
     return;
   }
   wrap.innerHTML = state.queue.map(function(q, i){
@@ -4380,7 +4448,8 @@ function brkAskRegister(cur, after){
   var qn = state.queue.length;
   var body = '<p class="note">생성된 <b>' + total + '경기</b>를 대진 순서(<b>타임 1 → ' + cur.slots.length + '</b>) 그대로 매칭 대기열에 넣습니다.' +
     (qn ? '<br>지금 대기열에 <b>' + qn + '경기</b>가 있어요.' : '') +
-    '<br><br>등록한 뒤 <b>자동 투입</b>을 켜고 코트에서 <b>[종료]</b>를 누르면 대진표 순서대로 코트에 들어갑니다.</p>';
+    '<br><br>등록하면 매칭 대기열이 <b>3열 넓게 보기</b>로 바뀝니다.' +
+    '<br>등록한 뒤 <b>자동 투입</b>을 켜고 코트에서 <b>[종료]</b>를 누르면 대진표 순서대로 코트에 들어갑니다.</p>';
   openModal({
     title: '🚀 대진표대로 대기열 등록',
     body: body,
@@ -4429,9 +4498,10 @@ function brkApply(cur, replace){
   });
 
   state.lastMode = 'bracket';
+  setQueueWide(true);            /* 대진표를 대기열에 등록하면 자동 운영(3열 넓게) 모드로 */
   save(); render();
   if (state.feedMode === 'auto') reconcile();
-  toast('대진표 ' + list.length + '경기를 대기열에 넣었어요 — [자동 투입]을 켜고 코트 [종료]를 누르면 순서대로 들어갑니다', {kind:'warn', ms:4600});
+  toast('대진표 ' + list.length + '경기를 대기열에 넣고 🗂️ 넓게 보기로 바꿨어요 — [자동 투입]을 켜고 코트 [종료]를 누르면 순서대로 들어갑니다', {kind:'warn', ms:4600});
 }
 
 /* ------------------------------ 헤더/설정 동작 ------------------------------ */
@@ -6066,6 +6136,7 @@ function bindEvents(){
     if (!b) return;
     var qid = b.dataset.qid;
     var act = b.dataset.act;
+    if (act === 'wideOff'){ setQueueWide(false); return; }
     var qi = state.queue.findIndex(function(q){ return q.id === qid; });
     if (qi < 0) return;
     if (act === 'qInject'){
@@ -6156,6 +6227,7 @@ function bindEvents(){
   $('#btnRefresh').addEventListener('click', refreshRoster);
   $('#btnMore').addEventListener('click', openMoreMenu);
   $('#btnAuto').addEventListener('click', function(){ openBracketModal(); });
+  $('#btnQwide').addEventListener('click', function(){ setQueueWide(!queueWide); });
   $('#btnCheck').addEventListener('click', openCheckIn);
   $('#btnSubtitle').addEventListener('click', openMeetingName);
   $('#btnVoice').addEventListener('click', toggleVoice);
@@ -6243,6 +6315,8 @@ function boot(){
   var cleaned = cleanSeedOnce();   // 옛 예시 24명이 남은 기기는 처음 한 번만 자동으로 비운다
   var cleanedEn = cleanEnglishSeedOnce();   // 옛 영문 샘플 30명이 남은 기기도 처음 한 번만 비운다
   if (!loaded) save({ noTouch:true });  // 처음 한 번만 씨앗 저장(새 기기는 수정 시각 0 → 서버 모임을 그대로 이어받음)
+  queueWide = readQueueWide();
+  applyQueueWide();
   bindEvents();
   render();
   bootDone = true;
