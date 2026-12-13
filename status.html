@@ -228,22 +228,23 @@ h1,h2,p{margin:0}
 /* ---------- 대기열 ---------- */
 .qlist{display:grid; grid-template-columns:1fr; gap:7px}
 .qcard{
-  position:relative; display:grid; grid-template-columns:26px minmax(0,1fr); align-items:center; gap:9px;
+  position:relative; display:grid; grid-template-columns:38px minmax(0,1fr); align-items:center; gap:9px;
   background:var(--panel); border:1.5px solid var(--line); border-radius:var(--r); padding:9px 11px 9px 9px; box-shadow:var(--sh);
 }
 .qcard.next{border-color:var(--greenB); background:var(--greenL)}
 .qcard.ev{border-color:var(--purpleB); background:var(--purpleL)}
 .qcard.me{border-color:var(--me); box-shadow:0 0 0 2px var(--meB), 0 12px 26px -16px rgba(180,83,9,.6)}
+/* 대기 순번 — 현황판에서도 멀리서 한눈에 보이게 큼지막하게 */
 .qord{
-  width:26px; height:26px; border-radius:50%; background:var(--line2); color:var(--ink2); font-size:12.5px; font-weight:900;
-  display:grid; place-items:center; flex:0 0 auto; font-variant-numeric:tabular-nums;
+  width:38px; height:38px; border-radius:50%; background:var(--line2); color:var(--ink2); font-size:19px; font-weight:900;
+  display:grid; place-items:center; flex:0 0 auto; font-variant-numeric:tabular-nums; letter-spacing:-.5px;
 }
 .qcard.next .qord{background:var(--green); color:#fff}
 .qcard.ev .qord{background:var(--purple); color:#fff}
 .qmain{min-width:0}
 .qnames{
   display:grid; grid-template-columns:minmax(0,auto) auto minmax(0,auto); grid-template-rows:auto auto auto;
-  justify-content:center; align-items:center; column-gap:3px; font-size:15.5px; font-weight:900; letter-spacing:-.5px;
+  justify-content:center; align-items:center; column-gap:3px; font-size:18px; font-weight:900; letter-spacing:-.5px;
   line-height:1.22; color:var(--ink);
 }
 .qnames .r1{grid-row:1}
@@ -323,7 +324,7 @@ h1,h2,p{margin:0}
 }
 @media (min-width:1000px){
   .cn .nm,.cn .sep{font-size:17px}
-  .qnames{font-size:16px}
+  .qnames{font-size:20px}
   .wlist{grid-template-columns:repeat(auto-fill,minmax(164px,1fr))}
 }
 @media (max-width:400px){
@@ -335,7 +336,7 @@ h1,h2,p{margin:0}
   .rbtn{padding:7px 9px; font-size:11.5px}
   .courts{gap:7px}
   .cn .nm,.cn .sep{font-size:13px}
-  .qnames{font-size:14.5px}
+  .qnames{font-size:17px}
   .wlist{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
 }
 </style>
@@ -872,6 +873,33 @@ function renderCourts(){
   wrap.innerHTML = html;
 }
 
+/* ===== 대기열 이름 글씨 최대 확대 =====
+   카드에 잘리지도, 카드 밖으로 넘치지도 않는 가장 큰 크기를 카드마다 실제로 재서 고릅니다. */
+var FIT_STEPS = [38,36,34,32,30,28,26,24,23,22,21,20,19,18,17,16,15,14,13];
+function fitOver(el){
+  if (el.scrollWidth > el.clientWidth + 1) return true;
+  var ns = el.getElementsByClassName('nm');
+  for (var i=0;i<ns.length;i++){ if (ns[i].scrollWidth > ns[i].clientWidth + 1) return true; }
+  return false;
+}
+function fitOne(el, cap){
+  var steps = FIT_STEPS.filter(function(s){ return s <= cap; });
+  if (!steps.length) steps = [FIT_STEPS[FIT_STEPS.length - 1]];
+  for (var i=0;i<steps.length;i++){
+    el.style.fontSize = steps[i] + 'px';
+    if (!fitOver(el)) return steps[i];
+  }
+  return steps[steps.length - 1];
+}
+function fitQueueNames(){
+  var qw = $('#queue');
+  if (!qw) return;
+  var wide = (window.innerWidth || document.documentElement.clientWidth || 360) >= 760;
+  $$('.qcard .qnames', qw).forEach(function(el){
+    el.style.fontSize = fitOne(el, wide ? 24 : 20) + 'px';
+  });
+}
+
 function renderQueue(){
   var wrap = $('#queue');
   var list = snap ? snap.queue : [];
@@ -898,6 +926,7 @@ function renderQueue(){
       '<div class="qsub">' + tags + '</div>' +
     '</div>';
   }).join('');
+  fitQueueNames();
 }
 
 function renderWaiting(){
@@ -1075,6 +1104,7 @@ function bind(){
     if (!document.hidden){ poll(false); }
   });
   window.addEventListener('online', function(){ poll(false); });
+  window.addEventListener('resize', function(){ try { fitQueueNames(); } catch(e){} });
 }
 
 function boot(){
