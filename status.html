@@ -228,7 +228,7 @@ h1,h2,p{margin:0}
 /* ---------- 대기열 ---------- */
 .qlist{display:grid; grid-template-columns:1fr; gap:7px}
 .qcard{
-  position:relative; display:grid; grid-template-columns:38px minmax(0,1fr); align-items:center; gap:9px;
+  position:relative; display:grid; grid-template-columns:38px minmax(0,1fr); align-items:center; gap:10px;
   background:var(--panel); border:1.5px solid var(--line); border-radius:var(--r); padding:9px 11px 9px 9px; box-shadow:var(--sh);
 }
 .qcard.next{border-color:var(--greenB); background:var(--greenL)}
@@ -252,7 +252,7 @@ h1,h2,p{margin:0}
 .qnames .nm{grid-column:1; min-width:0; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .qnames .nm.b{grid-column:3; text-align:left}
 .qnames .sep{grid-column:2; color:var(--ink3); font-weight:600; text-align:center}
-.qnames .vs{grid-row:2; grid-column:2; font-size:9.5px; font-weight:900; color:var(--ink3); letter-spacing:.5px; line-height:1; margin:1.5px 0; text-align:center; white-space:nowrap}
+.qnames .vs{grid-row:2; grid-column:2; font-size:.52em; font-weight:900; color:var(--ink3); letter-spacing:.5px; line-height:1; margin:.12em 0; text-align:center; white-space:nowrap}
 /* 배지(다음 입장·내 차례·⚡이벤트·게임수 제외)는 카드 오른쪽에 떠 있게(absolute) 두어
    카드 높이를 늘리지 않습니다 — 배지가 있든 없든 모든 대기열 카드 높이가 같습니다.
    이름은 지금처럼 카드 가운데 그대로 두고, 배지가 있는 카드만 양쪽에 같은 여백을 주어
