@@ -228,6 +228,63 @@ h1,h2,h3,p{margin:0}
 .mvitem.empty .mvs{color:var(--greenD)}
 .mvitem.swap{border-color:var(--purpleB); background:var(--purpleL)}
 .mvitem.swap .mvs{color:var(--purple)}
+/* ---------- 🔄 대타 처리 창(v48) — 태블릿에서 손으로 누르기 좋게 넓고 크게 ---------- */
+.modal.subx{max-width:760px; max-height:93dvh}
+.modal.subx .mhead{padding:15px 19px 11px}
+.modal.subx .mhead h2{font-size:21px; letter-spacing:-.7px; padding-right:42px}
+.modal.subx .mhead p{font-size:13px; margin-top:4px; line-height:1.55}
+.modal.subx .mx{width:38px; height:38px; border-radius:11px; font-size:17px; right:13px; top:12px}
+.modal.subx .mbody{padding:14px 19px 8px; font-size:14px}
+.modal.subx .mfoot{padding:10px 19px calc(15px + env(safe-area-inset-bottom)); gap:9px}
+.modal.subx .mfoot .btn{flex:1 1 auto; justify-content:center; font-size:16.5px; font-weight:900; padding:15px 16px; min-height:56px; border-radius:13px}
+.modal.subx .mfoot .btn.primary{flex:1.3 1 auto; font-size:17.5px}
+.modal.subx .mfoot .btn:disabled{opacity:.42}
+.subrow{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:11px}
+.subrow > label{flex:0 0 auto; font-size:13px; font-weight:900; color:var(--ink2)}
+.subrow select{flex:1 1 220px; min-width:0; min-height:48px; font-family:inherit; font-size:15px; font-weight:800; letter-spacing:-.3px;
+  color:var(--ink); background:var(--panel2); border:1.5px solid var(--line); border-radius:12px; padding:0 10px}
+.submode{display:flex; gap:9px; margin:0 0 12px}
+.submode button{flex:1; min-height:60px; padding:7px 9px; border-radius:14px; border:2px solid var(--line); background:var(--panel2);
+  color:var(--ink2); font-family:inherit; font-size:12px; font-weight:900; line-height:1.25; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px}
+.submode button b{font-size:16px; letter-spacing:-.5px}
+.submode button small{font-size:11.5px; font-weight:800; color:var(--ink3); letter-spacing:-.2px}
+.submode button.on{border-color:var(--green); background:var(--greenL); color:var(--greenD); box-shadow:0 2px 10px -6px rgba(2,132,199,.6)}
+.submode button.on small{color:var(--greenD)}
+.subqh{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin:2px 0 8px}
+.subqh b{font-size:15.5px; font-weight:900; color:var(--ink); letter-spacing:-.4px}
+.subqh small{font-size:11.5px; font-weight:800; color:var(--ink3); letter-spacing:-.2px}
+.subq{display:flex; align-items:center; gap:9px; min-width:0; padding:9px 11px; margin-bottom:7px;
+  border:1.5px solid var(--line); border-radius:13px; background:var(--panel); cursor:pointer; transition:border-color .12s, background .12s}
+.subq.on{border-color:var(--green); background:var(--greenL)}
+.subq input[type=checkbox]{flex:0 0 auto; width:24px; height:24px; margin:0; accent-color:var(--green); cursor:pointer}
+.subq .sqn{flex:0 0 auto; min-width:42px; font-size:13.5px; font-weight:900; color:var(--ink3); letter-spacing:-.3px}
+.subq.on .sqn{color:var(--greenD)}
+.subq .sqb{flex:1 1 150px; min-width:0; display:flex; flex-direction:column; gap:1px}
+.subq .sqb .s1{font-size:15px; font-weight:900; color:var(--ink); letter-spacing:-.4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.subq .sqb .s2{font-size:11.5px; font-weight:800; color:var(--ink3); letter-spacing:-.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.subq .sqpick{flex:0 0 auto; font-size:13px; font-weight:900; color:var(--greenD); white-space:nowrap}
+.subq .sqpick b{font-size:15.5px; letter-spacing:-.4px}
+.subq select{flex:0 1 auto; max-width:124px; min-height:38px; font-family:inherit; font-size:13px; font-weight:800;
+  color:var(--ink); background:var(--panel); border:1.5px solid var(--line); border-radius:9px; padding:0 5px}
+.subnote{font-size:12.5px; font-weight:800; color:var(--ink3); line-height:1.6; margin:2px 0 0; word-break:keep-all}
+.subnote.warn{color:var(--red)}
+.subsum{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:11px 0 4px; padding:10px 13px; border-radius:13px;
+  background:var(--panel2); border:1px solid var(--line2); font-size:12.5px; font-weight:900; color:var(--ink2)}
+.subsum b{font-size:15px; color:var(--ink)}
+@media (max-width:640px){
+  .modal.subx .mbody{padding:12px 13px 6px}
+  .modal.subx .mfoot{padding:9px 13px calc(12px + env(safe-area-inset-bottom))}
+  .modal.subx .mfoot .btn{font-size:14.5px; min-height:52px; padding:13px 9px; border-radius:12px}
+  .modal.subx .mfoot .btn.primary{font-size:15.5px}
+  .submode button{min-height:54px}
+  .submode button b{font-size:14.5px}
+  .submode button small{font-size:10.5px}
+  .subq{padding:8px 9px; gap:7px}
+  .subq .sqn{min-width:34px; font-size:12.5px}
+  .subq .sqb .s1{font-size:14px}
+  .subq select{max-width:96px}
+}
 @media (prefers-color-scheme: dark){
   .cmove{background:var(--panel); border-color:#2c4058; color:#7dd3fc}
   .cmove:hover{background:var(--panel2)}
@@ -909,7 +966,7 @@ table.brk td.bc.x{background:var(--purpleL)}
         </div>
         <div class="fgrp" data-filter="intensity"><span>강도</span>
           <button class="chip on" data-v="all">전체</button>
-          <button class="chip" data-v="빡겜">빡겜</button>
+          <button class="chip" data-v="빡겜" title="빡겜 — 지각·조퇴로 빈 자리에 대타로 들어갈 수 있어요">빡겜</button>
           <button class="chip" data-v="즐겜">즐겜</button>
         </div>
       </div>
@@ -1084,6 +1141,7 @@ function makePlayer(o){
     level: normLevel(o && o.level),
     intensity: o.intensity === '즐겜' ? '즐겜' : '빡겜',
     games: o.games || 0,
+    subCount: parseInt(o && o.subCount, 10) || 0,   // 오늘 대타로 들어간 횟수 (골고루 돌아가게 하는 기준)
     status: 'idle',
     partner: (o && o.partner) ? String(o.partner).slice(0, 24) : '',
     dues: normDues(o && o.dues),
@@ -1466,6 +1524,7 @@ function normalize(s){
     p.level = normLevel(p.level);
     p.intensity = p.intensity === '즐겜' ? '즐겜' : '빡겜';
     p.games = parseInt(p.games,10) || 0;
+    p.subCount = parseInt(p.subCount,10) || 0;
     p.phone4 = normPhone4(p.phone4);
     p.dues = normDues(p.dues);
     p.status = (p.status === 'rest' || p.status === 'away' || p.status === 'pending') ? p.status : 'idle';
@@ -5488,7 +5547,7 @@ function openPlayerForm(p){
         LEVELS.map(function(l){ return '<option value="' + l + '"' + (cur.level === l ? ' selected' : '') + '>' + l + '</option>'; }).join('') +
       '</select></div>' +
       '<div class="field"><label>희망 강도</label><select id="fInt">' +
-        '<option value="빡겜"' + (cur.intensity === '빡겜' ? ' selected' : '') + '>빡겜</option>' +
+        '<option value="빡겜"' + (cur.intensity === '빡겜' ? ' selected' : '') + '>빡겜 (대타 기용)</option>' +
         '<option value="즐겜"' + (cur.intensity === '즐겜' ? ' selected' : '') + '>즐겜</option></select></div>' +
     '</div>' +
     (isNew ? '<p class="note" style="margin-top:4px">현장 게스트도 이렇게 바로 넣을 수 있어요. 누적 게임 수는 0부터 시작합니다.</p>'
@@ -5547,7 +5606,8 @@ function openPlayerMenu(pid, anchor){
     '<div class="pmh">' + esc(p.name) + '<small>' + (p.gender === 'M' ? '남' : '여') + ' · ' + esc(p.level) + ' · ' + esc(p.intensity) + ' · ' + p.games + '게임</small></div>' +
     '<button data-m="rest">😴 휴식<small>잠시 매칭에서 빼기 (나중에 복귀)</small></button>' +
     '<button data-m="away">🚪 퇴장<small>귀가 처리 · 기록은 그대로</small></button>' +
-    '<button data-m="edit">✏️ 정보 수정<small>이름 · 급수 · 강도</small></button>';
+    '<button data-m="edit">✏️ 정보 수정<small>이름 · 급수 · 강도</small></button>' +
+    '<button data-m="sub">🔄 대타 처리<small>지각·조퇴 — 이 선수 경기를 빡겜 대타로</small></button>';
   document.body.appendChild(menu);
   var r = anchor.getBoundingClientRect();
   var w = menu.offsetWidth, h = menu.offsetHeight;
@@ -5565,6 +5625,7 @@ function openPlayerMenu(pid, anchor){
     if (act === 'rest') setStatus(pid, 'rest');
     else if (act === 'away') setStatus(pid, 'away');
     else if (act === 'edit') openPlayerForm(P(pid));
+    else if (act === 'sub') openSubModal(pid);
   });
   setTimeout(function(){ document.addEventListener('pointerdown', outsideMenu, true); }, 0);
   ui.menu = menu;
@@ -5621,6 +5682,274 @@ function bindLongPress(container, selector, onLong){
     onLong(el);
   });
   return function wasLong(){ var f = fired; fired = false; return f; };
+}
+
+/* =====================================================================
+   🔄 대타 처리 (v48) — 지각·조퇴로 빈 대진을 빡겜 신청자 대타로 메운다
+   · 지각: 체크한 앞쪽 경기만 대타로 바꾸고, 본인은 명단에 남아 나중 경기는 그대로 뛴다.
+   · 조퇴: 남은 경기 전부를 대타로 바꾸고 본인은 퇴장(away) 처리한다.
+   · 대타 후보 = 빡겜 신청자 전체 (그 경기에 이미 있는 3명 · 퇴장 · 휴식은 제외)
+     고르는 순서: ① 연속 출전(앞·뒤 대기열 경기, 첫 경기면 지금 코트) 아닌 사람
+     ② 오늘 대타 횟수 적은 사람 ③ 다음 자기 경기가 멀리 있는 사람
+     ④ 총 게임 수(누적+대기열+이번 대타) 적은 사람 ⑤ 동률은 랜덤.
+   ===================================================================== */
+function queueHasPlayer(qIdx, pid){
+  var q = state.queue[qIdx];
+  return !!q && q.teamA.concat(q.teamB).indexOf(pid) >= 0;
+}
+function queueGamesOf(pid){
+  var out = [];
+  for (var i=0;i<state.queue.length;i++) if (queueHasPlayer(i, pid)) out.push(i);
+  return out;
+}
+function onCourtNow(pid){
+  return state.courts.some(function(m){ return m && m.teamA.concat(m.teamB).indexOf(pid) >= 0; });
+}
+/* 대기열에 경기가 남아 있는 선수 = 지각·조퇴 처리 대상 */
+function subTargets(){
+  var seen = {}, out = [];
+  state.queue.forEach(function(q){
+    q.teamA.concat(q.teamB).forEach(function(id){
+      if (seen[id] || !P(id)) return;
+      seen[id] = 1; out.push(P(id));
+    });
+  });
+  return out.sort(function(a,b){ return String(a.name).localeCompare(String(b.name), 'ko'); });
+}
+/* 한 경기의 대타 후보를 우선순위대로 정렬해 돌려준다 */
+function subCandidateRows(qIdx, targetId, used){
+  var q = state.queue[qIdx];
+  if (!q) return [];
+  used = used || {};
+  var inGame = q.teamA.concat(q.teamB);
+  var prev = qIdx > 0 ? state.queue[qIdx-1] : null;
+  var next = qIdx + 1 < state.queue.length ? state.queue[qIdx+1] : null;
+  var rows = [];
+  state.players.forEach(function(p){
+    if (p.id === targetId) return;             // 대상 선수 본인 제외
+    if (inGame.indexOf(p.id) >= 0) return;      // 그 경기에 이미 들어 있는 3명 제외
+    if (p.status === 'away' || p.status === 'rest') return;   // 퇴장·휴식 제외
+    if (p.intensity !== '빡겜') return;         // 빡겜 신청자만 대타 후보
+    var adj = 0;
+    if (prev && prev.teamA.concat(prev.teamB).indexOf(p.id) >= 0) adj = 1;
+    if (next && next.teamA.concat(next.teamB).indexOf(p.id) >= 0) adj = 1;
+    if (qIdx === 0 && onCourtNow(p.id)) adj = 1;   // 바로 다음 경기면 지금 코트에 있는 사람 제외
+    var gap = 999, queued = 0;
+    for (var j=0;j<state.queue.length;j++){
+      if (!queueHasPlayer(j, p.id)) continue;
+      queued++;
+      if (j > qIdx && gap === 999) gap = j - qIdx;   // 다음 자기 경기까지의 거리(없으면 999)
+    }
+    var extra = used[p.id] || 0;
+    rows.push({
+      p: p, adj: adj,
+      sub: (parseInt(p.subCount, 10) || 0) + extra,
+      gap: gap,
+      total: (parseInt(p.games, 10) || 0) + queued + extra,
+      r: Math.random()
+    });
+  });
+  rows.sort(function(a,b){
+    if (a.adj !== b.adj) return a.adj - b.adj;
+    if (a.sub !== b.sub) return a.sub - b.sub;      // 오늘 대타 횟수 적은 사람 먼저
+    if (a.gap !== b.gap) return b.gap - a.gap;      // 다음 경기가 멀리 있는 사람 먼저
+    if (a.total !== b.total) return a.total - b.total;
+    return a.r - b.r;                                // 동률은 랜덤
+  });
+  return rows;
+}
+function subAutoPick(qIdx, targetId, used){
+  var rows = subCandidateRows(qIdx, targetId, used);
+  return rows.length ? rows[0].p : null;
+}
+
+function openSubModal(pid){
+  var targets = subTargets();
+  if (!targets.length){
+    toast('대기열에 경기가 없어 대타로 바꿀 자리가 없어요. 먼저 대진표를 대기열에 등록해 주세요.', {kind:'warn', ms:3400});
+    return;
+  }
+  var targetId = (pid && P(pid) && queueGamesOf(pid).length) ? pid : '';
+  if (pid && !targetId){
+    toast((P(pid) ? P(pid).name : '이 선수') + ' 님은 대기열에 남은 경기가 없어 대타로 바꿀 것이 없어요.', {kind:'warn', ms:3400});
+  }
+  var mode = 'late';        // late(지각) | leave(조퇴)
+  var checked = {};         // qIdx -> true
+  var plan = {};            // qIdx -> 대타 선수 id
+
+  var body = document.createElement('div');
+  var m = openModal({
+    title:'🔄 대타 처리',
+    sub:'지각·조퇴로 빈 대진을 <b>빡겜</b> 신청자 대타로 메웁니다.',
+    wide:true, body:body,
+    actions:[
+      { label:'🎲 다시 뽑기', kind:'', onClick:function(){ redraw(); paint(); } },
+      { label:'✅ 대타 확정', kind:'primary', onClick:function(close){ confirmPlan(close); } }
+    ]
+  });
+  m.box.classList.add('subx');
+  var okBtn = m.foot ? m.foot.querySelectorAll('button')[1] : null;
+
+  function checkedList(){
+    return queueGamesOf(targetId).filter(function(qi){ return checked[qi]; });
+  }
+  function redraw(){
+    plan = {};
+    var used = {};
+    checkedList().forEach(function(qi){
+      var pick = subAutoPick(qi, targetId, used);
+      plan[qi] = pick ? pick.id : '';
+      if (pick) used[pick.id] = (used[pick.id] || 0) + 1;
+    });
+  }
+  function syncOK(){
+    if (!okBtn) return;
+    okBtn.disabled = !checkedList().filter(function(qi){ return plan[qi]; }).length;
+  }
+  function setMode(md){
+    mode = md;
+    checked = {};
+    var gs = queueGamesOf(targetId);
+    if (mode === 'leave') gs.forEach(function(qi){ checked[qi] = 1; });   // 조퇴 = 남은 경기 전부
+    else if (gs.length) checked[gs[0]] = 1;                                // 지각 = 앞 경기부터
+    redraw(); paint();
+  }
+  function setTarget(id){
+    targetId = id || '';
+    checked = {}; plan = {};
+    if (!targetId){ paint(); return; }
+    setMode(mode);
+  }
+  function toggleQ(qi){
+    if (checked[qi]) delete checked[qi]; else checked[qi] = 1;
+    redraw(); paint();
+  }
+
+  function paint(){
+    var p = P(targetId);
+    var html = '<div class="subrow"><label for="subTarget">대상 선수</label>' +
+      '<select id="subTarget" data-subtarget="1">' +
+        '<option value=""' + (targetId ? '' : ' selected') + '>— 지각·조퇴한 선수를 고르세요 —</option>' +
+        targets.map(function(t){
+          return '<option value="' + t.id + '"' + (t.id === targetId ? ' selected' : '') + '>' +
+            esc(t.name) + ' · ' + (t.gender === 'M' ? '남' : '여') + ' · ' + esc(t.level) + ' ' + esc(t.intensity) +
+            ' · 대기열 ' + queueGamesOf(t.id).length + '경기' + (t.status === 'pending' ? ' · 출석 전' : '') + '</option>';
+        }).join('') +
+      '</select></div>';
+
+    if (!targetId){
+      html += '<p class="subnote">대기열에 경기가 남아 있는 선수를 고르면 그 선수의 경기가 아래에 나옵니다.<br>' +
+        '대기 명단 카드의 <b>⋯ → 🔄 대타 처리</b>로 열면 선수가 미리 골라집니다.</p>';
+      body.innerHTML = html; syncOK(); return;
+    }
+
+    var gs = queueGamesOf(targetId);
+    html += '<div class="submode" role="group" aria-label="처리 방식">' +
+      '<button type="button" data-md="late" class="' + (mode === 'late' ? 'on' : '') + '"><b>⏰ 지각</b><small>체크한 경기만 대타 · 본인은 계속</small></button>' +
+      '<button type="button" data-md="leave" class="' + (mode === 'leave' ? 'on' : '') + '"><b>🏃 조퇴</b><small>남은 경기 전부 + 자동 퇴장</small></button>' +
+      '</div>';
+
+    if (!gs.length){
+      html += '<p class="subnote">' + esc(p.name) + ' 님은 대기열에 남은 경기가 없어요.</p>';
+      body.innerHTML = html; syncOK(); return;
+    }
+
+    html += '<div class="subqh"><b>대타 넣을 경기</b><small>체크한 경기에서 ' + esc(p.name) + ' 님 자리를 대타가 대신 뜁니다</small></div>';
+    gs.forEach(function(qi){
+      var q = state.queue[qi];
+      var others = q.teamA.concat(q.teamB).filter(function(id){ return id !== targetId; })
+        .map(function(id){ return P(id) ? P(id).name : '?'; });
+      var tg = [];
+      var ti = q.teamA.indexOf(targetId);
+      var slotLbl = ti >= 0 ? ('A' + (ti + 1)) : (q.teamB.indexOf(targetId) >= 0 ? ('B' + (q.teamB.indexOf(targetId) + 1)) : '');
+      if (slotLbl) tg.push(slotLbl + ' 자리 대체');
+      if (q.event) tg.push('⚡이벤트');
+      if (!q.countGame) tg.push('게임수 제외');
+      var on = !!checked[qi];
+      var subId = plan[qi];
+      var sub = subId ? P(subId) : null;
+      html += '<div class="subq' + (on ? ' on' : '') + '" data-q="' + qi + '">' +
+        '<input type="checkbox" data-chk="' + qi + '"' + (on ? ' checked' : '') + ' aria-label="대기열 ' + (qi+1) + '번째 경기 대타">' +
+        '<span class="sqn">' + (qi+1) + '번</span>' +
+        '<span class="sqb"><span class="s1">' + esc(others.join(' · ')) + '</span>' +
+          '<span class="s2">' + esc(tg.join(' · ')) + '</span></span>';
+      if (on && sub){
+        var cand = subCandidateRows(qi, targetId, {}).slice(0, 14);
+        html += '<span class="sqpick">→ <b>' + esc(sub.name) + '</b></span>' +
+          '<select data-pick="' + qi + '" aria-label="대기열 ' + (qi+1) + '번째 대타 바꾸기">' +
+            cand.map(function(r){
+              return '<option value="' + r.p.id + '"' + (r.p.id === subId ? ' selected' : '') + '>' + esc(r.p.name) + '</option>';
+            }).join('') +
+          '</select>';
+      } else if (on){
+        html += '<span class="sqpick" style="color:var(--red)">빡겜 대타 없음</span>';
+      }
+      html += '</div>';
+    });
+
+    var picks = checkedList().filter(function(qi){ return plan[qi]; });
+    var uniq = {};
+    picks.forEach(function(qi){ uniq[plan[qi]] = 1; });
+    var noPick = checkedList().filter(function(qi){ return !plan[qi]; });
+    html += '<div class="subsum">' +
+      '<span>대타 <b>' + picks.length + '</b>경기</span>' +
+      '<span>빡겜 <b>' + Object.keys(uniq).length + '</b>명이 나눠서</span>' +
+      (mode === 'leave'
+        ? '<span>' + esc(p.name) + ' 님은 <b>퇴장</b> 처리</span>'
+        : '<span>본인은 <b>계속</b> 뛸 수 있어요</span>') +
+      '</div>';
+    if (noPick.length){
+      html += '<p class="subnote warn">' + noPick.length + '경기는 빡겜 대타 후보가 없어 비워 뒀어요 — 빡겜 신청자를 확인해 주세요.</p>';
+    } else if (!picks.length){
+      html += '<p class="subnote warn">대타를 넣을 경기를 하나 이상 체크해 주세요.</p>';
+    }
+    body.innerHTML = html;
+    syncOK();
+  }
+
+  function confirmPlan(close){
+    var p = P(targetId);
+    var picks = checkedList().filter(function(qi){ return plan[qi]; });
+    if (!p || !picks.length){ toast('대상 선수와 대타를 넣을 경기를 골라 주세요.', {kind:'err'}); return; }
+    pushUndo();
+    var subs = {}, cnt = 0, names = [];
+    picks.forEach(function(qi){
+      var q = state.queue[qi], sub = P(plan[qi]);
+      if (!q || !sub) return;
+      var a = q.teamA.indexOf(targetId); if (a >= 0) q.teamA[a] = sub.id;
+      var b = q.teamB.indexOf(targetId); if (b >= 0) q.teamB[b] = sub.id;
+      sub.subCount = (parseInt(sub.subCount, 10) || 0) + 1;
+      if (!subs[sub.id]){ subs[sub.id] = 1; names.push(sub.name); }
+      cnt++;
+    });
+    var out = false;
+    if (mode === 'leave'){ p.status = 'away'; out = true; }   // 조퇴 — 자동 퇴장
+    close();
+    save(); render();
+    toast('대타 처리 완료 — ' + cnt + '경기 · 빡겜 ' + names.length + '명(' + names.slice(0, 3).join(', ') +
+      (names.length > 3 ? ' 외' : '') + ')' + (out ? ' · ' + p.name + ' 님은 퇴장' : ' · ' + p.name + ' 님은 계속'), {kind:'ok', ms:5200});
+  }
+
+  body.addEventListener('change', function(e){
+    var sel = e.target.closest('[data-subtarget]');
+    if (sel){ setTarget(sel.value); return; }
+    var chk = e.target.closest('input[data-chk]');
+    if (chk){ toggleQ(parseInt(chk.dataset.chk, 10)); return; }
+    var pick = e.target.closest('select[data-pick]');
+    if (pick){
+      plan[parseInt(pick.dataset.pick, 10)] = pick.value;   // 손으로 다른 빡겜 후보로 바꾸기
+      paint();
+    }
+  });
+  body.addEventListener('click', function(e){
+    var md = e.target.closest('[data-md]');
+    if (md){ setMode(md.dataset.md); return; }
+    if (e.target.closest('select') || e.target.closest('input')) return;
+    var row = e.target.closest('.subq');
+    if (row) toggleQ(parseInt(row.dataset.q, 10));
+  });
+
+  paint();
 }
 
 /* ------------------------------ 이벤트 모드 ------------------------------ */
@@ -6815,6 +7144,7 @@ function openMoreMenu(){
       '<button class="btn" data-mo="endMeeting" style="justify-content:flex-start;border:2px solid var(--red);background:var(--redL);color:var(--red);font-weight:800;font-size:13px;padding:11px 12px">🧹 모임 종료 · 명단 전체 비우기 <small style="font-weight:700;color:var(--red)">(명단·기록 삭제)</small></button>' +
       '<div style="border-top:1px solid var(--line2);margin:1px 0 2px"></div>' +
       '<label class="swrow" for="swAutoFill"><span class="sw-t">🎯 코트가 비면 대기열 자동 채우기<small>코트가 비어 있을 때 대기열을 6경기까지 미리 만들어 둡니다</small></span><input type="checkbox" id="swAutoFill"><span class="sw-u" aria-hidden="true"></span></label>' +
+      '<button class="btn" data-mo="sub" style="justify-content:flex-start;border-color:var(--greenB);font-weight:800">🔄 대타 처리 <small style="font-weight:600;color:var(--greenD)">(지각·조퇴 빈 자리를 빡겜 대타로)</small></button>' +
       '<button class="btn" data-mo="courts" style="justify-content:flex-start;border-color:var(--greenB)">🏟️ 코트 수 설정 <small style="font-weight:700;color:var(--greenD)">(현재 ' + state.courtCount + '면 · 1~12면)</small></button>' +
       '<button class="btn" data-mo="testfill" style="justify-content:flex-start">🧪 테스트 인원 넣기 <small style="font-weight:600;color:var(--ink3)">(코트×10명 = ' + brkTestCount() + '명)</small></button>' +
       '<button class="btn" data-mo="testclear" style="justify-content:flex-start">🧹 테스트 인원만 비우기 <small style="font-weight:600;color:var(--ink3)">(실제 참가자는 유지)</small></button>' +
@@ -6851,6 +7181,7 @@ function openMoreMenu(){
     var act = b.dataset.mo;
     m.close();
     if (act === 'courts'){ openCourtPicker($('#btnCourt')); return; }
+    if (act === 'sub'){ openSubModal(); return; }
     if (act === 'testfill'){ openTestPlayers(); return; }
     if (act === 'testclear'){ brkClearTest(); return; }
     if (act === 'survey'){ openSurveyLink(); return; }
@@ -7028,6 +7359,10 @@ function openHelp(){
       '<ul><li>실제 코트 번호와 보드의 번호가 다를 때, 경기 중인 코트의 <b>코트 N 옆 [⇄ 이동]</b>을 누르세요.</li>' +
       '<li><b>비어 있는 코트</b>를 고르면 그 경기를 그대로 옮기고, <b>경기 중인 코트</b>를 고르면 <b>두 경기를 서로 맞바꿉니다.</b> 경과 시간은 이어집니다.</li>' +
       '<li>옮긴 뒤 <b>⋯ → ↩ 되돌리기</b>로 되돌릴 수 있어요.</li></ul>' +
+      '<b>⑥-3 대타 처리 🔄</b>' +
+      '<ul><li>지각·조퇴한 사람이 생기면 위쪽 <b>⋯ → 🔄 대타 처리</b>, 또는 선수 카드 <b>⋯ → 🔄 대타 처리</b>를 누르세요.</li>' +
+      '<li><b>⏰ 지각</b>은 체크한 앞 경기만 대타로 바꾸고 본인은 나중 경기를 그대로 뛰고, <b>🚪 조퇴</b>는 남은 경기 전부를 대타로 바꾸고 본인을 퇴장 처리합니다.</li>' +
+      '<li>대타는 <b>빡겜</b> 신청자 중에서 <b>연속 출전을 피하고 오늘 대타 횟수가 적은 사람</b>부터 골고루 들어갑니다(다음 자기 경기가 먼 사람 우선). 마음에 안 들면 <b>🎲 다시 뽑기</b>, 특정 경기만 <b>다른 사람</b>으로 바꿀 수도 있어요.</li></ul>' +
       '<b>⑦ 음성 안내 · 코트 반짝임</b>' +
       '<ul><li>코트에 선수가 들어갈 때 <b>“3번 코트, 김민수 박성호 대 이재훈 정대현 입장하세요”</b>처럼 읽어 줍니다.</li>' +
       '<li>위쪽 <b>[🔊 음성]</b>을 누르면 끄고 켤 수 있어요(끈 상태는 이 기기에 저장).</li>' +

@@ -428,9 +428,10 @@ h1,p{margin:0}
     <div class="q">
       <span class="ql" id="lbStrength">4. 희망 운동 강도 <em>*필수</em></span>
       <div class="pick g2 strength" role="group" aria-labelledby="lbStrength">
-        <button type="button" class="opt" data-group="intensity" data-val="빡시게 빡겜" aria-pressed="false"><span class="em" aria-hidden="true">🔥</span>빡시게 빡겜</button>
-        <button type="button" class="opt" data-group="intensity" data-val="슬렁슬렁 즐겜" aria-pressed="false"><span class="em" aria-hidden="true">😊</span>슬렁슬렁 즐겜</button>
+        <button type="button" class="opt" data-group="intensity" data-val="빡시게 빡겜" aria-pressed="false"><span class="em" aria-hidden="true">🔥</span>빡겜 (대타 기용)</button>
+        <button type="button" class="opt" data-group="intensity" data-val="슬렁슬렁 즐겜" aria-pressed="false"><span class="em" aria-hidden="true">😊</span>즐겜</button>
       </div>
+      <p class="hint">※ 빡겜 선택 시 지각·조퇴로 빈 자리가 생기면 대타로 돌아가며 투입될 수 있어요.</p>
     </div>
 
     <div class="sep-pill"><span>⚙️ 추가 선택 항목</span></div>
@@ -805,7 +806,8 @@ function showDone(rec){
   $('#ncName').textContent = display;
   $('#ncLevel').textContent = rec.level;
   var ni = $('#ncInt');
-  ni.textContent = rec.intensity;
+  var intLabel = String(rec.intensity).indexOf('빡') === 0 ? '🔥 빡겜 (대타 기용)' : '😊 즐겜';
+  ni.textContent = intLabel;
   ni.className = 'tg ' + (rec.intensity.indexOf('빡') === 0 ? 'hard' : 'fun');
   $('#ncCard').className = 'namecard' + (rec.gender === '여' ? ' female' : '');
   var dn = $('#dupNote');
@@ -816,7 +818,7 @@ function showDone(rec){
     ['전화번호 뒷 4자리', rec.phone4],
     ['성별', rec.gender === '여' ? '여자' : '남자'],
     ['급수', rec.level],
-    ['희망 운동 강도', rec.intensity],
+    ['희망 운동 강도', intLabel],
     ['회비', rec.dues || '미응답']
   ];
   if (rec.partner) rows.push(['희망 파트너', rec.partner]);
