@@ -5898,7 +5898,7 @@ function openSubModal(pid){
       '<span>대타 <b>' + picks.length + '</b>경기</span>' +
       '<span>빡겜 <b>' + Object.keys(uniq).length + '</b>명이 나눠서</span>' +
       (mode === 'leave'
-        ? '<span>' + esc(p.name) + ' 님은 <b>퇴장</b> 처리</span>'
+        ? (picks.length ? '<span>' + esc(p.name) + ' 님은 <b>퇴장</b> 처리</span>' : '')
         : '<span>본인은 <b>계속</b> 뛸 수 있어요</span>') +
       '</div>';
     if (noPick.length){
