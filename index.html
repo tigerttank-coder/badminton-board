@@ -265,6 +265,7 @@ h1,h2,h3,p{margin:0}
 .subq .sqb .s2{font-size:11.5px; font-weight:800; color:var(--ink3); letter-spacing:-.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .subq .sqpick{flex:0 0 auto; font-size:13px; font-weight:900; color:var(--greenD); white-space:nowrap}
 .subq .sqpick b{font-size:15.5px; letter-spacing:-.4px}
+.subq .sqpick .from{color:var(--ink3); font-weight:800; font-size:13px}
 .subq select{flex:0 1 auto; max-width:124px; min-height:38px; font-family:inherit; font-size:13px; font-weight:800;
   color:var(--ink); background:var(--panel); border:1.5px solid var(--line); border-radius:9px; padding:0 5px}
 .subnote{font-size:12.5px; font-weight:800; color:var(--ink3); line-height:1.6; margin:2px 0 0; word-break:keep-all}
@@ -284,6 +285,7 @@ h1,h2,h3,p{margin:0}
   .subq .sqn{min-width:34px; font-size:12.5px}
   .subq .sqb .s1{font-size:14px}
   .subq select{max-width:96px}
+  .subq .sqpick .from{display:none}
 }
 @media (prefers-color-scheme: dark){
   .cmove{background:var(--panel); border-color:#2c4058; color:#7dd3fc}
@@ -5876,7 +5878,7 @@ function openSubModal(pid){
           '<span class="s2">' + esc(tg.join(' · ')) + '</span></span>';
       if (on && sub){
         var cand = subCandidateRows(qi, targetId, {}).slice(0, 14);
-        html += '<span class="sqpick">→ <b>' + esc(sub.name) + '</b></span>' +
+        html += '<span class="sqpick"><span class="from">' + esc(p.name) + '</span> → <b>' + esc(sub.name) + '</b></span>' +
           '<select data-pick="' + qi + '" aria-label="대기열 ' + (qi+1) + '번째 대타 바꾸기">' +
             cand.map(function(r){
               return '<option value="' + r.p.id + '"' + (r.p.id === subId ? ' selected' : '') + '>' + esc(r.p.name) + '</option>';
