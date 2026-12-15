@@ -2680,7 +2680,7 @@ function openBracketModal(){
       '<small>↑ ↓ 로 순서를 바꾸고, − + 로 게임 수를 정해요 (기본 각 2게임 · 0이면 그 모드는 빼요)</small></div>' +
     '<div id="brkModeList"></div>' +
     '<div class="brkplan" id="brkPlanNote"></div>' +
-    '<div class="brkacts">' +
+    '<div class="brkacts" id="brkActs">' +
       '<button class="btn primary" id="brkMake" type="button">대진표 만들기</button>' +
       '<button class="btn" id="brkReroll" type="button">🔄 다시 짜기</button>' +
       '<button class="btn" id="brkDl" type="button">📥 대진표 이미지 다운로드</button>' +
@@ -2864,7 +2864,10 @@ function openBracketModal(){
     setTimeout(function(){
       try {
         var bodyEl = wrap.closest('.mbody');
-        if (bodyEl) bodyEl.scrollTop = Math.max(0, wrap.offsetTop - bodyEl.offsetTop - 6);
+        var anchor = $('#brkActs', body) || wrap;
+        if (!bodyEl) return;
+        var r1 = anchor.getBoundingClientRect(), r2 = bodyEl.getBoundingClientRect();
+        bodyEl.scrollTop = bodyEl.scrollTop + (r1.top - r2.top) - 6;
       } catch(e){}
     }, 30);
     var st = cur.stats, parts = [];
@@ -4236,6 +4239,9 @@ function brkPolish(slots, T, C, mode, deadline){
 }
 
 /* ------------------------------ 대진표 만들기 ------------------------------ */
+/* (참고) 아래 brkBuild 는 v40까지 쓰던 '한 가지 방식 + 혼복 비율' 대진표 엔진입니다.
+   v45 화면은 brkBuildSeq(3모드 조합)를 쓰므로 brkBuild·brkPlan·brkLayout·brkSeats 는
+   화면에서 부르지 않습니다. 단짝 경기를 만드는 자동 매칭(runAutoMatch)은 이와 무관합니다. */
 /* 동반자 다양성 보충 — 새 사람을 만날 수 있게 시간을 맞바꾼다(연속 출전은 그대로 0) */
 function brkSeatDiversify(seats, T, deadline){
   brkRebuildAt(seats, T);
