@@ -229,12 +229,12 @@ h1,h2,h3,p{margin:0}
 .mvitem.swap{border-color:var(--purpleB); background:var(--purpleL)}
 .mvitem.swap .mvs{color:var(--purple)}
 /* ---------- 🔄 대타 처리 창(v48) — 태블릿에서 손으로 누르기 좋게 넓고 크게 ---------- */
-.modal.subx{max-width:760px; max-height:93dvh}
+.modal.subx{max-width:760px; max-height:88vh; max-height:calc(100dvh - 32px)}
 .modal.subx .mhead{padding:15px 19px 11px}
 .modal.subx .mhead h2{font-size:21px; letter-spacing:-.7px; padding-right:42px}
 .modal.subx .mhead p{font-size:13px; margin-top:4px; line-height:1.55}
 .modal.subx .mx{width:38px; height:38px; border-radius:11px; font-size:17px; right:13px; top:12px}
-.modal.subx .mbody{padding:14px 19px 8px; font-size:14px}
+.modal.subx .mbody{padding:14px 19px 10px; font-size:14px; flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch}
 .modal.subx .mfoot{padding:10px 19px calc(15px + env(safe-area-inset-bottom)); gap:9px}
 .modal.subx .mfoot .btn{flex:1 1 auto; justify-content:center; font-size:16.5px; font-weight:900; padding:15px 16px; min-height:56px; border-radius:13px}
 .modal.subx .mfoot .btn.primary{flex:1.3 1 auto; font-size:17.5px}
@@ -252,16 +252,25 @@ h1,h2,h3,p{margin:0}
 .bigselbtn.has .bsc{color:var(--greenD)}
 .bigselbtn.open,.bigselbtn:focus-visible,.bigpickbtn.open,.bigpickbtn:focus-visible{
   outline:none; border-color:var(--green); box-shadow:0 0 0 3px rgba(2,132,199,.20)}
-/* 펼친 선택 목록 — 이름 20px·굵기 800, 줄 높이 56px 이상 */
-.biglist{display:flex; flex-direction:column; gap:7px; margin:-4px 0 12px; padding:9px; border-radius:14px;
-  background:var(--panel2); border:2px solid var(--line); max-height:46vh; overflow-y:auto; -webkit-overflow-scrolling:touch}
-.biglist.inrow{margin:-2px 0 9px}
-.bigopt{display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 9px; width:100%; min-height:56px; padding:11px 14px;
+/* 펼친 선택 목록(v51) — 대상 선수는 이름만 3열(폰 2열) 그리드, 경기별 대타는 이름+정보 1줄 */
+.biglist{display:flex; flex-direction:column; gap:7px; margin:-4px 0 12px; padding:8px; border-radius:14px;
+  background:var(--panel2); border:2px solid var(--line); max-height:min(40vh,340px); overflow-y:auto; -webkit-overflow-scrolling:touch;
+  scroll-margin-block:10px} /* 펼칠 때 아래 버튼에 바싹 붙지 않게 */
+.biglist.pickgrid{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; max-height:min(44vh,360px)}
+.biglist.inrow{margin:-2px 0 9px; max-height:min(36vh,300px)}
+/* 목록 카드 — flex 목록 안에서도 절대 줄어들지 않게 flex:0 0 auto, 높이는 내용에 맞춤 */
+.bigopt{flex:0 0 auto; box-sizing:border-box; width:100%; height:auto; min-height:52px; padding:10px 14px;
   font-family:inherit; text-align:left; color:#0f172a; background:var(--panel); border:2px solid var(--line);
-  border-radius:12px; cursor:pointer}
-.bigopt b{font-size:20px; font-weight:800; letter-spacing:-.5px; flex:0 0 auto}
-.bigopt i{flex:0 0 auto; font-style:normal; font-size:13px; font-weight:800; color:var(--amber); font-variant-numeric:tabular-nums}
-.bigopt small{flex:1 1 100%; font-size:14px; font-weight:800; color:var(--ink2); letter-spacing:-.2px; line-height:1.45}
+  border-radius:12px; cursor:pointer; line-height:1.35}
+/* 대상 선수 — 이름만 크게, 가운데 정렬 (2·3열 그리드) */
+.bigopt.nmonly{display:flex; align-items:center; justify-content:center; min-height:54px; padding:12px 10px; text-align:center}
+.bigopt.nmonly b{max-width:100%; font-size:19px; font-weight:800; letter-spacing:-.4px; line-height:1.3;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+/* 경기별 대타 후보 — 이름 왼쪽 · 필요 정보 오른쪽 한 줄 */
+.bigopt.rowopt{display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:8px}
+.bigopt.rowopt b{flex:0 0 auto; font-size:19px; font-weight:800; letter-spacing:-.5px; line-height:1.3; white-space:nowrap}
+.bigopt.rowopt small{flex:0 1 auto; margin-left:auto; min-width:0; font-size:13.5px; font-weight:800; color:var(--ink2);
+  letter-spacing:-.2px; line-height:1.35; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .bigopt.on{border-color:var(--green); background:var(--greenL); box-shadow:inset 0 0 0 1px var(--green)}
 .bigopt.on b{color:var(--greenD)}
 .bigopt:active{transform:translateY(1px)}
@@ -342,10 +351,15 @@ h1,h2,h3,p{margin:0}
   .subrow{flex-direction:column; align-items:stretch; gap:7px}
   .subrow .sublbl{font-size:18px}
   .bigselbtn{width:100%; flex:1 1 auto; min-height:64px; padding:0 13px; font-size:19px}
-  .biglist{max-height:52vh; padding:7px; gap:6px}
-  .bigopt{padding:10px 12px; min-height:54px}
-  .bigopt b{font-size:19px}
-  .bigopt small{font-size:13px}
+  .biglist{max-height:min(38vh,300px); padding:7px; gap:6px}
+  .biglist.pickgrid{grid-template-columns:repeat(2, minmax(0,1fr)); gap:7px; max-height:min(44vh,340px)}
+  .biglist.inrow{max-height:min(34vh,270px)}
+  .bigopt{min-height:52px; padding:10px 12px}
+  .bigopt.nmonly{min-height:52px; padding:12px 8px}
+  .bigopt.nmonly b{font-size:18px}
+  .bigopt.rowopt{gap:7px}
+  .bigopt.rowopt b{font-size:18px}
+  .bigopt.rowopt small{font-size:13px}
   .bigpickbtn{min-height:50px; padding:0 11px; font-size:17px}
   .subcb .schip{font-size:14.5px; padding:4px 8px}
   .subcb .schip b{font-size:15.5px}
@@ -754,7 +768,7 @@ body.autoq .qcard .qact{display:none}
 .mhead p{font-size:11.5px; color:var(--ink2); margin-top:3px; line-height:1.5; font-weight:600}
 .mx{position:absolute; right:10px; top:10px; width:26px; height:26px; border:0; border-radius:8px; background:var(--panel2); color:var(--ink2); font-size:13px; cursor:pointer}
 .mx:hover{background:var(--line2)}
-.mbody{padding:13px 16px; overflow:auto; min-height:0; font-size:13px}
+.mbody{padding:13px 16px; overflow:auto; min-height:0; flex:1 1 auto; font-size:13px}
 .mfoot{display:flex; gap:7px; justify-content:flex-end; padding:10px 16px calc(14px + env(safe-area-inset-bottom)); border-top:1px solid var(--line2); flex:0 0 auto; flex-wrap:wrap}
 .note{font-size:12.5px; line-height:1.65; color:var(--ink2); font-weight:600}
 .note b{color:var(--ink)}
@@ -5990,15 +6004,12 @@ function openSubModal(pid){
         '<span class="bsc">' + (tOpen ? '▲' : '▼') + '</span>' +
       '</button></div>';
     if (tOpen){
-      html += '<div class="biglist" role="listbox" aria-label="대상 선수 고르기">' +
+      html += '<div class="biglist pickgrid" role="listbox" aria-label="대상 선수 고르기">' +
         targets.map(function(t){
-          var sn = parseInt(t.subCount, 10) || 0;
-          var meta = (t.gender === 'M' ? '남' : '여') + ' · ' + esc(t.level) + ' · ' + esc(t.intensity) +
-            ' · 대기열 ' + queueGamesOf(t.id).length + '경기' + (t.status === 'pending' ? ' · 출석 전' : '');
-          return '<button type="button" class="bigopt' + (t.id === targetId ? ' on' : '') + '" data-bigopt="' + t.id + '"' +
+          /* v51 — 지각한 사람을 고르는 자리라 이름만 크게. 몇 경기 남았는지·급수는 고르는 데 필요 없다 */
+          return '<button type="button" class="bigopt nmonly' + (t.id === targetId ? ' on' : '') + '" data-bigopt="' + t.id + '"' +
             ' data-scope="target" role="option" aria-selected="' + (t.id === targetId ? 'true' : 'false') + '">' +
-            '<b>' + esc(t.name) + '</b>' + (sn > 0 ? '<i>오늘 대타 ' + sn + '회</i>' : '') +
-            '<small>' + meta + '</small></button>';
+            '<b>' + esc(t.name) + '</b></button>';
         }).join('') +
       '</div>';
     }
@@ -6056,12 +6067,12 @@ function openSubModal(pid){
         html += '<div class="biglist inrow" role="listbox" aria-label="대기열 ' + (qi+1) + '번째 대타 고르기">' +
           (cand.length ? cand.map(function(r){
             var n = parseInt(r.p.subCount, 10) || 0;
-            var meta = (r.p.gender === 'M' ? '남' : '여') + ' · ' + esc(r.p.level) +
-              ' · ' + (r.gap === 999 ? '다음 경기 없음' : '다음 경기 ' + r.gap + '경기 뒤');
-            return '<button type="button" class="bigopt' + (r.p.id === subId ? ' on' : '') + '" data-bigopt="' + r.p.id + '"' +
+            /* 대타를 고르는 데 필요한 정보만 오른쪽 한 줄로 — 성별·급수·오늘 대타·다음 자기 경기 거리 */
+            var meta = (r.p.gender === 'M' ? '남' : '여') + ' · ' + esc(r.p.level) + ' · 대타 ' + n + '회' +
+              ' · ' + (r.gap === 999 ? '다음 경기 없음' : r.gap + '경기 뒤');
+            return '<button type="button" class="bigopt rowopt' + (r.p.id === subId ? ' on' : '') + '" data-bigopt="' + r.p.id + '"' +
               ' data-scope="' + qi + '" role="option" aria-selected="' + (r.p.id === subId ? 'true' : 'false') + '">' +
-              '<b>' + esc(r.p.name) + '</b>' + (n > 0 ? '<i>오늘 대타 ' + n + '회</i>' : '') +
-              '<small>' + meta + '</small></button>';
+              '<b>' + esc(r.p.name) + '</b><small>' + meta + '</small></button>';
           }).join('') : '<span class="bigempty">이 경기에 넣을 <b>빡겜</b> 대타 후보가 없어요.</span>') +
         '</div>';
       }
