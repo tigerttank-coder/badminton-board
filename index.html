@@ -250,14 +250,13 @@ h1,h2,h3,p{margin:0}
 .bigselbtn .bsc{flex:0 0 auto; font-size:16px; font-weight:800; color:#475569}
 .bigselbtn.has{border-color:var(--green); color:var(--greenD)}
 .bigselbtn.has .bsc{color:var(--greenD)}
-.bigselbtn.open,.bigselbtn:focus-visible,.bigpickbtn.open,.bigpickbtn:focus-visible{
+.bigselbtn.open,.bigselbtn:focus-visible{
   outline:none; border-color:var(--green); box-shadow:0 0 0 3px rgba(2,132,199,.20)}
-/* 펼친 선택 목록(v51) — 대상 선수는 이름만 3열(폰 2열) 그리드, 경기별 대타는 이름+정보 1줄 */
+/* 펼친 선택 목록(v51) — 대상 선수는 이름만 3열(폰 2열) 그리드 */
 .biglist{display:flex; flex-direction:column; gap:7px; margin:-4px 0 12px; padding:8px; border-radius:14px;
   background:var(--panel2); border:2px solid var(--line); max-height:min(40vh,340px); overflow-y:auto; -webkit-overflow-scrolling:touch;
   scroll-margin-block:10px} /* 펼칠 때 아래 버튼에 바싹 붙지 않게 */
 .biglist.pickgrid{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; max-height:min(44vh,360px)}
-.biglist.inrow{margin:-2px 0 9px; max-height:min(36vh,300px)}
 /* 목록이 더 남아 있을 때 아래쪽을 흐리게 — 잘린 카드가 아니라 '더 있음'으로 보이게 */
 .biglist.fade{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),rgba(0,0,0,.35) 100%);
   mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),rgba(0,0,0,.35) 100%)}
@@ -269,22 +268,20 @@ h1,h2,h3,p{margin:0}
 .bigopt.nmonly{display:flex; align-items:center; justify-content:center; min-height:54px; padding:12px 10px; text-align:center}
 .bigopt.nmonly b{max-width:100%; font-size:19px; font-weight:800; letter-spacing:-.4px; line-height:1.3;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-/* 경기별 대타 후보 — 이름 왼쪽 · 필요 정보 오른쪽 한 줄 */
-.bigopt.rowopt{display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:8px}
-.bigopt.rowopt b{flex:0 0 auto; font-size:19px; font-weight:800; letter-spacing:-.5px; line-height:1.3; white-space:nowrap}
-.bigopt.rowopt small{flex:0 1 auto; margin-left:auto; min-width:0; font-size:13.5px; font-weight:800; color:var(--ink2);
-  letter-spacing:-.2px; line-height:1.35; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+/* 경기별 대타 후보 목록·고르기 버튼은 v54에서 없앴다 — 대타는 자동 배정 */
 .bigopt.on{border-color:var(--green); background:var(--greenL); box-shadow:inset 0 0 0 1px var(--green)}
 .bigopt.on b{color:var(--greenD)}
 .bigopt:active{transform:translateY(1px)}
 .biglist .bigempty{display:block; font-size:15px; font-weight:800; color:var(--red); padding:9px 5px; line-height:1.5}
-/* 경기 오른쪽 — 대타 이름을 누르면 후보 목록이 펼쳐지는 큰 버튼 */
-.bigpickbtn{flex:0 0 auto; display:inline-flex; align-items:center; gap:7px; min-height:52px; padding:0 13px;
-  font-family:inherit; font-size:18px; font-weight:800; letter-spacing:-.4px; color:#0f172a;
-  background:var(--panel); border:2.5px solid #94a3b8; border-radius:12px; cursor:pointer}
-.bigpickbtn b{font-weight:800}
-.bigpickbtn .bsc{font-size:13px; font-weight:800; color:var(--ink2)}
-.bigpickbtn.on{border-color:var(--green); background:var(--greenL); color:var(--greenD)}
+/* 경기 오른쪽 — 자동 배정된 대타를 '대상 → 대타' 큰 읽기 전용 배지로 (v54) */
+.subq .sqto{flex:0 0 auto; margin-left:auto; display:inline-flex; align-items:center; gap:7px; max-width:100%;
+  padding:6px 12px; border-radius:10px; background:var(--greenL); border:2px solid var(--green);
+  font-size:16px; font-weight:900; letter-spacing:-.4px; color:var(--greenD); white-space:nowrap}
+.subq .sqto .from{max-width:9em; font-size:14px; font-weight:900; color:var(--ink2); overflow:hidden; text-overflow:ellipsis}
+.subq .sqto .arw{font-size:13px; font-weight:800; color:var(--ink3)}
+.subq .sqto b{max-width:11em; font-size:19px; font-weight:900; letter-spacing:-.5px; color:var(--greenD);
+  overflow:hidden; text-overflow:ellipsis}
+.subq .sqto.none{background:var(--redL); border-color:var(--red); color:var(--red); font-size:14px; font-weight:900}
 /* 오늘 대타·휴식·퇴장 처리 내역 — 흐릿하지 않게 진하게 (v49) */
 .subtally{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 0 11px; padding:9px 11px; border-radius:12px;
   background:var(--panel2); border:1.5px solid var(--line)}
@@ -318,7 +315,7 @@ h1,h2,h3,p{margin:0}
 .subqh{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin:2px 0 8px}
 .subqh b{font-size:15.5px; font-weight:900; color:var(--ink); letter-spacing:-.4px}
 .subqh small{font-size:11.5px; font-weight:800; color:var(--ink3); letter-spacing:-.2px}
-.subq{display:flex; align-items:center; gap:9px; min-width:0; padding:9px 11px; margin-bottom:7px;
+.subq{display:flex; flex-wrap:wrap; align-items:center; gap:9px; min-width:0; padding:9px 11px; margin-bottom:7px;
   border:1.5px solid var(--line); border-radius:13px; background:var(--panel); cursor:pointer; transition:border-color .12s, background .12s}
 .subq.on{border-color:var(--green); background:var(--greenL)}
 .subq input[type=checkbox]{flex:0 0 auto; width:24px; height:24px; margin:0; accent-color:var(--green); cursor:pointer}
@@ -328,10 +325,6 @@ h1,h2,h3,p{margin:0}
 .subq .sqb .s1{font-size:15px; font-weight:900; color:var(--ink); letter-spacing:-.4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .subq .sqb .s2{font-size:12.5px; font-weight:800; color:var(--ink2); letter-spacing:-.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .subq.on .sqb .s2{color:var(--greenD)}
-.subq .sqpick{flex:0 0 auto; font-size:16px; font-weight:900; color:var(--greenD); white-space:nowrap}
-.subq .sqpick b{font-size:18px; font-weight:900; letter-spacing:-.4px}
-.subq .sqpick .from{color:var(--ink2); font-weight:900; font-size:15px}
-.subq .sqpick .arw{color:var(--ink3); font-weight:800; margin-left:5px}
 .subnote{font-size:14px; font-weight:800; color:var(--ink2); line-height:1.6; margin:2px 0 0; word-break:keep-all}
 .subnote.warn{color:var(--red)}
 .subsum{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:11px 0 4px; padding:11px 13px; border-radius:13px;
@@ -347,32 +340,29 @@ h1,h2,h3,p{margin:0}
   .submode button small{font-size:10.5px}
   .subq{padding:8px 9px; gap:7px}
   .subq .sqn{min-width:34px; font-size:12.5px}
+  .subq .sqb{flex:1 1 auto}
   .subq .sqb .s1{font-size:14px}
-  .subq .sqpick{font-size:14px}
-  .subq .sqpick b{font-size:15.5px}
+  /* 폰에서는 '대상 → 대타' 배지를 한 줄 전체 폭으로 내려 이름을 또렷하게 */
+  .subq .sqto{flex:1 0 100%; margin-left:0; justify-content:center; padding:5px 10px; gap:6px}
+  .subq .sqto .from{font-size:13px; max-width:8.5em}
+  .subq .sqto b{font-size:18px; max-width:9.5em}
+  .subq .sqto.none{justify-content:center; font-size:13.5px}
   /* 폰에서는 대상 선수 고르기를 한 줄 전체로 + 글씨 19px 유지 — 이름·급수·대기열이 잘리지 않게 */
   .subrow{flex-direction:column; align-items:stretch; gap:7px}
   .subrow .sublbl{font-size:18px}
   .bigselbtn{width:100%; flex:1 1 auto; min-height:64px; padding:0 13px; font-size:19px}
   .biglist{max-height:min(38vh,300px); padding:7px; gap:6px}
   .biglist.pickgrid{grid-template-columns:repeat(2, minmax(0,1fr)); gap:7px; max-height:min(44vh,340px)}
-  .biglist.inrow{max-height:min(34vh,270px)}
   .bigopt{min-height:52px; padding:10px 12px}
   .bigopt.nmonly{min-height:52px; padding:12px 8px}
   .bigopt.nmonly b{font-size:18px}
-  .bigopt.rowopt{gap:7px}
-  .bigopt.rowopt b{font-size:18px}
-  .bigopt.rowopt small{font-size:13px}
-  .bigpickbtn{min-height:50px; padding:0 11px; font-size:17px}
   .subcb .schip{font-size:14.5px; padding:4px 8px}
   .subcb .schip b{font-size:15.5px}
-  /* 버튼에 대타 이름이 크게 나오니 폰에서는 '대상 →' 글자는 링크만 숨김 */
-  .subq .sqpick{display:none}
-  .subq .sqpick.none{display:inline}
+  /* 버튼에 대타 이름이 크게 나오니 폰에서는 '대상 →' 글자는 링크만 숨김 (v54: 배지 전체를 한 줄로 보여 준다) */
 }
 @media (prefers-color-scheme: dark){
-  .subrow .sublbl,.bigselbtn,.bigselbtn .bsc,.bigopt,.bigpickbtn{color:#e8eef9}
-  .bigselbtn,.bigpickbtn{border-color:#3b5473; box-shadow:none}
+  .subrow .sublbl,.bigselbtn,.bigselbtn .bsc,.bigopt{color:#e8eef9}
+  .bigselbtn{border-color:#3b5473; box-shadow:none}
   .bigopt{border-color:#2c4058}
   .biglist{border-color:#26364d}
 }
@@ -5885,7 +5875,52 @@ function subPoolHTML(){
   }
   return html + '</div></div>';
 }
-/* 한 경기의 대타 후보를 우선순위대로 정렬해 돌려준다 */
+/* 후보가 그 경기 3명과 오늘 이미 파트너·상대로 만난 횟수 (대기열 + 최근 끝난 경기) */
+function subRepeatScore(p, q, targetId){
+  var others = q.teamA.concat(q.teamB).filter(function(id){ return id !== targetId; });
+  if (!others.length) return 0;
+  var partnerRep = 0, oppRep = 0;
+  function tally(partnerIds, oppIds){
+    others.forEach(function(oid){
+      if (partnerIds.indexOf(oid) >= 0) partnerRep++;
+      else if (oppIds.indexOf(oid) >= 0) oppRep++;
+    });
+  }
+  state.queue.forEach(function(g){
+    var ids = g.teamA.concat(g.teamB);
+    if (ids.indexOf(p.id) < 0) return;
+    var sideA = g.teamA.indexOf(p.id) >= 0;
+    var mine = sideA ? g.teamA : g.teamB;
+    var opps = sideA ? g.teamB : g.teamA;
+    tally(mine.filter(function(id){ return id !== p.id; }), opps);
+  });
+  var rec = p.recent || [];
+  for (var i=0;i<rec.length;i++){
+    var r = rec[i] || {};
+    tally(r.partner ? [r.partner] : [], r.opps || []);
+  }
+  return partnerRep * 2 + oppRep;      // 같은 편으로 또 만나는 쪽을 더 세게 본다
+}
+/* 후보를 대상 자리에 넣었을 때의 성별 구성(남복·여복·혼복)과 두 팀 급수 차 */
+function subFitInfo(q, targetId, cand){
+  function swapped(team){ return team.map(function(id){ return id === targetId ? cand.id : id; }); }
+  var A = swapped(q.teamA), B = swapped(q.teamB);
+  function kind(team){
+    var gs = team.map(function(id){ var pp = P(id); return pp ? pp.gender : 'M'; });
+    if (gs.length !== 2) return '?';
+    return gs[0] === gs[1] ? gs[0] : 'X';        // M 남복 · F 여복 · X 혼복
+  }
+  function lv(team){ return team.reduce(function(s,id){ var pp = P(id); return s + (pp ? lvl(pp) : 1); }, 0); }
+  var kA = kind(A), kB = kind(B);
+  /* 0 = 두 팀 구성이 같은 결(남복·여복·혼복) · 1 = 한쪽만 혼복이라 어정쩡 · 2 = 성별이 깨짐 */
+  var gender = (kA === '?' || kB === '?') ? 2 : (kA === kB ? 0 : 1);
+  return { gender: gender, bal: Math.abs(lv(A) - lv(B)) };
+}
+
+/* 한 경기의 대타 후보를 우선순위대로 정렬해 돌려준다 (v54 — 완전 자동 배정 기준)
+   ① 연속 출전 회피(지금 코트·앞뒤 경기) → ② 오늘 뛴 양(총 게임수 + 대타 2배) 적은 순
+   → ③ 그 경기 3명과 파트너·상대로 겹친 횟수 적은 순 → ④ 성별 구성·급수 균형
+   → ⑤ 다음 자기 경기까지 먼 순 → 동률은 랜덤 */
 function subCandidateRows(qIdx, targetId, used){
   var q = state.queue[qIdx];
   if (!q) return [];
@@ -5910,19 +5945,28 @@ function subCandidateRows(qIdx, targetId, used){
       if (j > qIdx && gap === 999) gap = j - qIdx;   // 다음 자기 경기까지의 거리(없으면 999)
     }
     var extra = used[p.id] || 0;
+    var sub = (parseInt(p.subCount, 10) || 0) + extra;
+    var total = (parseInt(p.games, 10) || 0) + queued + extra;
+    var fit = subFitInfo(q, targetId, p);
     rows.push({
       p: p, adj: adj,
-      sub: (parseInt(p.subCount, 10) || 0) + extra,
+      sub: sub,
       gap: gap,
-      total: (parseInt(p.games, 10) || 0) + queued + extra,
+      total: total,
+      load: total + sub * 2,                        // 대타 1경기는 게임 2경기만큼 무겁게 본다
+      rep: subRepeatScore(p, q, targetId),
+      gender: fit.gender,
+      bal: fit.bal,
       r: Math.random()
     });
   });
   rows.sort(function(a,b){
-    if (a.adj !== b.adj) return a.adj - b.adj;
-    if (a.sub !== b.sub) return a.sub - b.sub;      // 오늘 대타 횟수 적은 사람 먼저
-    if (a.gap !== b.gap) return b.gap - a.gap;      // 다음 경기가 멀리 있는 사람 먼저
-    if (a.total !== b.total) return a.total - b.total;
+    if (a.adj !== b.adj) return a.adj - b.adj;      // ① 연속 출전 회피
+    if (a.load !== b.load) return a.load - b.load;  // ② 총 게임수·대타 횟수 고르게
+    if (a.rep !== b.rep) return a.rep - b.rep;      // ③ 그 경기 3명과 덜 겹친 사람
+    if (a.gender !== b.gender) return a.gender - b.gender;   // ④ 남복·여복·혼복 결 맞추기
+    if (a.bal !== b.bal) return a.bal - b.bal;      //    두 팀 급수 균형
+    if (a.gap !== b.gap) return b.gap - a.gap;      // ⑤ 다음 자기 경기가 먼 사람
     return a.r - b.r;                                // 동률은 랜덤
   });
   return rows;
@@ -5944,16 +5988,17 @@ function openSubModal(pid){
   }
   var mode = 'late';        // late(지각) | leave(조퇴)
   var checked = {};         // qIdx -> true
-  var plan = {};            // qIdx -> 대타 선수 id
-  var openPick = '';        // 지금 펼친 큰 선택 목록 — 'target' 또는 경기 번호
+  var plan = {};            // qIdx -> 대타 선수 id (자동 배정 — 화면에는 읽기 전용으로만 보여 준다)
+  var openPick = '';        // 'target' 일 때만 대상 선수 목록이 펼쳐진다 (v54: 경기별 선택 목록 제거)
+  var avoid = {};           // qIdx -> { 대타 id: true } — [🎲 다시 뽑기]가 다음 후보를 돌려 가며 다시 뽑는다
 
   var body = document.createElement('div');
   var m = openModal({
     title:'🔄 대타 처리',
-    sub:'지각·조퇴로 빈 대진을 <b>빡겜</b> 신청자 대타로 메웁니다.',
+    sub:'지각·조퇴로 빈 대진을 <b>빡겜</b> 신청자 대타로 <b>알아서</b> 메웁니다.',
     wide:true, body:body,
     actions:[
-      { label:'🎲 다시 뽑기', kind:'', onClick:function(){ redraw(); paint(); } },
+      { label:'🎲 다시 뽑기', kind:'', onClick:function(){ redraw(true); paint(); } },
       { label:'✅ 대타 확정', kind:'primary', onClick:function(close){ confirmPlan(close); } }
     ]
   });
@@ -5963,14 +6008,24 @@ function openSubModal(pid){
   function checkedList(){
     return queueGamesOf(targetId).filter(function(qi){ return checked[qi]; });
   }
-  function redraw(){
+  function redraw(reroll){
     plan = {};
     openPick = '';
     var used = {};
     checkedList().forEach(function(qi){
-      var pick = subAutoPick(qi, targetId, used);
-      plan[qi] = pick ? pick.id : '';
-      if (pick) used[pick.id] = (used[pick.id] || 0) + 1;
+      var rows = subCandidateRows(qi, targetId, used);
+      var pick = rows.length ? rows[0] : null;
+      var tried = avoid[qi] || {};
+      if (reroll && rows.length > 1){
+        /* 다시 뽑기 — 지난번까지 나온 사람은 건너뛰고 다음 순위 후보로. 후보를 다 돌면 처음부터 */
+        var hit = null;
+        for (var i=0;i<rows.length;i++){ if (!tried[rows[i].p.id]){ hit = rows[i]; break; } }
+        if (hit) pick = hit;
+        else { tried = {}; pick = rows[0]; }
+      }
+      if (pick){ tried[pick.p.id] = 1; avoid[qi] = tried; }
+      plan[qi] = pick ? pick.p.id : '';
+      if (pick) used[pick.p.id] = (used[pick.p.id] || 0) + 1;
     });
   }
   function syncOK(){
@@ -5981,6 +6036,7 @@ function openSubModal(pid){
     mode = md;
     checked = {};
     openPick = '';
+    avoid = {};
     var gs = queueGamesOf(targetId);
     if (mode === 'leave') gs.forEach(function(qi){ checked[qi] = 1; });   // 조퇴 = 남은 경기 전부
     else if (gs.length) checked[gs[0]] = 1;                                // 지각 = 앞 경기부터
@@ -5988,12 +6044,13 @@ function openSubModal(pid){
   }
   function setTarget(id){
     targetId = id || '';
-    checked = {}; plan = {}; openPick = '';
+    checked = {}; plan = {}; openPick = ''; avoid = {};
     if (!targetId){ paint(); return; }
     setMode(mode);
   }
   function toggleQ(qi){
     if (checked[qi]) delete checked[qi]; else checked[qi] = 1;
+    if (checked[qi]) delete avoid[qi];          // 새로 체크한 경기는 처음부터 다시 뽑기
     redraw(); paint();
   }
 
@@ -6042,7 +6099,8 @@ function openSubModal(pid){
       body.innerHTML = html; syncOK(); markFades(); return;
     }
 
-    html += '<div class="subqh"><b>대타 넣을 경기</b><small>체크한 경기에서 ' + esc(p.name) + ' 님 자리를 대타가 대신 뜁니다</small></div>';
+    html += '<div class="subqh"><b>대타 넣을 경기</b><small>체크한 경기의 ' + esc(p.name) + ' 님 자리에 빡겜 대타를 <b>자동 배정</b>했습니다</small></div>';
+    html += '<p class="subnote">연속 출전 없이 오늘 뛴 양이 적은 빡겜부터 알아서 골랐어요 — 다른 사람으로 바꾸려면 <b>[🎲 다시 뽑기]</b>.</p>';
     gs.forEach(function(qi){
       var q = state.queue[qi];
       var others = q.teamA.concat(q.teamB).filter(function(id){ return id !== targetId; })
@@ -6062,30 +6120,14 @@ function openSubModal(pid){
         '<span class="sqb"><span class="s1">' + esc(others.join(' · ')) + '</span>' +
           '<span class="s2">' + esc(tg.join(' · ')) + '</span></span>';
       if (on && sub){
-        var cand = subCandidateRows(qi, targetId, {});
-        var pOpen = (openPick === String(qi));
-        html += '<span class="sqpick"><span class="from">' + esc(p.name) + '</span><span class="arw">→</span></span>' +
-          '<button type="button" class="bigpickbtn' + (pOpen ? ' on' : '') + '" data-bigsel="' + qi + '"' +
-            ' aria-expanded="' + (pOpen ? 'true' : 'false') + '" aria-haspopup="listbox"' +
-            ' aria-label="대기열 ' + (qi+1) + '번째 대타 바꾸기">' +
-            '<b>' + esc(sub.name) + '</b><span class="bsc">' + (pOpen ? '▲' : '▼') + '</span></button>';
+        /* v54 — 대타는 자동 배정. 고르는 버튼 없이 '대상 → 대타'만 크게 읽기 전용으로 */
+        html += '<span class="sqto" aria-label="' + esc(p.name) + ' 자리에 ' + esc(sub.name) + '">' +
+          '<span class="from">' + esc(p.name) + '</span><span class="arw">→</span>' +
+          '<b>' + esc(sub.name) + '</b></span>';
       } else if (on){
-        html += '<span class="sqpick none" style="color:var(--red)">빡겜 대타 없음</span>';
+        html += '<span class="sqto none">빡겜 대타 없음</span>';
       }
       html += '</div>';
-      if (on && sub && openPick === String(qi)){
-        html += '<div class="biglist inrow" role="listbox" aria-label="대기열 ' + (qi+1) + '번째 대타 고르기">' +
-          (cand.length ? cand.map(function(r){
-            var n = parseInt(r.p.subCount, 10) || 0;
-            /* 대타를 고르는 데 필요한 정보만 오른쪽 한 줄로 — 성별·급수·오늘 대타·다음 자기 경기 거리 */
-            var meta = (r.p.gender === 'M' ? '남' : '여') + ' · ' + esc(r.p.level) + ' · 대타 ' + n + '회' +
-              ' · ' + (r.gap === 999 ? '다음 경기 없음' : r.gap + '경기 뒤');
-            return '<button type="button" class="bigopt rowopt' + (r.p.id === subId ? ' on' : '') + '" data-bigopt="' + r.p.id + '"' +
-              ' data-scope="' + qi + '" role="option" aria-selected="' + (r.p.id === subId ? 'true' : 'false') + '">' +
-              '<b>' + esc(r.p.name) + '</b><small>' + meta + '</small></button>';
-          }).join('') : '<span class="bigempty">이 경기에 넣을 <b>빡겜</b> 대타 후보가 없어요.</span>') +
-        '</div>';
-      }
     });
 
     var picks = checkedList().filter(function(qi){ return plan[qi]; });
@@ -6143,15 +6185,12 @@ function openSubModal(pid){
   body.addEventListener('click', function(e){
     var opt = e.target.closest('[data-bigopt]');
     if (opt){
-      var sc = opt.dataset.scope, val = opt.dataset.bigopt || '';
-      if (sc === 'target'){ setTarget(val); return; }     // 대상 선수 고르면 그 선수 경기 목록을 새로 그린다
-      plan[parseInt(sc, 10)] = val;                       // 경기별 대타를 다른 빡겜 후보로 바꾸기
-      openPick = ''; paint(); return;
+      setTarget(opt.dataset.bigopt || '');         // 대상 선수 고르면 그 선수 경기 목록을 새로 그린다
+      return;
     }
     var trig = e.target.closest('[data-bigsel]');
     if (trig){
-      var want = String(trig.dataset.bigsel);
-      openPick = (openPick === want ? '' : want);          // 같은 것을 다시 누르면 접기
+      openPick = (openPick === 'target' ? '' : 'target');   // 같은 것을 다시 누르면 접기
       paint(); return;
     }
     var md = e.target.closest('[data-md]');
