@@ -2739,6 +2739,17 @@ function openBracketModal(){
     planNote();
   });
 
+  /* 4명 미만일 때 결과 영역에 남기는 안내 — 만들기 전과 만든 뒤가 같다 */
+  function poolShort(pool){
+    var queued = state.queue.filter(function(q){ return q.mode === 'bracket'; }).length;
+    var msg = '<div class="bempty" style="padding:22px 12px;text-align:center;line-height:1.7">' +
+      '지금 대진표에 넣을 수 있는 선수가 <b>' + pool.length + '명</b>이에요.<br>4명 이상이어야 대진표를 짤 수 있습니다.';
+    if (queued) msg += '<br><br>이미 <b>대진표 ' + queued + '경기</b>가 대기열에 있어서 모두 경기·대기 중으로 잡혀 있어요.<br>' +
+      '새로 짜려면 대기열을 비우거나 <b>⋯ → 🧹 모임 종료</b>로 명단을 비운 뒤 다시 짜세요.';
+    msg += '<br><br>아래 <b>🧪 테스트 인원</b>으로 가상 선수를 넣어 시험해 볼 수도 있어요.</div>';
+    return msg;
+  }
+
   function info(){
     var pool = availablePlayers();
     var men = pool.filter(function(p){ return p.gender === 'M'; }).length;
@@ -2829,6 +2840,22 @@ function openBracketModal(){
     return '<table class="brk" style="min-width:' + Math.max(600, 64 + C * 140) + 'px"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table>';
   }
 
+  /* 창을 열거나 테스트 인원을 넣은 직후 — 아무것도 짜지 않고 지금 인원·설정만 보여 준다.
+     대진표는 사용자가 [대진표 만들기]를 눌렀을 때만 만든다. */
+  function idle(){
+    var pool = info();
+    planNote();
+    statBox.innerHTML = '';
+    note.innerHTML = '';
+    cur = null;
+    if (pool.length < 4){
+      wrap.innerHTML = poolShort(pool);
+      return;
+    }
+    wrap.innerHTML = '<div class="bempty" style="padding:22px 12px;text-align:center;line-height:1.7">' +
+      '게임 수와 순서를 확인한 뒤 <b>[대진표 만들기]</b>를 눌러 주세요.</div>';
+  }
+
   function run(){
     var pool = info();
     BRK_MODES.forEach(function(k){ BRK_SET.games[k] = clamp(parseInt(BRK_SET.games[k], 10) || 0, 0, 10); });
@@ -2836,13 +2863,7 @@ function openBracketModal(){
     planNote();
     if (pool.length < 4){
       statBox.innerHTML = '';
-      var queued = state.queue.filter(function(q){ return q.mode === 'bracket'; }).length;
-      var msg = '<div class="bempty" style="padding:22px 12px;text-align:center;line-height:1.7">' +
-        '지금 대진표에 넣을 수 있는 선수가 <b>' + pool.length + '명</b>이에요.<br>4명 이상이어야 대진표를 짤 수 있습니다.';
-      if (queued) msg += '<br><br>이미 <b>대진표 ' + queued + '경기</b>가 대기열에 있어서 모두 경기·대기 중으로 잡혀 있어요.<br>' +
-        '새로 짜려면 대기열을 비우거나 <b>⋯ → 🧹 모임 종료</b>로 명단을 비운 뒤 다시 짜세요.';
-      msg += '<br><br>아래 <b>🧪 테스트 인원</b>으로 가상 선수를 넣어 시험해 볼 수도 있어요.</div>';
-      wrap.innerHTML = msg;
+      wrap.innerHTML = poolShort(pool);
       cur = null;
       note.innerHTML = '';
       return;
@@ -2930,8 +2951,8 @@ function openBracketModal(){
       paint2();
     });
     var acts = [{ label:'취소', kind:'ghost' }];
-    if (exist) acts.push({ label:'추가', onClick: function(c){ c(); brkAddTest(false, mixMode); run(); } });
-    acts.push({ label: exist ? '바꾸기' : '넣기', kind:'primary', onClick: function(c){ c(); brkAddTest(!exist, mixMode); run(); } });
+    if (exist) acts.push({ label:'추가', onClick: function(c){ c(); brkAddTest(false, mixMode); idle(); } });
+    acts.push({ label: exist ? '바꾸기' : '넣기', kind:'primary', onClick: function(c){ c(); brkAddTest(!exist, mixMode); idle(); } });
     openModal({ title:'🧪 테스트 인원 넣기 (코트×10명)', body: bd, actions: acts });
   });
   $('#brkDl', body).addEventListener('click', function(){
@@ -2943,7 +2964,7 @@ function openBracketModal(){
     brkAskRegister(cur, function(){ m.close(); });
   });
 
-  run();
+  idle();
 }
 
 /* =====================================================================
