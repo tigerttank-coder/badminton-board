@@ -240,9 +240,31 @@ h1,h2,h3,p{margin:0}
 .modal.subx .mfoot .btn.primary{flex:1.3 1 auto; font-size:17.5px}
 .modal.subx .mfoot .btn:disabled{opacity:.42}
 .subrow{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:11px}
-.subrow > label{flex:0 0 auto; font-size:13px; font-weight:900; color:var(--ink2)}
-.subrow select{flex:1 1 220px; min-width:0; min-height:48px; font-family:inherit; font-size:15px; font-weight:800; letter-spacing:-.3px;
-  color:var(--ink); background:var(--panel2); border:1.5px solid var(--line); border-radius:12px; padding:0 10px}
+.subrow > label{flex:0 0 auto; font-size:13.5px; font-weight:900; color:var(--ink); letter-spacing:-.3px}
+.subrow select{flex:1 1 220px; min-width:0; min-height:52px; font-family:inherit; font-size:16.5px; font-weight:900; letter-spacing:-.3px;
+  color:var(--ink); background:var(--panel); border:2px solid var(--line); border-radius:12px; padding:0 10px}
+/* 오늘 대타·휴식·퇴장 처리 내역 — 흐릿하지 않게 진하게 (v49) */
+.subtally{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 0 11px; padding:9px 11px; border-radius:12px;
+  background:var(--panel2); border:1.5px solid var(--line)}
+.subtally .tl{font-size:11.5px; font-weight:900; color:var(--ink2); letter-spacing:-.2px}
+.subtally .tchip{display:inline-flex; align-items:center; gap:3px; font-size:12.5px; font-weight:900; letter-spacing:-.3px;
+  color:var(--ink); background:var(--panel); border:1.5px solid var(--green); border-radius:999px; padding:4px 10px; line-height:1.4}
+.subtally .tchip b{font-weight:900; color:var(--ink)}
+.subtally .tchip.rest{border-color:var(--amber); background:var(--amberL)}
+.subtally .tchip.away{border-color:var(--red); background:var(--redL)}
+/* 🔥 빡겜 대타 후보 전체 명단 — 큼지막한 칩으로 (v49) */
+.subcand{margin:0 0 12px; padding:9px 11px 10px; border-radius:12px; background:var(--panel2); border:1.5px solid var(--line)}
+.subcand .subch{display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; margin-bottom:7px;
+  font-size:14.5px; font-weight:900; color:var(--ink); letter-spacing:-.4px}
+.subcand .subch b{font-size:16px; font-weight:900; color:var(--ink)}
+.subcand .subch small{font-size:11.5px; font-weight:800; color:var(--ink2); letter-spacing:-.2px}
+.subcb{display:flex; flex-wrap:wrap; gap:6px}
+.subcb .schip{display:inline-flex; align-items:baseline; gap:5px; padding:5px 10px; border-radius:9px;
+  background:var(--panel); border:1.5px solid var(--amber); font-size:16px; font-weight:800; letter-spacing:-.4px; color:var(--ink)}
+.subcb .schip b{font-size:17px; font-weight:900; color:var(--ink)}
+.subcb .schip i{font-style:normal; font-size:12.5px; font-weight:900; color:var(--amber); font-variant-numeric:tabular-nums}
+.subcb .schip.used{border-color:var(--green); box-shadow:inset 0 0 0 1px var(--green)}
+.subcb .scempty{font-size:14px; font-weight:800; color:var(--ink2)}
 .submode{display:flex; gap:9px; margin:0 0 12px}
 .submode button{flex:1; min-height:60px; padding:7px 9px; border-radius:14px; border:2px solid var(--line); background:var(--panel2);
   color:var(--ink2); font-family:inherit; font-size:12px; font-weight:900; line-height:1.25; cursor:pointer;
@@ -258,21 +280,22 @@ h1,h2,h3,p{margin:0}
   border:1.5px solid var(--line); border-radius:13px; background:var(--panel); cursor:pointer; transition:border-color .12s, background .12s}
 .subq.on{border-color:var(--green); background:var(--greenL)}
 .subq input[type=checkbox]{flex:0 0 auto; width:24px; height:24px; margin:0; accent-color:var(--green); cursor:pointer}
-.subq .sqn{flex:0 0 auto; min-width:42px; font-size:13.5px; font-weight:900; color:var(--ink3); letter-spacing:-.3px}
+.subq .sqn{flex:0 0 auto; min-width:42px; font-size:13.5px; font-weight:900; color:var(--ink2); letter-spacing:-.3px}
 .subq.on .sqn{color:var(--greenD)}
 .subq .sqb{flex:1 1 150px; min-width:0; display:flex; flex-direction:column; gap:1px}
 .subq .sqb .s1{font-size:15px; font-weight:900; color:var(--ink); letter-spacing:-.4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.subq .sqb .s2{font-size:11.5px; font-weight:800; color:var(--ink3); letter-spacing:-.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.subq .sqpick{flex:0 0 auto; font-size:13px; font-weight:900; color:var(--greenD); white-space:nowrap}
-.subq .sqpick b{font-size:15.5px; letter-spacing:-.4px}
-.subq .sqpick .from{color:var(--ink3); font-weight:800; font-size:13px}
-.subq select{flex:0 1 auto; max-width:124px; min-height:38px; font-family:inherit; font-size:13px; font-weight:800;
-  color:var(--ink); background:var(--panel); border:1.5px solid var(--line); border-radius:9px; padding:0 5px}
-.subnote{font-size:12.5px; font-weight:800; color:var(--ink3); line-height:1.6; margin:2px 0 0; word-break:keep-all}
+.subq .sqb .s2{font-size:12.5px; font-weight:800; color:var(--ink2); letter-spacing:-.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.subq.on .sqb .s2{color:var(--greenD)}
+.subq .sqpick{flex:0 0 auto; font-size:16px; font-weight:900; color:var(--greenD); white-space:nowrap}
+.subq .sqpick b{font-size:18px; font-weight:900; letter-spacing:-.4px}
+.subq .sqpick .from{color:var(--ink2); font-weight:900; font-size:15px}
+.subq select{flex:0 1 auto; max-width:170px; min-height:44px; font-family:inherit; font-size:15.5px; font-weight:900;
+  color:var(--ink); background:var(--panel); border:2px solid var(--line); border-radius:10px; padding:0 7px}
+.subnote{font-size:14px; font-weight:800; color:var(--ink2); line-height:1.6; margin:2px 0 0; word-break:keep-all}
 .subnote.warn{color:var(--red)}
-.subsum{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:11px 0 4px; padding:10px 13px; border-radius:13px;
-  background:var(--panel2); border:1px solid var(--line2); font-size:12.5px; font-weight:900; color:var(--ink2)}
-.subsum b{font-size:15px; color:var(--ink)}
+.subsum{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:11px 0 4px; padding:11px 13px; border-radius:13px;
+  background:var(--panel2); border:1.5px solid var(--line); font-size:14px; font-weight:900; color:var(--ink2)}
+.subsum b{font-size:17px; font-weight:900; color:var(--ink)}
 @media (max-width:640px){
   .modal.subx .mbody{padding:12px 13px 6px}
   .modal.subx .mfoot{padding:9px 13px calc(12px + env(safe-area-inset-bottom))}
@@ -284,7 +307,11 @@ h1,h2,h3,p{margin:0}
   .subq{padding:8px 9px; gap:7px}
   .subq .sqn{min-width:34px; font-size:12.5px}
   .subq .sqb .s1{font-size:14px}
-  .subq select{max-width:96px}
+  .subq select{max-width:124px; font-size:14px}
+  .subq .sqpick{font-size:14px}
+  .subq .sqpick b{font-size:15.5px}
+  .subcb .schip{font-size:14.5px; padding:4px 8px}
+  .subcb .schip b{font-size:15.5px}
   .subq .sqpick .from{display:none}
 }
 @media (prefers-color-scheme: dark){
@@ -417,7 +444,8 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .lv-E{color:var(--lvE-c); background:var(--lvE-b)}
 .lv-X{color:var(--lvX-c); background:var(--lvX-b)}
 .it{font-size:10.5px; font-weight:800; padding:1.5px 4.5px; border-radius:4px; background:var(--line2); color:var(--ink2); letter-spacing:-.1px; white-space:nowrap; flex:0 0 auto}
-.it.hard{background:var(--amberL); color:var(--amber)}
+.it.hard{background:var(--amber); color:#fff; font-size:12.5px; font-weight:900; padding:3px 8px; border-radius:6px; border:1px solid rgba(0,0,0,.14); letter-spacing:-.2px}
+@media (prefers-color-scheme: dark){ .it.hard{color:#0a1420; border-color:rgba(255,255,255,.2)} }
 .games{
   font-size:12px; font-weight:900; padding:3px 6px; border-radius:6px; background:var(--line2);
   color:var(--ink2); font-variant-numeric:tabular-nums; letter-spacing:-.2px; white-space:nowrap;
@@ -427,15 +455,29 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .pcard .more:hover{color:var(--ink)}
 .pgrid .empty-note{grid-column:1/-1; text-align:center; color:var(--ink3); font-size:12.5px; font-weight:600; padding:28px 10px; line-height:1.7}
 
-/* 휴식·퇴장 서랍 */
-.drawer{flex:0 0 auto; border-top:1px solid var(--line2); background:var(--panel2)}
-.drawer-head{display:flex; align-items:center; gap:8px; width:100%; padding:6px 10px; background:none; border:0; cursor:pointer; font-family:inherit; font-size:11.5px; font-weight:800; color:var(--ink2)}
-.drawer-head .up{margin-left:auto; color:var(--ink3); font-size:10px}
-.drawer-body{display:flex; flex-wrap:wrap; gap:5px; padding:0 10px 8px}
-.dchip{display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:3px 4px 3px 8px}
-.dchip .back{font-family:inherit; font-size:10px; font-weight:800; color:var(--greenD); background:var(--greenL); border:0; border-radius:5px; padding:2px 5px; cursor:pointer}
-.dchip.rest{border-style:dashed}
-.dchip.away{opacity:.78}
+/* 휴식·퇴장 서랍 — 지각·휴식·퇴장한 사람이 한눈에 보이게 진하고 크게 (v49) */
+.drawer{flex:0 0 auto; border-top:2px solid var(--line); background:var(--panel2)}
+.drawer-head{display:flex; align-items:center; gap:9px; width:100%; padding:9px 11px; background:none; border:0; cursor:pointer; font-family:inherit; font-size:13.5px; font-weight:900; color:var(--ink); letter-spacing:-.3px}
+.drawer-head .dh-it{display:inline-flex; align-items:center; gap:5px}
+.drawer-head .dnum{display:inline-block; min-width:22px; padding:1px 7px; border-radius:999px; font-size:12.5px; font-weight:900;
+  font-variant-numeric:tabular-nums; color:#fff; text-align:center; line-height:1.5}
+.drawer-head .dnum.rest{background:var(--amber); box-shadow:0 1px 0 rgba(0,0,0,.12)}
+.drawer-head .dnum.away{background:var(--red); box-shadow:0 1px 0 rgba(0,0,0,.12)}
+.drawer-head .up{margin-left:auto; color:var(--ink2); font-size:12px; font-weight:900}
+.drawer-body{display:flex; flex-wrap:wrap; gap:7px; padding:2px 11px 11px}
+.dchip{display:inline-flex; align-items:center; gap:7px; font-size:14px; font-weight:800; letter-spacing:-.3px;
+  color:var(--ink); background:var(--panel); border:1.5px solid var(--line); border-radius:10px; padding:6px 6px 6px 11px;
+  box-shadow:0 1px 2px rgba(15,35,95,.08)}
+.dchip b{font-weight:900}
+.dchip .back{font-family:inherit; font-size:12px; font-weight:900; color:#fff; background:var(--greenD); border:0; border-radius:7px;
+  padding:5px 10px; min-height:28px; cursor:pointer; letter-spacing:-.2px}
+.dchip .back:hover{filter:brightness(1.1)}
+.dchip.rest{background:var(--amberL); border-color:var(--amber); border-style:solid}
+.dchip.away{background:var(--redL); border-color:var(--red); opacity:1}
+@media (prefers-color-scheme: dark){
+  .drawer-head .dnum{color:#0a1420}
+  .dchip .back{color:#06121f}
+}
 
 /* ---------- 대기열 ---------- */
 /* ===== v43 — 코트 투입 방식 스위치를 큼직하게(멀리서도 보이고 손가락으로 누르기 쉽게) ===== */
@@ -452,6 +494,17 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .tools .btn.autotoggle.on:hover{background:var(--green); filter:brightness(1.08)}
 .tools .btn.autotoggle.on .car{transform:rotate(180deg)}
 @media (prefers-color-scheme: dark){ .tools .btn.autotoggle.on{color:#0b1622} }
+/* 🔄 대타 투입(v49) — 상단 바에서 한 번에 여는 버튼 */
+.tools .btn.subopen{color:#eafaf4; border-color:rgba(79,214,168,.55); background:rgba(79,214,168,.18); font-size:13.5px; gap:5px; font-weight:900}
+.tools .btn.subopen:hover{background:rgba(79,214,168,.3); border-color:#4fd6a8}
+/* 태블릿 가로(1280px 안팎)에서 상단 바가 두 줄로 넘어가지 않게 조금씩 줄인다 */
+@media (min-width:901px) and (max-width:1420px){
+  .top{gap:8px 12px; padding:10px 13px}
+  .bt h1{font-size:18px}
+  .tools{gap:6px}
+  .tools .btn{font-size:12.5px; padding:8px 11px; min-height:38px}
+  .tools .btn.courtpick,.tools .btn.refresh,.tools .btn.autotoggle,.tools .btn.subopen{font-size:12.5px}
+}
 /* ⋯ 설정 — 자동 매칭 패널 표시 스위치 */
 .swrow{display:flex; align-items:center; gap:10px; padding:9px 11px; border:1px solid var(--line); border-radius:10px; background:var(--panel2); cursor:pointer; user-select:none}
 .swrow .sw-t{display:flex; flex-direction:column; gap:1px; min-width:0; font-size:13px; font-weight:800; color:var(--ink2); letter-spacing:-.2px}
@@ -929,6 +982,7 @@ table.brk td.bc.x{background:var(--purpleL)}
     </button>
     <button class="btn autotoggle" id="btnAuto" type="button" title="자동 매칭 대진표 창 열기 — 방식과 혼복 비율을 골라 짭니다"><span aria-hidden="true">🤖</span> 자동매칭</button>
     <button class="btn" id="btnAdd">+ 선수 추가</button>
+    <button class="btn subopen" id="btnSubOpen" type="button" title="지각·조퇴로 비는 대진을 빡겜 신청자 대타로 메웁니다"><span aria-hidden="true">🔄</span> 대타 투입</button>
     <button class="btn" id="btnEvent">⚡ 이벤트</button>
     <button class="btn check" id="btnCheck" title="사전 설문으로 접수된 회원을 대기 명단으로 옮깁니다">👥 출석 <b id="checkCount">0</b></button>
     <button class="btn refresh" id="btnRefresh" title="저장된 구글 시트에서 새로 신청한 사람만 다시 불러옵니다"><span aria-hidden="true">↻</span> 명단 업데이트</button>
@@ -1825,17 +1879,17 @@ function renderDrawer(){
   box.hidden = false;
   var open = !!state.ui.drawerOpen;
   var html = '<button class="drawer-head" data-act="drawerToggle">' +
-      '😴 휴식 <span class="cnt" style="background:var(--ink3)">' + rest.length + '</span>' +
-      '<span>🚪 퇴장 <span class="cnt" style="background:var(--ink3)">' + away.length + '</span></span>' +
+      '<span class="dh-it">😴 휴식 <span class="dnum rest">' + rest.length + '</span></span>' +
+      '<span class="dh-it">🚪 퇴장 <span class="dnum away">' + away.length + '</span></span>' +
       '<span class="up">' + (open ? '접기 ▲' : '펼치기 ▼') + '</span></button>';
   if (open){
     html += '<div class="drawer-body">' +
       rest.map(function(p){
-        return '<span class="dchip rest">😴 ' + esc(p.name) +
+        return '<span class="dchip rest">😴 <b>' + esc(p.name) + '</b>' +
           '<button class="back" data-act="back" data-pid="' + p.id + '">복귀</button></span>';
       }).join('') +
       away.map(function(p){
-        return '<span class="dchip away">🚪 ' + esc(p.name) +
+        return '<span class="dchip away">🚪 <b>' + esc(p.name) + '</b>' +
           '<button class="back" data-act="back" data-pid="' + p.id + '">복귀</button></span>';
       }).join('') +
     '</div>';
@@ -5719,6 +5773,56 @@ function subTargets(){
   });
   return out.sort(function(a,b){ return String(a.name).localeCompare(String(b.name), 'ko'); });
 }
+/* 지금 기용 가능한 빡겜 대타 후보 — 휴식·퇴장 제외 (v49: 창 안에 전체 명단을 크게 보여 준다) */
+function subPool(){
+  return state.players.filter(function(p){
+    return p.intensity === '빡겜' && p.status !== 'away' && p.status !== 'rest';
+  }).sort(function(a,b){
+    var sa = parseInt(a.subCount, 10) || 0, sb = parseInt(b.subCount, 10) || 0;
+    if (sa !== sb) return sa - sb;
+    return (parseInt(a.games, 10) || 0) - (parseInt(b.games, 10) || 0);
+  });
+}
+/* 오늘 대타·휴식·퇴장 처리된 내역 — 창 위쪽에 진하게 (v49) */
+function subTodayTally(){
+  var subbed = [], rest = [], away = [];
+  state.players.forEach(function(p){
+    var n = parseInt(p.subCount, 10) || 0;
+    if (n > 0) subbed.push({ name: p.name, n: n });
+    if (p.status === 'rest') rest.push(p.name);
+    if (p.status === 'away') away.push(p.name);
+  });
+  if (!subbed.length && !rest.length && !away.length) return '';
+  function names(list){
+    return list.slice(0, 5).map(function(n){ return esc(n); }).join(', ') + (list.length > 5 ? ' 외' : '');
+  }
+  var html = '<div class="subtally"><span class="tl">오늘 처리</span>';
+  if (subbed.length){
+    var total = subbed.reduce(function(a,b){ return a + b.n; }, 0);
+    html += '<span class="tchip">🔄 대타 <b>' + total + '회</b> · ' +
+      subbed.slice(0,5).map(function(s){ return esc(s.name) + (s.n > 1 ? '(' + s.n + ')' : ''); }).join(', ') +
+      (subbed.length > 5 ? ' 외' : '') + '</span>';
+  }
+  if (rest.length) html += '<span class="tchip rest">😴 휴식 <b>' + rest.length + '명</b> · ' + names(rest) + '</span>';
+  if (away.length) html += '<span class="tchip away">🚪 퇴장 <b>' + away.length + '명</b> · ' + names(away) + '</span>';
+  return html + '</div>';
+}
+/* 빡겜 대타 후보 전체 명단 — 이름 크게 + 오늘 대타 횟수 */
+function subPoolHTML(){
+  var pool = subPool();
+  var html = '<div class="subcand"><div class="subch">🔥 빡겜 대타 후보 <b>' + pool.length + '</b>명 ' +
+    '<small>위쪽부터 오늘 대타 적은 순 · 대타 횟수 괄호 안</small></div><div class="subcb">';
+  if (!pool.length){
+    html += '<span class="scempty">빡겜 신청자가 없어요 — 사전 설문에서 강도를 <b>빡겜</b>으로 받아야 대타가 들어갑니다.</span>';
+  } else {
+    pool.forEach(function(p){
+      var n = parseInt(p.subCount, 10) || 0;
+      html += '<span class="schip' + (n > 0 ? ' used' : '') + '"><b>' + esc(p.name) + '</b>' +
+        '<i>' + (n > 0 ? '대타 ' + n : '대타 0') + '</i></span>';
+    });
+  }
+  return html + '</div></div>';
+}
 /* 한 경기의 대타 후보를 우선순위대로 정렬해 돌려준다 */
 function subCandidateRows(qIdx, targetId, used){
   var q = state.queue[qIdx];
@@ -5834,11 +5938,15 @@ function openSubModal(pid){
       '<select id="subTarget" data-subtarget="1">' +
         '<option value=""' + (targetId ? '' : ' selected') + '>— 지각·조퇴한 선수를 고르세요 —</option>' +
         targets.map(function(t){
+          var sn = parseInt(t.subCount, 10) || 0;
           return '<option value="' + t.id + '"' + (t.id === targetId ? ' selected' : '') + '>' +
             esc(t.name) + ' · ' + (t.gender === 'M' ? '남' : '여') + ' · ' + esc(t.level) + ' ' + esc(t.intensity) +
-            ' · 대기열 ' + queueGamesOf(t.id).length + '경기' + (t.status === 'pending' ? ' · 출석 전' : '') + '</option>';
+            ' · 대기열 ' + queueGamesOf(t.id).length + '경기' + (sn > 0 ? ' · 오늘 대타 ' + sn + '회' : '') +
+            (t.status === 'pending' ? ' · 출석 전' : '') + '</option>';
         }).join('') +
       '</select></div>';
+    html += subTodayTally();
+    html += subPoolHTML();
 
     if (!targetId){
       html += '<p class="subnote">대기열에 경기가 남아 있는 선수를 고르면 그 선수의 경기가 아래에 나옵니다.<br>' +
@@ -7147,7 +7255,6 @@ function openMoreMenu(){
       '<button class="btn" data-mo="endMeeting" style="justify-content:flex-start;border:2px solid var(--red);background:var(--redL);color:var(--red);font-weight:800;font-size:13px;padding:11px 12px">🧹 모임 종료 · 명단 전체 비우기 <small style="font-weight:700;color:var(--red)">(명단·기록 삭제)</small></button>' +
       '<div style="border-top:1px solid var(--line2);margin:1px 0 2px"></div>' +
       '<label class="swrow" for="swAutoFill"><span class="sw-t">🎯 코트가 비면 대기열 자동 채우기<small>코트가 비어 있을 때 대기열을 6경기까지 미리 만들어 둡니다</small></span><input type="checkbox" id="swAutoFill"><span class="sw-u" aria-hidden="true"></span></label>' +
-      '<button class="btn" data-mo="sub" style="justify-content:flex-start;border-color:var(--greenB);font-weight:800">🔄 대타 처리 <small style="font-weight:600;color:var(--greenD)">(지각·조퇴 빈 자리를 빡겜 대타로)</small></button>' +
       '<button class="btn" data-mo="courts" style="justify-content:flex-start;border-color:var(--greenB)">🏟️ 코트 수 설정 <small style="font-weight:700;color:var(--greenD)">(현재 ' + state.courtCount + '면 · 1~12면)</small></button>' +
       '<button class="btn" data-mo="testfill" style="justify-content:flex-start">🧪 테스트 인원 넣기 <small style="font-weight:600;color:var(--ink3)">(코트×10명 = ' + brkTestCount() + '명)</small></button>' +
       '<button class="btn" data-mo="testclear" style="justify-content:flex-start">🧹 테스트 인원만 비우기 <small style="font-weight:600;color:var(--ink3)">(실제 참가자는 유지)</small></button>' +
@@ -7363,7 +7470,7 @@ function openHelp(){
       '<li><b>비어 있는 코트</b>를 고르면 그 경기를 그대로 옮기고, <b>경기 중인 코트</b>를 고르면 <b>두 경기를 서로 맞바꿉니다.</b> 경과 시간은 이어집니다.</li>' +
       '<li>옮긴 뒤 <b>⋯ → ↩ 되돌리기</b>로 되돌릴 수 있어요.</li></ul>' +
       '<b>⑥-3 대타 처리 🔄</b>' +
-      '<ul><li>지각·조퇴한 사람이 생기면 위쪽 <b>⋯ → 🔄 대타 처리</b>, 또는 선수 카드 <b>⋯ → 🔄 대타 처리</b>를 누르세요.</li>' +
+      '<ul><li>지각·조퇴한 사람이 생기면 위쪽 <b>🔄 대타 투입</b> 버튼, 또는 선수 카드 <b>⋯ → 🔄 대타 처리</b>를 누르세요.</li>' +
       '<li><b>⏰ 지각</b>은 체크한 앞 경기만 대타로 바꾸고 본인은 나중 경기를 그대로 뛰고, <b>🚪 조퇴</b>는 남은 경기 전부를 대타로 바꾸고 본인을 퇴장 처리합니다.</li>' +
       '<li>대타는 <b>빡겜</b> 신청자 중에서 <b>연속 출전을 피하고 오늘 대타 횟수가 적은 사람</b>부터 골고루 들어갑니다(다음 자기 경기가 먼 사람 우선). 마음에 안 들면 <b>🎲 다시 뽑기</b>, 특정 경기만 <b>다른 사람</b>으로 바꿀 수도 있어요.</li></ul>' +
       '<b>⑦ 음성 안내 · 코트 반짝임</b>' +
@@ -7525,6 +7632,7 @@ function bindEvents(){
   $('#btnRefresh').addEventListener('click', refreshRoster);
   $('#btnMore').addEventListener('click', openMoreMenu);
   $('#btnAuto').addEventListener('click', function(){ openBracketModal(); });
+  $('#btnSubOpen').addEventListener('click', function(){ openSubModal(); });
   $('#btnQwide').addEventListener('click', function(){ setQueueWide(!queueWide); });
   $('#btnCheck').addEventListener('click', openCheckIn);
   $('#btnSubtitle').addEventListener('click', openMeetingName);
