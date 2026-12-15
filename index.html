@@ -5547,9 +5547,10 @@ function openPlayerForm(p){
         LEVELS.map(function(l){ return '<option value="' + l + '"' + (cur.level === l ? ' selected' : '') + '>' + l + '</option>'; }).join('') +
       '</select></div>' +
       '<div class="field"><label>희망 강도</label><select id="fInt">' +
-        '<option value="빡겜"' + (cur.intensity === '빡겜' ? ' selected' : '') + '>빡겜 (대타 기용)</option>' +
+        '<option value="빡겜"' + (cur.intensity === '빡겜' ? ' selected' : '') + '>빡겜</option>' +
         '<option value="즐겜"' + (cur.intensity === '즐겜' ? ' selected' : '') + '>즐겜</option></select></div>' +
     '</div>' +
+    '<p class="note" style="margin-top:-1px">🔥 <b>빡겜 (대타 기용)</b> — 지각·조퇴로 빈 자리가 생기면 대타로 돌아가며 투입될 수 있어요.</p>' +
     (isNew ? '<p class="note" style="margin-top:4px">현장 게스트도 이렇게 바로 넣을 수 있어요. 누적 게임 수는 0부터 시작합니다.</p>'
            : ((cur.after && cur.after !== '미정') || cur.dues ? '<p class="note" style="margin-top:4px">사전 설문에서 받은 내용 — ' +
                (cur.dues ? '회비 <b>' + esc(cur.dues) + '</b>' : '') +
