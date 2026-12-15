@@ -258,6 +258,9 @@ h1,h2,h3,p{margin:0}
   scroll-margin-block:10px} /* 펼칠 때 아래 버튼에 바싹 붙지 않게 */
 .biglist.pickgrid{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; max-height:min(44vh,360px)}
 .biglist.inrow{margin:-2px 0 9px; max-height:min(36vh,300px)}
+/* 목록이 더 남아 있을 때 아래쪽을 흐리게 — 잘린 카드가 아니라 '더 있음'으로 보이게 */
+.biglist.fade{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),rgba(0,0,0,.35) 100%);
+  mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),rgba(0,0,0,.35) 100%)}
 /* 목록 카드 — flex 목록 안에서도 절대 줄어들지 않게 flex:0 0 auto, 높이는 내용에 맞춤 */
 .bigopt{flex:0 0 auto; box-sizing:border-box; width:100%; height:auto; min-height:52px; padding:10px 14px;
   font-family:inherit; text-align:left; color:#0f172a; background:var(--panel); border:2px solid var(--line);
@@ -5994,6 +5997,13 @@ function openSubModal(pid){
     redraw(); paint();
   }
 
+  /* 목록이 스크롤되는 상태면 아래쪽을 흐리게 — 잘린 카드가 아니라 '더 있음'으로 보이게(v51) */
+  function markFades(){
+    Array.prototype.forEach.call(body.querySelectorAll('.biglist'), function(l){
+      if (l.scrollHeight > l.clientHeight + 4) l.classList.add('fade');
+    });
+  }
+
   function paint(){
     var p = P(targetId);
     var tOpen = (openPick === 'target');
@@ -6018,7 +6028,7 @@ function openSubModal(pid){
     if (!targetId){
       html += '<p class="subnote">대기열에 경기가 남아 있는 선수를 고르면 그 선수의 경기가 아래에 나옵니다.<br>' +
         '대기 명단 카드의 <b>⋯ → 🔄 대타 처리</b>로 열면 선수가 미리 골라집니다.</p>';
-      body.innerHTML = html; syncOK(); return;
+      body.innerHTML = html; syncOK(); markFades(); return;
     }
 
     var gs = queueGamesOf(targetId);
@@ -6029,7 +6039,7 @@ function openSubModal(pid){
 
     if (!gs.length){
       html += '<p class="subnote">' + esc(p.name) + ' 님은 대기열에 남은 경기가 없어요.</p>';
-      body.innerHTML = html; syncOK(); return;
+      body.innerHTML = html; syncOK(); markFades(); return;
     }
 
     html += '<div class="subqh"><b>대타 넣을 경기</b><small>체크한 경기에서 ' + esc(p.name) + ' 님 자리를 대타가 대신 뜁니다</small></div>';
@@ -6096,6 +6106,7 @@ function openSubModal(pid){
     }
     body.innerHTML = html;
     syncOK();
+    markFades();
     if (openPick){
       var lst = body.querySelector('.biglist');
       if (lst && lst.scrollIntoView) try { lst.scrollIntoView({block:'nearest'}); } catch(e){}
