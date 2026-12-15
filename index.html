@@ -605,6 +605,8 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
   .pausebox .presume{font-size:21px; min-height:66px; border-radius:15px; margin-top:16px}
   .pauseopt b{font-size:16px}
   .pauseopt small{font-size:12px}
+  /* 폰에는 화면 아래 [초기화]·[게임 등록] 바가 고정돼 있어 그 위로 올린다 */
+  .pausechip{bottom:calc(198px + env(safe-area-inset-bottom))}
 }
 /* 태블릿 가로(1280px 안팎)에서 상단 바가 두 줄로 넘어가지 않게 조금씩 줄인다 */
 @media (min-width:901px) and (max-width:1440px){
