@@ -420,7 +420,7 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .qlist{flex:1 1 auto; overflow:auto; min-height:0; padding:7px; display:flex; flex-direction:column; gap:5px; overscroll-behavior:contain; --qordw:38px}
 .qempty{margin:auto; text-align:center; color:var(--ink3); font-size:12px; font-weight:600; padding:20px 14px; line-height:1.7}
 .qcard{
-  display:grid; grid-template-columns:var(--qordw,38px) minmax(0,1fr) auto; align-items:center; gap:7px;
+  display:grid; grid-template-columns:var(--qordw,38px) minmax(0,1fr) auto; align-items:center; gap:8px;
   padding:6px 7px 6px 6px; border:1px solid var(--line); border-radius:10px; background:var(--panel);
 }
 .qcard.next{border-color:var(--greenB); background:var(--greenL)}
@@ -432,14 +432,14 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .qmain{min-width:0}
 /* 이름은 코트 카드(.cn)와 같은 3칸 그리드 — 1행 팀A, 2행 VS, 3행 팀B. VS는 '·' 바로 아래(가운데 칸) */
 .qnames{display:grid; grid-template-columns:minmax(0,auto) auto minmax(0,auto); grid-template-rows:auto auto auto;
-  justify-content:start; align-items:center; column-gap:3px;
-  font-size:15px; font-weight:800; letter-spacing:-.5px; line-height:1.22; color:var(--ink)}
+  justify-content:center; align-items:center; column-gap:3px;
+  font-size:16px; font-weight:800; letter-spacing:-.5px; line-height:1.22; color:var(--ink)}
 .qnames .r1{grid-row:1}
 .qnames .r2{grid-row:3}
 .qnames .nm{grid-column:1; min-width:0; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .qnames .nm.b{grid-column:3; text-align:left}
 .qnames .sep{grid-column:2; color:var(--ink3); font-weight:600; text-align:center}
-.qnames .vs{grid-row:2; grid-column:2; font-size:10px; font-weight:900; color:var(--ink3); letter-spacing:.5px; line-height:1; margin:1.5px 0; text-align:center; white-space:nowrap}
+.qnames .vs{grid-row:2; grid-column:2; font-size:.52em; font-weight:900; color:var(--ink3); letter-spacing:.5px; line-height:1; margin:.12em 0; text-align:center; white-space:nowrap}
 .qsub{display:flex; align-items:center; gap:4px; margin-top:2px}
 .qsub:empty{display:none}
 .qtag{font-size:9.5px; font-weight:800; color:var(--ink2); background:var(--line2); padding:1px 5px; border-radius:5px; white-space:nowrap}
@@ -719,11 +719,11 @@ body.qwide aside.panel.queue{grid-column:1 / -1}
   body.qwide .qlist{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; align-content:start}
   /* 카드 한 장이 3열 폭에 맞게 — 1행 순번+이름·배지, 2행 버튼(카드 전체 폭). 이름과 버튼이 잘리지 않습니다 */
   body.qwide .qcard{grid-template-columns:var(--qordw,38px) minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; row-gap:7px; padding:8px 10px 8px 8px}
-  body.qwide .qcard .qmain{align-self:start}
+  body.qwide .qcard .qmain{align-self:center}
   body.qwide .qcard .qord{grid-row:1; grid-column:1; align-self:start; margin-top:2px}
   body.qwide .qmain{grid-row:1; grid-column:2}
   body.qwide .qact{grid-row:2; grid-column:1 / -1; justify-content:flex-end; gap:6px}
-  body.qwide .qnames{font-size:16.5px}
+  body.qwide .qnames{font-size:18px}
   body.qwide .qlist .qempty{grid-column:1 / -1}
 }
 /* ===== v44 — 자동 모드 카드는 버튼 줄이 사라지므로 빈 열·행 간격 없이 번호와 이름만 ===== */
@@ -731,7 +731,8 @@ body.autoq .qcard{grid-template-columns:var(--qordw,38px) minmax(0,1fr); padding
 body.autoq .qcard .qord{align-self:center; margin-top:0}
 body.autoq .qcard .qmain{align-self:center}
 @media (min-width:901px){
-  body.qwide .qcard{grid-template-rows:minmax(0,1fr); row-gap:0}
+  /* v47 — 버튼 줄이 없는 자동 모드 카드일 때만 한 줄로. (예전엔 body.qwide .qcard 라 수동 투입 3열 카드까지 덮어 버튼 줄이 붙었습니다) */
+  body.qwide.autoq .qcard{grid-template-rows:minmax(0,1fr); row-gap:0}
 }
 @media (max-width:900px){
   /* 폰·좁은 화면은 3열 대신 지금처럼 한 줄 — 아래 고정 수동 매칭 바가 없으니 아래 여백도 줄입니다 */
