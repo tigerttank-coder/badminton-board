@@ -310,6 +310,10 @@ h1,h2,h3,p{margin:0}
   .subq select{max-width:124px; font-size:14px}
   .subq .sqpick{font-size:14px}
   .subq .sqpick b{font-size:15.5px}
+  /* 폰에서는 대상 선수 고르기를 한 줄 전체로 — 이름·급수·대기열이 잘리지 않게 */
+  .subrow{flex-direction:column; align-items:stretch; gap:6px}
+  .subrow > label{font-size:14px}
+  .subrow select{width:100%; flex:1 1 auto; font-size:15.5px}
   .subcb .schip{font-size:14.5px; padding:4px 8px}
   .subcb .schip b{font-size:15.5px}
   .subq .sqpick .from{display:none}
