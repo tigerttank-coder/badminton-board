@@ -6162,7 +6162,7 @@ function brkApply(cur, replace){
   state.settings.autoFill = false;
   save();
   startReadyWait(list.length);   /* v58 — 코트는 비워 둔 채 🏸 준비 완료! 창에서 시작을 기다립니다 */
-  toast('대진표 ' + list.length + '경기를 대기열에 넣었어요 — 코트는 비워 두고 🏸 준비 완료! 창을 띄웠습니다. [▶ 경기 시작하기]를 누르면 1코트씩 차례로 들어갑니다', {kind:'warn', ms:6200});
+  toast('대진표 ' + list.length + '경기를 대기열에 넣었어요 — [▶ 경기 시작하기]를 누르세요', {kind:'warn', ms:4200});
 }
 
 /* ------------------------------ 헤더/설정 동작 ------------------------------ */
