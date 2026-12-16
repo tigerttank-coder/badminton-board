@@ -674,11 +674,45 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .qnames .nm.b{grid-column:3; text-align:left}
 .qnames .sep{grid-column:2; color:var(--ink3); font-weight:600; text-align:center}
 .qnames .vs{grid-row:2; grid-column:2; font-size:.52em; font-weight:900; color:var(--ink3); letter-spacing:.5px; line-height:1; margin:.12em 0; text-align:center; white-space:nowrap}
+/* ===== v59 — 대기열 카드의 대타 3색 (⏰ 지각 주황 · 😴 휴식 보라 · 🏃 조퇴 파랑) =====
+   대타 처리로 교체된 자리의 이름만 색 칩으로 보여 줍니다. 일반 선수 이름과 코트 카드는 지금처럼 검정 그대로입니다.
+   칩은 이름 칸(.nm) 안쪽에만 패딩·배경을 주어 VS·'·' 정렬과 줄 높이가 흔들리지 않습니다. */
+/*  칩은 글자에 딱 붙게(justify-self) — 그리드 칸 폭이 넓어도 배경이 늘어나지 않아 이름이 한쪽으로
+    치우쳐 보이지 않습니다. 한글 글꾼 잉크가 em 상자 안에서 위로 붙어 있어 위 여백을 조금 더 줘야
+    글자가 박스 정중앙에 옵니다(px 실측: 태블릿·폰·3열·태블릿 다크 모두 위/아래 차 1px 이내).
+    여백을 em 으로 줘서 이름 글자 크기(17~26px)가 바뀌어도 같은 비율로 유지됩니다. */
+.qnames .nm.sub{font-weight:900; border-radius:7px; box-shadow:inset 0 0 0 1px var(--skLine, rgba(0,0,0,.1));
+  display:inline-flex; align-items:center; justify-content:center; vertical-align:middle;
+  justify-self:end; line-height:1; padding:.13em .34em .04em}
+.qnames .nm.b.sub{justify-self:start}
+.qnames .nm.sub.k-late{color:#b45309; background:#fff4e6; --skLine:#f3c891}
+.qnames .nm.sub.k-rest{color:#6d28d9; background:#f3efff; --skLine:#cbb8f8}
+.qnames .nm.sub.k-leave{color:#1d4ed8; background:#eaf1ff; --skLine:#aec5f8}
+@media (prefers-color-scheme: dark){
+  .qnames .nm.sub.k-late{color:#fcd34d; background:rgba(217,119,6,.22); --skLine:rgba(217,119,6,.55)}
+  .qnames .nm.sub.k-rest{color:#c4b5fd; background:rgba(124,58,237,.24); --skLine:rgba(124,58,237,.55)}
+  .qnames .nm.sub.k-leave{color:#93c5fd; background:rgba(37,99,235,.24); --skLine:rgba(37,99,235,.55)}
+}
 .qsub{display:flex; align-items:center; gap:4px; margin-top:2px}
 .qsub:empty{display:none}
 .qtag{font-size:9.5px; font-weight:800; color:var(--ink2); background:var(--line2); padding:1px 5px; border-radius:5px; white-space:nowrap}
 .qtag.ev{background:var(--purple); color:#fff}
 .qtag.nocount{background:var(--amberL); color:var(--amber)}
+/* ===== v59 — 대타 색 범례 (대타가 대기열에 있을 때만 작게 보입니다) ===== */
+.qlegend{display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:5px 9px; font-size:10.5px; font-weight:800;
+  color:var(--ink3); letter-spacing:-.2px; border-bottom:1px solid var(--line); background:var(--panelTint)}
+.qlegend[hidden]{display:none}
+.qlegend .lb{font-weight:900; color:var(--ink2)}
+.qlegend i{font-style:normal; font-weight:900; padding:1px 6px; border-radius:6px; white-space:nowrap;
+  box-shadow:inset 0 0 0 1px var(--skLine, rgba(0,0,0,.1))}
+.qlegend i.k-late{color:#b45309; background:#fff4e6; --skLine:#f3c891}
+.qlegend i.k-rest{color:#6d28d9; background:#f3efff; --skLine:#cbb8f8}
+.qlegend i.k-leave{color:#1d4ed8; background:#eaf1ff; --skLine:#aec5f8}
+@media (prefers-color-scheme: dark){
+  .qlegend i.k-late{color:#fcd34d; background:rgba(217,119,6,.22); --skLine:rgba(217,119,6,.55)}
+  .qlegend i.k-rest{color:#c4b5fd; background:rgba(124,58,237,.24); --skLine:rgba(124,58,237,.55)}
+  .qlegend i.k-leave{color:#93c5fd; background:rgba(37,99,235,.24); --skLine:rgba(37,99,235,.55)}
+}
 /* ===== v44 — 자동 모드(자동 투입·자동 운영)에서는 [↑]까지 숨겨 대기 번호와 선수 이름만 보입니다 =====
    코트가 비면 자동으로 들어가므로 순서를 손으로 올릴 일이 없고, 그만큼 이름이 넓고 크게 쓰입니다.
    수동 투입일 때는 예전처럼 [↑]·[투입]·[취소] 모두 보입니다. */
@@ -1207,6 +1241,9 @@ table.brk td.bc.x{background:var(--purpleL)}
       </div>
     </section>
 
+    <!-- v59 — 대타 색 범례: 대타로 교체된 이름이 대기열에 있을 때만 보입니다 -->
+    <div class="qlegend" id="qLegend" hidden aria-label="대기열 대타 색 구분"><span class="lb">대타</span><i class="k-late">⏰ 지각</i><i class="k-rest">😴 휴식</i><i class="k-leave">🏃 조퇴</i></div>
+
     <div class="qlist" id="queue"></div>
   </aside>
 </main>
@@ -1570,7 +1607,8 @@ function liveSnapshot(){
   var queue = state.queue.map(function(q){
     return { teamA:(q.teamA||[]).map(pk), teamB:(q.teamB||[]).map(pk),
              event:!!q.event, countGame:q.countGame !== false,
-             mode:q.mode || 'manual', slot:q.slot || null, court:q.court || null };
+             mode:q.mode || 'manual', slot:q.slot || null, court:q.court || null,
+             subKinds:q.subKinds || null };
   });
   var players = state.players.map(function(p){
     return { id:p.id, name:p.name, level:p.level, gender:p.gender, games:p.games||0, status:p.status || 'idle' };
@@ -1643,7 +1681,7 @@ function applyServerState(data, opt){
   var queue = (data.queue || []).map(function(q){
     return { id:uid('q'), teamA:(q.teamA||[]).map(function(p){ return p.id; }), teamB:(q.teamB||[]).map(function(p){ return p.id; }),
              mode:(q.mode === 'bracket' ? 'bracket' : 'manual'), slot:q.slot || null, court:q.court || null,
-             event:!!q.event, countGame:q.countGame !== false, createdAt:now() };
+             event:!!q.event, countGame:q.countGame !== false, createdAt:now(), subKinds:q.subKinds || null };
   });
   var players = data.players.map(function(p){
     return makePlayer({ id:p.id, name:p.name, gender:p.gender, level:p.level, games:p.games, status:'idle' });
@@ -1822,6 +1860,8 @@ function normalize(s){
   s.queue = s.queue.filter(function(q){
     return q && q.teamA && q.teamB && q.teamA.concat(q.teamB).every(function(id){ return valid[id]; });
   });
+  /* v59 — 대타 3색 표시용 자리별 대타 유형은 정해진 값만 남긴다 */
+  s.queue.forEach(function(q){ q.subKinds = normSubKinds(q.subKinds); });
   return s;
 }
 
@@ -2152,9 +2192,31 @@ function fitQueueNames(){
   });
 }
 
+/* ===== v59 — 대기열 대타 3색 (⏰ 지각 주황 · 😴 휴식 보라 · 🏃 조퇴 파랑) =====
+   🔄 대타 처리로 교체된 자리만 q.subKinds(자리 'A0'|'A1'|'B0'|'B1' → 'late'|'rest'|'leave')에 적어 두고,
+   대기열 카드에서 그 이름만 색 칩으로 보여 줍니다. 코트 카드는 지금처럼 검정입니다. */
+var SUB_KIND_LABEL = { late:'⏰ 지각 대타', rest:'😴 휴식 대타', leave:'🏃 조퇴 대타' };
+var SUB_KIND_SET = { late:1, rest:1, leave:1 };
+function normSubKinds(sk){
+  if (!sk || typeof sk !== 'object') return null;
+  var out = null;
+  ['A0','A1','B0','B1'].forEach(function(k){
+    if (SUB_KIND_SET[sk[k]]){ out = out || {}; out[k] = sk[k]; }
+  });
+  return out;
+}
+function subKindOf(q, side, i){
+  if (!q || !q.subKinds) return '';
+  var k = q.subKinds[side + i];
+  return SUB_KIND_SET[k] ? k : '';
+}
+
 function renderQueue(){
   var wrap = $('#queue');
   syncAutoQueueClass();
+  /* 대타가 한 명이라도 대기열에 있으면 색 범례를 보여 줍니다(없으면 자리를 차지하지 않게 숨김) */
+  var leg = $('#qLegend');
+  if (leg) leg.hidden = !state.queue.some(function(q){ return q.subKinds && Object.keys(q.subKinds).length; });
   /* 자동 운영 모드에서 마지막 경기까지 코트로 들어가 대기열이 비면 원래 2단 화면으로 돌아옵니다 */
   if (queueWide && qwidePrevCount > 0 && !state.queue.length) setQueueWide(false);
   qwidePrevCount = state.queue.length;
@@ -2167,11 +2229,20 @@ function renderQueue(){
   }
   wrap.innerHTML = state.queue.map(function(q, i){
     /* 코트 카드와 같은 3칸 그리드로 팀 이름을 정렬 — 1행 팀1 '·' 팀1, 2행 VS, 3행 팀2 '·' 팀2 */
-    var qrow = function(ids, rowCls){
-      var ns = ids.map(function(id){ return P(id) ? esc(P(id).name) : '?'; });
-      return '<span class="nm ' + rowCls + '">' + (ns[0] || '') + '</span>' +
+    var qrow = function(ids, rowCls, side){
+      /* v59 — 대타로 교체된 자리는 sub + k-지각/휴식/조퇴 클래스로 색을 입힙니다 */
+      var cell = function(id, extra, i, tail){
+        var kind = subKindOf(q, side, i);
+        var nm = !id ? '' : (P(id) ? esc(P(id).name) : '?');
+        if (tail) nm += ' · ' + tail;
+        return '<span class="nm' + (extra ? ' ' + extra : '') + (kind ? ' sub k-' + kind : '') + '"' +
+          (kind ? ' title="' + SUB_KIND_LABEL[kind] + '"' : '') + '>' + nm + '</span>';
+      };
+      if (!ids || !ids.length) return cell('', rowCls, 0, '');
+      var tail = ids.slice(2).map(function(id){ return P(id) ? esc(P(id).name) : '?'; }).join(' · ');
+      return cell(ids[0], rowCls, 0, '') +
         '<span class="sep ' + rowCls + '" aria-hidden="true">·</span>' +
-        '<span class="nm b ' + rowCls + '">' + ns.slice(1).join(' · ') + '</span>';
+        cell(ids[1], 'b ' + rowCls, 1, tail);
     };
     var hasEmpty = state.courts.some(function(m){ return !m; });
     /* 배지는 이벤트·게임수 제외만 — 대진표 번호 배지는 없앴습니다(이름이 카드 폭을 다 씀) */
@@ -2180,7 +2251,7 @@ function renderQueue(){
     return '<div class="qcard' + (i === 0 ? ' next' : '') + (q.event ? ' ev' : '') + '" data-qid="' + q.id + '">' +
       '<span class="qord">' + (i+1) + '</span>' +
       '<span class="qmain">' +
-        '<span class="qnames">' + qrow(q.teamA, 'r1') + '<span class="vs">VS</span>' + qrow(q.teamB, 'r2') + '</span>' +
+        '<span class="qnames">' + qrow(q.teamA, 'r1', 'A') + '<span class="vs">VS</span>' + qrow(q.teamB, 'r2', 'B') + '</span>' +
         '<span class="qsub">' + tags + '</span>' +
       '</span>' +
       '<span class="qact">' +
@@ -2191,6 +2262,9 @@ function renderQueue(){
     '</div>';
   }).join('');
   fitQueueNames();
+  /* v59 — 버튼 줄·대타 칩으로 카드 폭이 바뀐 첫 프레임에 폭을 잘못 재면 이름이 잠깐 잘린 채 남을 수 있어
+     한 프레임 뒤에 한 번 더 맞춘다(이미 맞으면 그대로) */
+  if (window.requestAnimationFrame) requestAnimationFrame(function(){ try { fitQueueNames(); } catch(e){} });
 }
 
 function renderFeed(){
@@ -6707,8 +6781,13 @@ function openSubModal(pid){
     picks.forEach(function(qi){
       var q = state.queue[qi], sub = P(plan[qi]);
       if (!q || !sub) return;
-      var a = q.teamA.indexOf(targetId); if (a >= 0) q.teamA[a] = sub.id;
-      var b = q.teamB.indexOf(targetId); if (b >= 0) q.teamB[b] = sub.id;
+      /* v59 — 교체된 자리에 대타 유형을 적어 둔다(지각·휴식·조퇴 → 대기열 카드 3색 구분) 
+         같은 자리에 다시 대타가 들어가면 최신 유형으로 갈아 끼운다 */
+      var kind = (mode === 'leave') ? 'leave' : (mode === 'rest' ? 'rest' : 'late');
+      q.subKinds = q.subKinds || {};
+      var a = q.teamA.indexOf(targetId); if (a >= 0){ q.teamA[a] = sub.id; q.subKinds['A' + a] = kind; }
+      var b = q.teamB.indexOf(targetId); if (b >= 0){ q.teamB[b] = sub.id; q.subKinds['B' + b] = kind; }
+      q.subKinds = normSubKinds(q.subKinds);
       sub.subCount = (parseInt(sub.subCount, 10) || 0) + 1;
       if (!subs[sub.id]){ subs[sub.id] = 1; names.push(sub.name); }
       cnt++;
