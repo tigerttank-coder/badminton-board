@@ -597,6 +597,16 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
   background:linear-gradient(180deg,#dc2626,#b91c1c); border:1px solid #f87171; border-radius:999px; padding:11px 18px; min-height:44px;
   box-shadow:0 10px 24px -10px rgba(140,10,10,.8)}
 .pausechip:hover{filter:brightness(1.07)}
+/* 🏸 준비 완료(v58) — 대진표를 대기열에 넣은 뒤 코트를 비워 둔 채 띄우는 대기 창 */
+.readymask{background:radial-gradient(circle at 50% 42%, rgba(6,38,74,.52), rgba(3,14,30,.8))}
+.readybox{border-color:rgba(37,99,235,.4)}
+.readybox .pemoji{font-size:66px}
+.readybox h2{color:var(--ink)}
+.readybox .ptxt b{color:var(--blue)}
+.readybox .presume.readygo{background:linear-gradient(180deg,#2563eb,#1d4ed8)}
+.readybox .presume.readygo:disabled{filter:grayscale(.45) brightness(.92); cursor:default; box-shadow:none}
+.readychip{background:linear-gradient(180deg,#2563eb,#1d4ed8); border-color:#93c5fd; box-shadow:0 10px 24px -10px rgba(29,78,216,.8)}
+.readychip:hover{filter:brightness(1.07)}
 @media (max-width:900px){
   .pausebox{padding:24px 18px 22px; border-radius:22px}
   .pausebox .pemoji{font-size:52px}
@@ -1216,6 +1226,19 @@ table.brk td.bc.x{background:var(--purpleL)}
 </div>
 <button class="pausechip" id="pauseChip" type="button" hidden><span aria-hidden="true">☕</span> 휴식 중 · 창 열기</button>
 
+<!-- 🏸 준비 완료(v58) — 대진표를 대기열에 넣으면 코트를 비워 둔 채 이 창이 뜹니다 -->
+<div class="pausemask readymask" id="readyMask" hidden>
+  <div class="pausebox readybox" role="dialog" aria-modal="true" aria-labelledby="readyTitle">
+    <button class="pausefold" id="readyFold" type="button" aria-label="준비 완료 창 접기" title="창만 치우기 (경기는 아직 시작 전)">✕</button>
+    <span class="pemoji" aria-hidden="true">🏸</span>
+    <h2 id="readyTitle">준비 완료!</h2>
+    <p class="ptxt" id="readyText">등록된 경기를 대기열에 넣었어요.<br><b>▶ 경기 시작하기</b>를 누르면 1코트씩 차례로 올라갑니다.</p>
+    <button class="presume readygo" id="readyGo" type="button"><span aria-hidden="true">▶</span> 경기 시작하기</button>
+    <p class="pfoot">누르면 <b>한 코트씩</b> 입장 안내(음성)와 함께 차례대로 올라갑니다 — 오른쪽 위 ✕ 는 창만 치웁니다.</p>
+  </div>
+</div>
+<button class="pausechip readychip" id="readyChip" type="button" hidden><span aria-hidden="true">🏸</span> 준비 완료 · 창 열기</button>
+
 <div id="modalRoot"></div>
 
 <noscript><p style="padding:20px">이 화면은 스크립트가 필요합니다.</p></noscript>
@@ -1223,6 +1246,14 @@ table.brk td.bc.x{background:var(--purpleL)}
 <script>
 (function(){
 'use strict';
+/* ── v58 (2026-12-16) — 🏸 준비 완료 창 & 순차 코트 투입 ────────────────────
+   · 🚀 대진표대로 대기열 등록 직후 코트에 몰아넣지 않고, 대기열에만 넣은 뒤 코트는 비워 둔 채
+     화면 가운데 [🏸 준비 완료!] 창을 띄웁니다(state.readyWait — 새로고침해도 유지).
+   · [▶ 경기 시작하기]를 누르면 1코트씩 텀을 두고 차례대로 입장·음성 안내합니다
+     (음성 안내가 실제로 끝나면 700ms 뒤 · 음성이 꺼져 있으면 1200ms 뒤 다음 코트·안전 6500ms).
+   · 휴식 해제([▶ 진행 재개] · 빨간 [⏸] 재클릭)로 빈 코트를 채울 때도 한 번에 다 채우지 않고 1코트씩.
+   · 순차 투입 중 휴식 예약·모임 종료·수동 전환·되돌리기에는 예약 타이머를 즉시 정리합니다.
+   · 단일 코트 [종료]는 지금처럼 그 빈 코트만 바로 채웁니다. */
 /* ── v57 (2026-12-16) — 🧪 테스트 인원을 직접 설정 ──────────────────────────
    · 테스트 인원이 '코트 수 × 10명' 고정이던 것을, 사용자가 원하는 인원수로 정한다.
    · 입력 창(⋯ → 🧪 테스트 인원 넣기 · 자동매칭 모달의 🧪 테스트 인원) 맨 위에
@@ -1286,32 +1317,39 @@ function fmtClock(d){
 /* ------------------------------ 음성 안내(TTS) · 코트 반짝임 ------------------------------ */
 var canSpeak = ('speechSynthesis' in window) && (typeof SpeechSynthesisUtterance === 'function');
 function voiceOn(){ return !!(state && state.settings && state.settings.voice) && canSpeak; }
-function speak(text){
-  if (!voiceOn()) return;
+/* 음성 안내 하나 — v58에서 onDone(끝난 뒤 할 일)을 받습니다. 발화가 시작됐으면 true, 아니면 false */
+function speak(text, onDone){
+  if (!voiceOn()) return false;
   try {
     window.speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(text);
     u.lang = 'ko-KR'; u.rate = 1.02;
+    var done = false;
+    var fin = function(){ if (done) return; done = true; if (typeof onDone === 'function'){ try { onDone(); } catch(e){} } };
+    u.onend = fin;
+    u.onerror = fin;
     window.speechSynthesis.speak(u);
-  } catch(e){ /* 음성 실패는 화면 동작과 무관 */ }
+    return true;
+  } catch(e){ /* 음성 실패는 화면 동작과 무관 */ return false; }
 }
 function namesOf(ids){ return ids.map(function(id){ return P(id) ? P(id).name : ''; }).filter(Boolean).join(' '); }
 /* 코트 입장 호명 — “1번 코트, 김민수 박성호 대 이재훈 정대현 입장하세요.” */
-function announce(idx, m){
-  if (!m) return;
-  speak((idx + 1) + '번 코트, ' + namesOf(m.teamA) + ' 대 ' + namesOf(m.teamB) + ' 입장하세요.');
+function announce(idx, m, onDone){
+  if (!m) return false;
+  return speak((idx + 1) + '번 코트, ' + namesOf(m.teamA) + ' 대 ' + namesOf(m.teamB) + ' 입장하세요.', onDone);
 }
 /* 코트가 새로 채워질 때: 초록 테두리 반짝임 + 음성 호명 */
 var flashTimers = {};
-function courtEntered(idx, m){
+function courtEntered(idx, m, onDone){
   ui.flash = ui.flash || {};
   ui.flash[idx] = now();
-  announce(idx, m);
+  var spoke = announce(idx, m, onDone);
   clearTimeout(flashTimers[idx]);
   flashTimers[idx] = setTimeout(function(){
     if (ui.flash) delete ui.flash[idx];
     renderCourts();
   }, 1650);
+  return spoke;
 }
 function toggleVoice(){
   if (!canSpeak){ toast('이 브라우저에서는 음성 안내를 쓸 수 없어요.', {kind:'err'}); return; }
@@ -1745,6 +1783,8 @@ function normalize(s){
   s.courts.length = s.courtCount;
   s.feedMode = s.feedMode === 'manual' ? 'manual' : 'auto';
   s.pause = normPause(s.pause, s.queue);   /* v56 — 전체 휴식(새로고침해도 유지) */
+  s.readyWait = normReady(s.readyWait);    /* v58 — 🏸 준비 완료 창(새로고침해도 유지) */
+  if (s.readyWait && !s.queue.length && !s.courts.some(function(c){ return !!c; })) s.readyWait = null;
   s.lastMode = MODE_LABEL[s.lastMode] ? s.lastMode : 'level';
   if (typeof s.meeting !== 'string') s.meeting = '';
   s.meeting = s.meeting.split(OLD_CLUB).join(CLUB_NAME).trim();
@@ -1813,6 +1853,7 @@ function pushUndo(){
 function undoLast(){
   var s = undoStack.pop();
   if (!s){ toast('되돌릴 기록이 없어요.', {kind:'warn'}); return; }
+  clearSeqFill();   /* v58 — 되돌리면 순차 투입 예약도 함께 버린다 */
   state = normalize(JSON.parse(s));
   rebuildIndex();
   clearSel();
@@ -1941,7 +1982,7 @@ function renderCourts(){
     var n = i + 1;
     if (!m){
       return '<div class="court empty" data-court="' + i + '">' +
-        '<div class="ch"><span class="cnum">코트 ' + n + '</span><span class="ehint">' + (pauseOn() ? '☕ 휴식 중' : '대기열에서 투입 →') + '</span></div>' +
+        '<div class="ch"><span class="cnum">코트 ' + n + '</span><span class="ehint">' + (readyOn() ? '🏸 준비 완료 — 시작 대기' : (pauseOn() ? '☕ 휴식 중' : '대기열에서 투입 →')) + '</span></div>' +
         '<div class="cempty" aria-hidden="true"><span class="es"></span><span class="es"></span><span class="es"></span><span class="es"></span></div>' +
       '</div>';
     }
@@ -2188,6 +2229,7 @@ function syncControls(){
     $$('.chip', g).forEach(function(c){ c.classList.toggle('on', c.dataset.v === state.ui[key]); });
   });
   pausePaint();   /* v56 — 전체 휴식 버튼·중앙 창 */
+  readyPaint();   /* v58 — 🏸 준비 완료 창·칩 */
 }
 
 /* ------------------------------ 선택 ------------------------------ */
@@ -2471,6 +2513,7 @@ function pauseSyncPhase(){
   return true;
 }
 function startPause(mode){
+  clearSeqFill();   /* v58 — 순차 투입 예약은 휴식을 걸면 즉시 정리 */
   var round = mode === 'round';
   var allow = round ? computeRoundPauseAllow() : [];
   state.pause = { mode: round ? 'round' : 'now', phase:'reserved', allow: allow, collapsed:false, since: now() };
@@ -2489,10 +2532,12 @@ function resumePause(){
   state.pause = null;
   save();
   render();
-  if (state.feedMode === 'auto') reconcile();   // 자동 투입이면 빈 코트에 대기열 경기를 바로 올린다
+  /* v58 — 빈 코트는 1코트씩 차례대로 올린다 */
+  var moved = (state.feedMode === 'auto') ? reconcileSeq() : false;
   pausePaint();
   toast('다시 진행합니다.', { kind:'ok', ms:2600 });
-  speak('다시 진행합니다.');
+  /* v58 — 코트 입장 안내가 바로 시작되면 그 안내를 끊지 않으려고 '다시 진행합니다' 음성은 건너뜁니다 */
+  if (!moved) speak('다시 진행합니다.');
 }
 function openPauseModal(){
   var allow = computeRoundPauseAllow();
@@ -2523,8 +2568,115 @@ function openPauseModal(){
 }
 var pauseQuiet = false;   // 다른 기기 현황을 이어받을 때는 휴식 알림을 울리지 않는다
 
-/* 자동 투입 모드에서 빈 코트를 대기열 1순위로 채운다 */
+/* =====================================================================
+   🏸 준비 완료(v58) — 대진표를 대기열에 등록하면 코트에 바로 몰아넣지 않고
+   대기열에만 넣은 뒤, 코트를 비워 둔 채 화면 가운데 [🏸 준비 완료!] 창을 띄웁니다.
+   [▶ 경기 시작하기]를 누르면 1코트씩 텀을 두고 차례대로 입장·음성 안내합니다.
+   · state.readyWait = { matches:N, collapsed:bool, since:t } — 새로고침해도 유지
+   ===================================================================== */
+function readyOn(){ return !!(state && state.readyWait); }
+function normReady(r){
+  if (!r || typeof r !== 'object') return null;
+  return { matches: parseInt(r.matches, 10) || 0, collapsed: !!r.collapsed, since: parseInt(r.since, 10) || now() };
+}
+/* 창·칩·안내 문구를 지금 상태에 맞춘다 */
+function readyPaint(){
+  if (!state) return;
+  var on = readyOn();
+  var mask = $('#readyMask'), chip = $('#readyChip');
+  var showBox = on && !state.readyWait.collapsed;
+  if (mask) mask.hidden = !showBox;
+  if (showBox){
+    var t = $('#readyText'), go = $('#readyGo');
+    var left = state.queue.length;
+    var playing = state.courts.filter(Boolean).length;
+    if (t) t.innerHTML = '등록된 경기 <b>' + state.readyWait.matches + '경기</b>' +
+      (left !== state.readyWait.matches ? ' · 대기열에 <b>' + left + '경기</b>' : '') + ' 준비됐어요.' +
+      (playing ? '<br>지금 코트에 <b>' + playing + '경기</b>가 진행 중이에요.' : '') +
+      '<br><b>▶ 경기 시작하기</b>를 누르면 ' + (left ? '한 코트씩 차례대로' : '올릴 경기가 없어요') + ' 올라갑니다.';
+    if (go) go.disabled = !left;
+  }
+  if (chip){
+    chip.hidden = !(on && state.readyWait.collapsed);
+    /* 휴식 칩과 같이 떠 있으면 겹치지 않게 위로 올린다 */
+    var pc = $('#pauseChip');
+    chip.style.bottom = (pc && !pc.hidden) ? 'calc(70px + env(safe-area-inset-bottom))' : '';
+  }
+}
+/* 대진표를 대기열에 넣은 직후 — 코트는 비워 둔 채 창만 띄운다 */
+function startReadyWait(n){
+  clearSeqFill();
+  state.readyWait = { matches: parseInt(n, 10) || state.queue.length, collapsed: false, since: now() };
+  save(); render();
+}
+/* [▶ 경기 시작하기] — 창을 닫고 1코트씩 차례대로 올린다 */
+function beginReadyPlay(){
+  if (!readyOn()) return;
+  clearSeqFill();
+  state.readyWait = null;
+  save(); render();
+  if (state.feedMode !== 'auto'){
+    toast('자동 투입이 아니에요 — 대기열 카드의 [투입]으로 한 경기씩 올려 주세요.', {kind:'warn', ms:3400});
+    return;
+  }
+  if (pauseOn()){
+    toast('지금은 휴식 중이에요 — [▶ 진행 재개]를 누르면 차례대로 올라갑니다.', {kind:'warn', ms:3400});
+    return;
+  }
+  var moved = reconcileSeq();
+  toast(moved ? '경기를 1코트씩 차례로 올립니다 — 입장 안내에 따라 이동해 주세요'
+              : '지금은 올릴 빈 코트가 없어요 — 코트를 [종료]하면 이어서 올라갑니다', {kind:'ok', ms:3600});
+}
+
+/* ── v58 순차 코트 투입 ── */
+var seqTimer = null;         // 다음 코트 투입 예약
+var seqToken = 0;            // 예약을 무효로 만드는 번호(휴식·모임 종료·수동 전환)
+var SEQ_VOICE_PAD = 700;     // 음성 안내가 끝난 뒤 다음 코트까지
+var SEQ_SILENT_GAP = 1200;   // 음성 꺼짐 — 다음 코트까지
+var SEQ_SPEECH_MAX = 6500;   // onend 가 오지 않을 때를 대비한 안전 시간
+function clearSeqFill(){
+  seqToken++;
+  if (seqTimer){ clearTimeout(seqTimer); seqTimer = null; }
+}
+/* 빈 코트를 한 번에 다 채우지 않고 1코트씩 차례대로 올린다.
+   음성 안내가 실제로 끝나면 700ms 뒤, 음성이 꺼져 있으면 1200ms 뒤 다음 코트로. */
+function reconcileSeq(){
+  clearSeqFill();
+  if (!state || state.feedMode !== 'auto') return false;
+  if (readyOn() || pauseOn()) return false;
+  var token = seqToken;
+  var started = false;
+  var step = function(){
+    if (token !== seqToken) return;
+    if (!state || state.feedMode !== 'auto' || readyOn() || pauseOn()){ clearSeqFill(); return; }
+    var ci = -1;
+    for (var i=0;i<state.courts.length;i++){ if (!state.courts[i]){ ci = i; break; } }
+    if (ci < 0 || !state.queue.length){ clearSeqFill(); return; }
+    var qi = nextInjectIndex();
+    if (qi < 0){ clearSeqFill(); if (pauseOn()) pauseSyncPhase(); return; }
+    state.courts[ci] = courtFromQueueItem(state.queue.splice(qi, 1)[0]);
+    started = true;
+    var fired = false;
+    var next = function(delay){
+      if (fired) return;
+      fired = true;
+      if (token !== seqToken) return;
+      var more = state.courts.some(function(c){ return !c; }) && state.queue.length && nextInjectIndex() >= 0;
+      if (!more) return;
+      seqTimer = setTimeout(step, delay);
+    };
+    var spoke = courtEntered(ci, state.courts[ci], function(){ next(SEQ_VOICE_PAD); });
+    if (spoke) setTimeout(function(){ next(SEQ_VOICE_PAD); }, SEQ_SPEECH_MAX);   // onend 미발생 대비 안전
+    else next(SEQ_SILENT_GAP);
+    save(); render();
+  };
+  step();
+  return started;
+}
+
+/* 자동 투입 모드에서 빈 코트를 대기열 1순위로 채운다 (즉시 · 순차 투입은 reconcileSeq) */
 function reconcile(){
+  if (readyOn()) return false;   /* v58 — 🏸 준비 완료 창에서 [경기 시작하기] 전에는 코트를 채우지 않는다 */
   if (state.feedMode !== 'auto') return false;
   var moved = false;
   for (var i=0;i<state.courts.length;i++){
@@ -2545,6 +2697,7 @@ function reconcile(){
 function fillQueue(goal){
   if (!state.settings || !state.settings.autoFill) return 0;
   if (pauseOn()) return 0;   /* v56 — 휴식 중에는 임의 경기를 끼워 넣지 않는다 */
+  if (readyOn()) return 0;   /* v58 — 준비 완료 창에서 시작하기 전에는 임의 경기를 만들지 않는다 */
   /* 대진표가 대기열에 있으면 임의 경기를 끼워 넣지 않는다 — 순서가 흐트러진다 */
   if (state.queue.some(function(q){ return q.mode === 'bracket'; })) return 0;
   /* 코트에 대진표 경기가 서 있으면(대기열은 이미 비었어도) 새 경기를 만들지 않는다
@@ -2570,6 +2723,7 @@ function fillQueue(goal){
 function finishAutoOperate(){
   if (!state || !state.players.length) return false;
   if (pauseOn()) return false;   /* v56 — 오늘 쉬는 중이지, 대진표가 끝난 것이 아니다 */
+  if (readyOn()) return false;   /* v58 — 🏸 준비 완료 창에서 시작하기 전에는 수동으로 넘기지 않는다 */
   if (state.queue.length) return false;
   if (state.courts.some(function(c){ return !!c; })) return false;
   if (state.feedMode !== 'auto' && !queueWide) return false;
@@ -2610,7 +2764,7 @@ function endCourt(idx){
   if (state.history.length > 200) state.history = state.history.slice(-200);
   state.courts[idx] = null;
   var filled = -1;
-  if (state.feedMode === 'auto' && state.queue.length){
+  if (state.feedMode === 'auto' && state.queue.length && !readyOn()){   /* v58 — 준비 완료 창에서는 채우지 않는다 */
     var qi = nextInjectIndex();   /* v56 — 휴식이면 허용된 이번 타임 경기만 올린다 */
     if (qi >= 0){
       state.courts[idx] = courtFromQueueItem(state.queue.splice(qi, 1)[0]);
@@ -6006,9 +6160,9 @@ function brkApply(cur, replace){
   /* 대진표 순서가 흐트러지지 않게 '6경기 자동 채우기'는 꺼 둔다
      — 켜 두면 대진표가 다 코트로 빠진 뒤 남은 사람으로 새 경기가 대기열 1번에 계속 생긴다 */
   state.settings.autoFill = false;
-  save(); render();
-  if (state.feedMode === 'auto') reconcile();
-  toast('대진표 ' + list.length + '경기를 대기열에 넣고 🗂️ 넓게 보기·자동 투입으로 바꿨어요 — 코트 [종료]를 누르면 순서대로 들어가고, 다 끝나면 수동 매칭으로 돌아옵니다(자동 채우기는 꺼 둠)', {kind:'warn', ms:5600});
+  save();
+  startReadyWait(list.length);   /* v58 — 코트는 비워 둔 채 🏸 준비 완료! 창에서 시작을 기다립니다 */
+  toast('대진표 ' + list.length + '경기를 대기열에 넣었어요 — 코트는 비워 두고 🏸 준비 완료! 창을 띄웠습니다. [▶ 경기 시작하기]를 누르면 1코트씩 차례로 들어갑니다', {kind:'warn', ms:6200});
 }
 
 /* ------------------------------ 헤더/설정 동작 ------------------------------ */
@@ -7605,6 +7759,8 @@ function endMeeting(){
     state.history = [];
     state.courts = new Array(state.courtCount).fill(null);
     state.pause = null;   /* v56 — 모임을 끝내면 휴식도 함께 풀린다 */
+    state.readyWait = null;   /* v58 — 🏸 준비 완료 창도 함께 닫힌다 */
+    clearSeqFill();
     save(); render();
   });
 }
@@ -7987,7 +8143,7 @@ function openHelp(){
       '<ul><li><b>[수동 투입]</b>: 대기열 카드의 <b>[투입]</b>을 눌러야 코트로 올라갑니다.</li>' +
       '<li><b>[자동 투입]</b>: 코트에서 <b>[종료]</b>를 누르면 <b>대기열 1순위가 그 자리로 즉시 입장</b>합니다. 자동 모드(자동 투입·대기열 넓게)에서는 카드의 <b>[투입]·[취소]</b>가 숨겨져 이름이 넓게 보입니다 — 손으로 넣거나 뺄 때만 수동 투입으로 바꾸세요.</li>' +
       '<li><b>혼복 / 상·하위</b>를 누르면 자동 매칭 한 팀이 대기열에 추가됩니다.</li>' +
-      '<li>위쪽 <b>🤖 자동매칭</b>을 누르면 <b>자동 매칭 대진표</b> 창이 열립니다 — <b>동일급수</b>·<b>혼복</b>·<b>섞어서</b> 세 모드의 게임 수(기본 각 2게임)와 <b>↑ ↓ 진행 순서</b>를 정하면, 모든 사람이 모드마다 그 게임 수 이상 뛰도록 코트를 비우지 않고 짜집니다. 앞 모드에서 더 많이 뛴 사람은 다음 모드에서 덜 뛰게 보정하고, 같은 파트너·연속 출전·같은 상대는 3모드 통틀어 피합니다. <b>📥 대진표 이미지 다운로드</b>로 단톡방 공지용 PNG(경기마다 모드 배지)를 받고, <b>🚀 대진표대로 대기열 등록</b>을 누르면 순서대로 코트에 들어갑니다.</li>' +
+      '<li>위쪽 <b>🤖 자동매칭</b>을 누르면 <b>자동 매칭 대진표</b> 창이 열립니다 — <b>동일급수</b>·<b>혼복</b>·<b>섞어서</b> 세 모드의 게임 수(기본 각 2게임)와 <b>↑ ↓ 진행 순서</b>를 정하면, 모든 사람이 모드마다 그 게임 수 이상 뛰도록 코트를 비우지 않고 짜집니다. 앞 모드에서 더 많이 뛴 사람은 다음 모드에서 덜 뛰게 보정하고, 같은 파트너·연속 출전·같은 상대는 3모드 통틀어 피합니다. <b>📥 대진표 이미지 다운로드</b>로 단톡방 공지용 PNG(경기마다 모드 배지)를 받고, <b>🚀 대진표대로 대기열 등록</b>을 누르면 코트는 비워 둔 채 <b>🏸 준비 완료!</b> 창이 뜹니다 — <b>[▶ 경기 시작하기]</b>를 누르면 <b>1코트씩 차례대로</b> 입장 안내와 함께 올라갑니다.</li>' +
       '<li>대기열 카드의 <b>↑</b>로 순서를 올리고, <b>취소</b>로 빼면 4명이 명단으로 돌아옵니다.</li></ul>' +
       '<b>④ 매칭 기본 원칙 (항상 적용)</b>' +
       '<ul><li>게임 수가 적은 사람 우선 · 직전 파트너/상대 중복 회피 · 방금 뛴 사람 연속 경기 방지.</li></ul>' +
@@ -8159,6 +8315,7 @@ function bindEvents(){
     var b = e.target.closest('button[data-feed]');
     if (!b) return;
     state.feedMode = b.dataset.feed;
+    clearSeqFill();   /* v58 — 투입 방식을 바꾸면 순차 투입 예약은 즉시 정리 */
     save(); renderFeed(); syncAutoQueueClass();   /* 수동이면 [투입]·[취소] 다시 보이게 */
     reconcile();
   });
@@ -8184,6 +8341,17 @@ function bindEvents(){
     if (!pauseOn()) return;
     state.pause.collapsed = false;
     save(); pausePaint();
+  });
+  $('#readyGo').addEventListener('click', beginReadyPlay);
+  $('#readyFold').addEventListener('click', function(){
+    if (!readyOn()) return;
+    state.readyWait.collapsed = true;
+    save(); readyPaint();
+  });
+  $('#readyChip').addEventListener('click', function(){
+    if (!readyOn()) return;
+    state.readyWait.collapsed = false;
+    save(); readyPaint();
   });
   $('#btnQwide').addEventListener('click', function(){ setQueueWide(!queueWide); });
   $('#btnCheck').addEventListener('click', openCheckIn);
@@ -8226,6 +8394,7 @@ function changeCourtCount(n){
     }
   }
   var doIt = function(){
+    clearSeqFill();   /* v58 — 코트 수가 바뀌면 순차 투입 예약은 다시 잡는다 */
     if (n < state.courts.length){
       for (var j=n;j<state.courts.length;j++) state.courts[j] = null;
       state.courts.length = n;
