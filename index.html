@@ -1063,6 +1063,29 @@ table.brk td.bc.x{background:var(--purpleL)}
 .bcell em{font-style:normal; font-weight:800; color:var(--ink3); font-size:9.5px; margin-left:1px}
 .bempty{color:var(--ink3); font-size:12px; font-weight:800}
 /* 테스트 인원 성별 구성 고르기 */
+/* ── v57 테스트 인원 직접 설정 — 태블릿·폰에서 손가락으로 누르기 좋게 큼직하게 ── */
+.tcnt{display:flex; flex-direction:column; gap:9px; margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid var(--line2)}
+.tcntrow{display:flex; align-items:center; justify-content:center; gap:10px}
+.tcntb{width:64px; height:58px; flex:0 0 auto; border-radius:15px; border:1.5px solid var(--line); background:var(--panel2);
+  color:var(--ink); font-family:inherit; font-size:30px; font-weight:900; line-height:1; cursor:pointer;
+  touch-action:none; -webkit-user-select:none; user-select:none}
+.tcntb:active{background:var(--greenL); border-color:var(--greenB)}
+.tcntv{display:flex; align-items:baseline; justify-content:center; gap:3px; flex:0 0 auto}
+.tcntv input{width:104px; height:58px; text-align:center; font-family:inherit; font-size:30px; font-weight:900;
+  color:var(--ink); background:var(--panel2); border:1.5px solid var(--line); border-radius:15px;
+  -moz-appearance:textfield; appearance:textfield}
+.tcntv input::-webkit-outer-spin-button,.tcntv input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+.tcntv i{font-style:normal; font-size:17px; font-weight:900; color:var(--ink3)}
+.tcntchips{display:flex; gap:6px; flex-wrap:wrap; justify-content:center}
+.tcntchips button{font-family:inherit; font-size:13.5px; font-weight:900; color:var(--ink2); background:var(--panel2);
+  border:1px solid var(--line); border-radius:10px; padding:9px 13px; cursor:pointer; letter-spacing:-.2px}
+.tcntchips button.on{background:var(--green); border-color:var(--greenD); color:#fff}
+.note .warnline{color:var(--red); font-weight:800}
+@media (max-width:900px){
+  .tcntb{width:58px; height:54px; font-size:27px}
+  .tcntv input{width:92px; height:54px; font-size:27px}
+  .tcntchips button{font-size:12.5px; padding:8px 10px}
+}
 .brkmix{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:10px; padding-top:10px; border-top:1px solid var(--line2)}
 .brkmixt{font-size:11.5px; font-weight:900; color:var(--ink3); margin-right:2px; letter-spacing:-.2px}
 .brkmixb{font-family:inherit; font-size:12px; font-weight:800; color:var(--ink2); background:var(--panel2); border:1px solid var(--line); border-radius:9px; padding:7px 11px; cursor:pointer; letter-spacing:-.2px}
@@ -1200,6 +1223,14 @@ table.brk td.bc.x{background:var(--purpleL)}
 <script>
 (function(){
 'use strict';
+/* ── v57 (2026-12-16) — 🧪 테스트 인원을 직접 설정 ──────────────────────────
+   · 테스트 인원이 '코트 수 × 10명' 고정이던 것을, 사용자가 원하는 인원수로 정한다.
+   · 입력 창(⋯ → 🧪 테스트 인원 넣기 · 자동매칭 모달의 🧪 테스트 인원) 맨 위에
+     − [숫자] + 스테퍼(1명씩 · 누르고 있으면 계속)와 자주 쓰는 인원 칩(12~60명, 코트×10)을 둔다.
+   · 인원을 바꾸면 미리보기(가상 선수·남/여 인원)가 바로 따라 바뀐다.
+   · 처음 값은 코트×10명이고, 그 뒤로는 그 기기에서 마지막에 고른 인원을 기억한다(BRK_SET.testN).
+   · brkAddTest(replace, mixMode, count)가 고른 인원수만큼 정확히 만든다.
+   · 자동매칭 모달의 [바꾸기]가 brkAddTest(!exist, …)로 뒤집혀 있어 '추가'가 되던 결함을 고쳤다. */
 /* ── v56 (2026-12-16) — ☕ 행사·브레이크용 전체 휴식 ─────────────────────────
    · 상단 [▶ 진행중] 버튼 하나로 휴식을 걸고 푼다 (빨간 [⏸ 휴식 대기]/[⏸ 휴식중]을 다시 누르면 바로 재개).
    · [⏸ 바로 휴식] = 지금 코트 경기만 마치고 다음 경기는 올리지 않는다.
@@ -2871,7 +2902,7 @@ var BRK_MODE_INFO = {
   mixhi: { name:'섞어서',   sub:'고수+초보 균형 · 남복·여복' }
 };
 var BRK_MODE_SHORT = { same:'동일', mixed:'혼복', mixhi:'섞어' };
-var BRK_SET = { order: BRK_MODES.slice(), games: { same:2, mixed:2, mixhi:2 }, testMix: 'mix' };
+var BRK_SET = { order: BRK_MODES.slice(), games: { same:2, mixed:2, mixhi:2 }, testMix: 'mix', testN: 0 };
 var BRK_TITLE = CLUB_NAME + ' 배드민턴 대진표';
 /* 이미지(PNG) 색 — 화면 테마와 무관하게 인쇄·공지용으로 같은 색을 씁니다 */
 var BRK_PAL = {
@@ -2890,6 +2921,8 @@ function brkSetLoad(){
     var s = JSON.parse(raw);
     if (!s || typeof s !== 'object') return;
     if (s.testMix === 'M' || s.testMix === 'F' || s.testMix === 'mix') BRK_SET.testMix = s.testMix;
+    var tn = parseInt(s.testN, 10);
+    if (isFinite(tn) && tn >= 4 && tn <= 80) BRK_SET.testN = tn;   /* v57 — 마지막에 고른 테스트 인원 */
     if (s.games && typeof s.games === 'object'){
       var g = {};
       BRK_MODES.forEach(function(k){
@@ -2909,13 +2942,28 @@ function brkSetLoad(){
 function brkSetSave(){
   try {
     localStorage.setItem(BRK_LS, JSON.stringify({
-      order: BRK_SET.order, games: BRK_SET.games, testMix: BRK_SET.testMix
+      order: BRK_SET.order, games: BRK_SET.games, testMix: BRK_SET.testMix, testN: BRK_SET.testN
     }));
   } catch(e){}
 }
 
 /* ------------------------------ 테스트 인원 ------------------------------ */
-function brkTestCount(){ return Math.max(4, (state.courtCount || 4) * 10); }
+/* v57 — 코트×10명 고정 대신 인원수를 직접 정한다.
+   · − / + 로 1명씩(누르고 있으면 계속), 숫자를 직접 입력, 자주 쓰는 인원은 칩 한 번으로.
+   · 처음 열 때는 코트×10명, 그 뒤로는 이 기기에서 마지막으로 고른 인원(BRK_SET.testN). */
+var TCNT_MIN = 4, TCNT_MAX = 80;
+var TCNT_CHIPS = [12, 16, 20, 24, 32, 40, 48, 60];
+function brkTestCount(){ return Math.max(TCNT_MIN, (state.courtCount || 4) * 10); }
+function brkTestDefault(){
+  var v = parseInt(BRK_SET.testN, 10);
+  if (isFinite(v) && v >= TCNT_MIN && v <= TCNT_MAX) return v;
+  return clamp(brkTestCount(), TCNT_MIN, TCNT_MAX);
+}
+function brkTestN(count){
+  var v = parseInt(count, 10);
+  if (!isFinite(v)) v = brkTestDefault();
+  return clamp(v, TCNT_MIN, TCNT_MAX);
+}
 
 var BRK_SUR = ['김','이','박','최','정','강','조','윤','장','임','한','오','서','신','권','황','안','송',
   '류','홍','전','고','문','손','양','배','백','허','유','남','심','노','하','곽','성','차','주','우','구',
@@ -2953,8 +3001,8 @@ function brkNames(n, taken){
   return out;
 }
 
-function brkAddTest(replace, mixMode){
-  var n = brkTestCount();
+function brkAddTest(replace, mixMode, count){
+  var n = brkTestN(count);
   var names = brkNames(n, state.players.map(function(p){ return p.name; }));
   pushUndo();
   if (replace){
@@ -2963,10 +3011,10 @@ function brkAddTest(replace, mixMode){
     state.history = [];
     state.courts = new Array(state.courtCount).fill(null);
   }
-  var mCount = brkMixM(n, mixMode);
+  var m = brkMixM(n, mixMode);
   var t = now();
   for (var i=0; i<n; i++){
-    var isM = i < mCount;
+    var isM = i < m;
     var p = makePlayer({
       name: names[i],
       gender: isM ? 'M' : 'F',
@@ -2979,7 +3027,7 @@ function brkAddTest(replace, mixMode){
   }
   state.players = normalize(state).players;
   save(); render();
-  toast('테스트 인원 ' + n + '명을 넣었어요 (남 ' + mCount + ' · 여 ' + (n - mCount) + ') — ⋯ → 테스트 인원만 비우기로 지울 수 있어요', {kind:'warn', ms:4200});
+  toast('테스트 인원 ' + n + '명을 넣었어요 (남 ' + m + ' · 여 ' + (n - m) + ') — ⋯ → 테스트 인원만 비우기로 지울 수 있어요', {kind:'warn', ms:4200});
 }
 
 function brkClearTest(){
@@ -3019,19 +3067,24 @@ function brkMixM(n, mixMode){
   if (mixMode === 'M') m = n;
   else if (mixMode === 'F') m = 0;
   else {
-    m = Math.round(n * 0.6 / 4) * 4;
-    if (m < 4) m = 4;
-    if (m > n - 4) m = n - 4;
+    if (n < 8){ m = Math.max(1, Math.round(n / 2)); }   /* v57 — 적은 인원은 반씩 나눠 한쪽 성별만 되지 않게 */
+    else {
+      m = Math.round(n * 0.6 / 4) * 4;
+      if (m < 4) m = 4;
+      if (m > n - 4) m = n - 4;
+    }
   }
   return m;
 }
 function brkTestBody(n, mixMode, exist){
   var m = brkMixM(n, mixMode);
-  return '<p class="note">지금 <b>코트 ' + state.courtCount + '면</b> 기준으로 가상 선수 <b>' + n + '명</b>(코트×10명)을 만듭니다.<br>' +
-    '남 <b>' + m + '명</b> · 여 <b>' + (n - m) + '명</b>, 급수 <b>S~E</b>와 <b>빡겜·즐겜</b>을 골고루 섞습니다.' +
+  var need = (state.courtCount || 4) * 4;
+  return '<p class="note">가상 선수 <b>' + n + '명</b>을 만듭니다 — 남 <b>' + m + '명</b> · 여 <b>' + (n - m) + '명</b>, ' +
+    '급수 <b>S~E</b>와 <b>빡겜·즐겜</b>을 골고루 섞어요.' +
+    (n < need ? '<br><span class="warnline">코트 ' + state.courtCount + '면을 다 쓰려면 ' + need + '명 이상이 좋아요.</span>' : '') +
     (exist ? '<br><br>지금 명단에 <b>' + exist + '명</b>이 있어요. 어떻게 할까요?' : '') + '</p>';
 }
-function brkTestPicker(n, cur){
+function brkTestPicker(cur){
   return '<div class="brkmix" id="brkMix">' +
     '<span class="brkmixt">성별 구성</span>' +
     '<button type="button" class="brkmixb' + (cur === 'mix' ? ' on' : '') + '" data-mix="mix">남·여 혼합 <small>6:4</small></button>' +
@@ -3039,31 +3092,110 @@ function brkTestPicker(n, cur){
     '<button type="button" class="brkmixb' + (cur === 'F' ? ' on' : '') + '" data-mix="F">여자만</button>' +
     '</div>';
 }
-function openTestPlayers(){
-  var n = brkTestCount();
+/* v57 — − [숫자] + 스테퍼 + 자주 쓰는 인원 칩 (칩은 그리기 전에 brkTestPanel 이 켜 둔다) */
+function brkTestCountUI(n){
+  var d = clamp(brkTestCount(), TCNT_MIN, TCNT_MAX);
+  var chips = TCNT_CHIPS.map(function(c){ return '<button type="button" data-set="' + c + '">' + c + '명</button>'; });
+  /* 코트×10 값이 이미 숫자 칩에 있으면(4·6면) 겹쳐 그리지 않는다 */
+  if (TCNT_CHIPS.indexOf(d) < 0){
+    chips.push('<button type="button" data-set="' + d + '" class="tcntdef">코트×10 = ' + d + '명</button>');
+  }
+  return '<div class="tcnt" id="tcnt">' +
+    '<div class="tcntrow">' +
+      '<button type="button" class="tcntb" data-cnt="-1" aria-label="1명 줄이기">−</button>' +
+      '<span class="tcntv"><input type="number" id="tcntIn" min="' + TCNT_MIN + '" max="' + TCNT_MAX +
+        '" step="1" inputmode="numeric" aria-label="테스트 인원수" value="' + n + '"><i>명</i></span>' +
+      '<button type="button" class="tcntb" data-cnt="+1" aria-label="1명 늘리기">+</button>' +
+    '</div>' +
+    '<div class="tcntchips" id="tcntChips">' + chips.join('') + '</div>' +
+  '</div>';
+}
+/* 누르고 있으면 계속 오르내리는 버튼 */
+function tcntHold(btn, fn){
+  var t1 = null, t2 = null;
+  function stop(){ if (t1){ clearTimeout(t1); t1 = null; } if (t2){ clearInterval(t2); t2 = null; } }
+  btn.addEventListener('pointerdown', function(e){
+    if (e && e.preventDefault) e.preventDefault();
+    btn._tcntAt = Date.now();
+    stop(); fn();
+    t1 = setTimeout(function(){ t2 = setInterval(fn, 90); }, 420);
+  });
+  ['pointerup','pointerleave','pointercancel','pointerout','blur'].forEach(function(k){ btn.addEventListener(k, stop); });
+  window.addEventListener('blur', stop);
+}
+/* ⋯ 메뉴와 자동매칭 모달이 같이 쓰는 테스트 인원 패널.
+   인원을 바꾸면 아래 미리보기(총원·남/여)가 바로 바뀌고, 고른 인원은 이 기기에 기억된다. */
+function brkTestPanel(){
+  var stt = { n: brkTestDefault(), mix: BRK_SET.testMix || 'mix' };
   var exist = state.players.length;
-  var mixMode = BRK_SET.testMix || 'mix';
-  var body = document.createElement('div');
-  body.innerHTML = '<div id="brkTestBody"></div>' + brkTestPicker(n, mixMode);
-  var info = body.querySelector('#brkTestBody');
-  function paint(){
-    info.innerHTML = brkTestBody(n, mixMode, exist);
-    $$('#brkMix .brkmixb', body).forEach(function(b){
-      b.classList.toggle('on', b.getAttribute('data-mix') === mixMode);
+  var el = document.createElement('div');
+  el.innerHTML = brkTestCountUI(stt.n) + '<div id="brkTestBody"></div>' + brkTestPicker(stt.mix);
+  var info = el.querySelector('#brkTestBody');
+  var inp = el.querySelector('#tcntIn');
+  function paint(refill){
+    if (refill !== false && inp) inp.value = stt.n;
+    info.innerHTML = brkTestBody(stt.n, stt.mix, exist);
+    $$('#tcntChips button', el).forEach(function(b){
+      b.classList.toggle('on', parseInt(b.getAttribute('data-set'), 10) === stt.n);
+    });
+    $$('#brkMix .brkmixb', el).forEach(function(b){
+      b.classList.toggle('on', b.getAttribute('data-mix') === stt.mix);
     });
   }
+  function setN(v, refill){
+    var x = parseInt(v, 10);
+    if (!isFinite(x)){ paint(); return; }
+    stt.n = clamp(x, TCNT_MIN, TCNT_MAX);
+    BRK_SET.testN = stt.n; brkSetSave();
+    paint(refill);
+  }
   paint();
-  body.addEventListener('click', function(e){
-    var b = e.target.closest ? e.target.closest('.brkmixb') : null;
+  el.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('button') : null;
     if (!b) return;
-    mixMode = b.getAttribute('data-mix');
-    BRK_SET.testMix = mixMode; brkSetSave();
-    paint();
+    if (b.classList.contains('brkmixb')){
+      stt.mix = b.getAttribute('data-mix');
+      BRK_SET.testMix = stt.mix; brkSetSave();
+      paint();
+      return;
+    }
+    var d = b.getAttribute('data-cnt');
+    if (d){
+      /* 누르고 있기(pointerdown)가 이미 처리했으면 click 은 건너뛴다 — 한 번 눌러 2씩 움직이던 것을 막는다 */
+      if (b._tcntAt && Date.now() - b._tcntAt < 800) return;
+      setN(stt.n + (d === '+1' ? 1 : -1));
+      return;
+    }
+    var s = b.getAttribute('data-set');
+    if (s){ setN(s); }
   });
+  $$('#tcnt .tcntb', el).forEach(function(b){
+    tcntHold(b, function(){
+      var d = b.getAttribute('data-cnt');
+      setN(stt.n + (d === '+1' ? 1 : -1));
+    });
+  });
+  inp.addEventListener('input', function(){
+    var v = parseInt(inp.value, 10);
+    if (isFinite(v) && v >= TCNT_MIN && v <= TCNT_MAX){
+      stt.n = v; BRK_SET.testN = v; brkSetSave(); paint(false);
+    }
+  });
+  inp.addEventListener('change', function(){ setN(inp.value); });
+  inp.addEventListener('blur', function(){ setN(inp.value); });
+  return { el: el, n: function(){ return stt.n; }, mix: function(){ return stt.mix; } };
+}
+function openTestPlayers(){
+  var exist = state.players.length;
+  var pan = brkTestPanel();
   var acts = [{ label:'취소', kind:'ghost' }];
-  if (exist) acts.push({ label:'지금 명단에 추가', onClick: function(c){ c(); brkAddTest(false, mixMode); } });
-  acts.push({ label: exist ? '명단 바꾸기' : '넣기', kind:'primary', onClick: function(c){ c(); brkAddTest(!!exist, mixMode); } });
-  openModal({ title:'🧪 테스트 인원 넣기 (코트×10명)', body: body, actions: acts });
+  if (exist) acts.push({ label:'지금 명단에 추가', onClick: function(c){ c(); brkAddTest(false, pan.mix(), pan.n()); } });
+  acts.push({ label: exist ? '명단 바꾸기' : '넣기', kind:'primary', onClick: function(c){ c(); brkAddTest(!!exist, pan.mix(), pan.n()); } });
+  openModal({
+    title:'🧪 테스트 인원 넣기',
+    sub:'만들 인원을 직접 정해요 — − / + 로 1명씩(누르고 있으면 계속), 자주 쓰는 인원은 칩 한 번으로.',
+    body: pan.el, actions: acts
+  });
 }
 
 /* ------------------------------ 통합 자동 매칭 모달 (v45) ------------------------------
@@ -3361,30 +3493,13 @@ function openBracketModal(){
   $('#brkMake', body).addEventListener('click', function(){ pushUndo(); run(); });
   $('#brkReroll', body).addEventListener('click', function(){ pushUndo(); run(); });
   $('#brkTest', body).addEventListener('click', function(){
-    var n = brkTestCount();
     var exist = state.players.length;
-    var mixMode = BRK_SET.testMix || 'mix';
-    var bd = document.createElement('div');
-    bd.innerHTML = '<div id="brkTestBody"></div>' + brkTestPicker(n, mixMode);
-    var info2 = bd.querySelector('#brkTestBody');
-    function paint2(){
-      info2.innerHTML = brkTestBody(n, mixMode, exist);
-      $$('#brkMix .brkmixb', bd).forEach(function(b){
-        b.classList.toggle('on', b.getAttribute('data-mix') === mixMode);
-      });
-    }
-    paint2();
-    bd.addEventListener('click', function(e){
-      var b = e.target.closest ? e.target.closest('.brkmixb') : null;
-      if (!b) return;
-      mixMode = b.getAttribute('data-mix');
-      BRK_SET.testMix = mixMode; brkSetSave();
-      paint2();
-    });
+    var pan = brkTestPanel();
     var acts = [{ label:'취소', kind:'ghost' }];
-    if (exist) acts.push({ label:'추가', onClick: function(c){ c(); brkAddTest(false, mixMode); idle(); } });
-    acts.push({ label: exist ? '바꾸기' : '넣기', kind:'primary', onClick: function(c){ c(); brkAddTest(!exist, mixMode); idle(); } });
-    openModal({ title:'🧪 테스트 인원 넣기 (코트×10명)', body: bd, actions: acts });
+    if (exist) acts.push({ label:'추가', onClick: function(c){ c(); brkAddTest(false, pan.mix(), pan.n()); idle(); } });
+    /* v57 — 있으면 [바꾸기]는 반드시 교체다 (예전엔 !exist 로 뒤집혀 추가가 됐다) */
+    acts.push({ label: exist ? '바꾸기' : '넣기', kind:'primary', onClick: function(c){ c(); brkAddTest(!!exist, pan.mix(), pan.n()); idle(); } });
+    openModal({ title:'🧪 테스트 인원 넣기', sub:'만들 인원을 직접 정해요 — − / + 로 1명씩, 자주 쓰는 인원은 칩 한 번으로.', body: pan.el, actions: acts });
   });
   $('#brkDl', body).addEventListener('click', function(){
     if (!cur){ toast('먼저 대진표를 만들어 주세요.', {kind:'warn'}); return; }
@@ -7672,7 +7787,7 @@ function openMoreMenu(){
       '<div style="border-top:1px solid var(--line2);margin:1px 0 2px"></div>' +
       '<label class="swrow" for="swAutoFill"><span class="sw-t">🎯 코트가 비면 대기열 자동 채우기<small>코트가 비어 있을 때 대기열을 6경기까지 미리 만들어 둡니다</small></span><input type="checkbox" id="swAutoFill"><span class="sw-u" aria-hidden="true"></span></label>' +
       '<button class="btn" data-mo="courts" style="justify-content:flex-start;border-color:var(--greenB)">🏟️ 코트 수 설정 <small style="font-weight:700;color:var(--greenD)">(현재 ' + state.courtCount + '면 · 1~12면)</small></button>' +
-      '<button class="btn" data-mo="testfill" style="justify-content:flex-start">🧪 테스트 인원 넣기 <small style="font-weight:600;color:var(--ink3)">(코트×10명 = ' + brkTestCount() + '명)</small></button>' +
+      '<button class="btn" data-mo="testfill" style="justify-content:flex-start">🧪 테스트 인원 넣기 <small style="font-weight:600;color:var(--ink3)">(원하는 인원수로 — 지금 ' + brkTestDefault() + '명)</small></button>' +
       '<button class="btn" data-mo="testclear" style="justify-content:flex-start">🧹 테스트 인원만 비우기 <small style="font-weight:600;color:var(--ink3)">(실제 참가자는 유지)</small></button>' +
       '<button class="btn" data-mo="stats" style="justify-content:flex-start">📊 오늘의 통계 <small style="font-weight:600;color:var(--ink3)">(인원·급수·경기 수)</small></button>' +
       '<button class="btn" data-mo="surveySum" style="justify-content:flex-start">📋 설문·뒷풀이 현황 <small style="font-weight:600;color:var(--ink3)">(뒷풀이·회비 납부 한눈에)</small></button>' +
@@ -8197,6 +8312,7 @@ function boot(){
   }
 }
 
+try { brkSetLoad(); } catch(e){}   /* v57 — 테스트 인원 기본값을 처음부터 알고 시작 */
 boot();
 
 /* 검증용 손잡이 — 태블릿·PC 콘솔에서 대진표 엔진을 직접 돌려 확인할 수 있게 (화면 동작과 무관) */
