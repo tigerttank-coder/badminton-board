@@ -1295,7 +1295,7 @@ table.brk td.bc.x{background:var(--purpleL)}
    · 테스트 인원이 '코트 수 × 10명' 고정이던 것을, 사용자가 원하는 인원수로 정한다.
    · 입력 창(⋯ → 🧪 테스트 인원 넣기 · 자동매칭 모달의 🧪 테스트 인원) 맨 위에
      − [숫자] + 스테퍼(1명씩 · 누르고 있으면 계속)와 자주 쓰는 인원 칩(12~60명, 코트×10)을 둔다.
-   · 인원을 바꾸면 미리보기(가상 선수·남/여 인원)가 바로 따라 바뀐다.
+   · 인원을 바꾸면 미리보기(테스트 인원·남/여 인원)가 바로 따라 바뀐다.
    · 처음 값은 코트×10명이고, 그 뒤로는 그 기기에서 마지막에 고른 인원을 기억한다(BRK_SET.testN).
    · brkAddTest(replace, mixMode, count)가 고른 인원수만큼 정확히 만든다.
    · 자동매칭 모달의 [바꾸기]가 brkAddTest(!exist, …)로 뒤집혀 있어 '추가'가 되던 결함을 고쳤다. */
@@ -3193,45 +3193,123 @@ function brkTestN(count){
   return clamp(v, TCNT_MIN, TCNT_MAX);
 }
 
-var BRK_SUR = ['김','이','박','최','정','강','조','윤','장','임','한','오','서','신','권','황','안','송',
-  '류','홍','전','고','문','손','양','배','백','허','유','남','심','노','하','곽','성','차','주','우','구',
-  '민','진','나','지','엄','채','원','천','방','공','현','함','변','염','여','추','도','석','선','설','마',
-  '길','연','위','표','명','기','반','왕','금','옥','육','인','맹','제','모','탁','국','어','은','편','용','예'];
-var BRK_GN_M = ['민준','도현','준영','우성','민석','상우','세훈','태호','동현','민재','재현','태윤','성호','지훈',
-  '현우','승민','규현','동욱','지원','현수','정민','영재','종민','병규','광수','철민','대현','명수','인호','용준',
-  '한결','시우','건우','재윤','상현','영민','동수','기현','태식','정훈','민혁','승현','우진','선우','도영','하람',
-  '진우','석현','원준','재석','동하','규민','정환','태현','상준','윤호'];
-var BRK_GN_F = ['서연','지우','하은','서윤','민서','지유','윤서','채원','수아','지민','예린','유진','나연','소미',
-  '미래','다은','하영','은비','하늘','지혜','유나','가은','다연','세아','예나','아린','시은','주아','혜원','소연',
-  '나윤','은서','서아','하린','수민','지아','예원','채윤','유림','소율','다혜','현서','지수','보라','아영','세린',
-  '민지','해인','은지','슬기','가연','서현','정원','채린'];
-/* 6:4 정도 — 40명이면 남 24 · 여 16 (각 4의 배수에 가깝게) */
-var BRK_LV_SEQ = ['S','A','A','A','B','B','B','B','B','C','C','C','C','C','D','D','D','D','E','E'];
+/* ── v61 (2026-12-16) — 🧪 테스트 인원을 실제 정기모임 참석자 명단으로 ────────────────────
+   · 2026 내멋대로78 정기모임 참석자 132명(downloads/naemeotdaero78_2026_participants.csv)의
+     실제 이름·실제 급수를 그대로 씁니다 — 급수가 없던 3명(김은애·김정수·지연)은 뺐습니다.
+   · '초심'은 보드 급수 체계에 맞춰 E로 넣었고, 동명이인은 김수연B·김수연D · 김영선B·김영선C로 구분합니다.
+   · 성별은 CSV에 없어 이름으로 매핑했습니다 — 남 60 · 여 72.
+   · 뽑는 순서는 매번 섞고, 이미 명단에 있는 사람은 뒤로 미룹니다(그 성별이 모자라면 이름 뒤에 2·3을 붙임). */
+var BRK_ROSTER = [
+  ['강자빈','F','D'], ['강혜영','F','A'],
+  ['고선영','F','A'], ['곽정연','F','A'],
+  ['권봉기','M','A'], ['권순국','M','A'],
+  ['김광식','M','A'], ['김광운','M','B'],
+  ['김권','M','C'], ['김나랑','F','B'],
+  ['김동민','M','B'], ['김동한','M','A'],
+  ['김명진','F','A'], ['김명철','M','A'],
+  ['김민수','M','A'], ['김상미','F','A'],
+  ['김상아','F','C'], ['김선향','F','A'],
+  ['김수연B','F','B'], ['김수연D','F','D'],
+  ['김승환','M','C'], ['김시원','F','C'],
+  ['김여은','F','A'], ['김영근','M','A'],
+  ['김영선B','F','B'], ['김영선C','F','C'],
+  ['김영아','F','C'], ['김영애','F','A'],
+  ['김영은','F','D'], ['김영진','M','B'],
+  ['김용한','M','A'], ['김원복','M','B'],
+  ['김유민','F','D'], ['김은경','F','E'],
+  ['김은애','F','B'], ['김은진','F','C'],
+  ['김종세','M','C'], ['김주윤','F','A'],
+  ['김주호','M','A'], ['김지연','F','A'],
+  ['김지윤','F','E'], ['김진','M','A'],
+  ['김천호','M','B'], ['김하경','F','A'],
+  ['김학영','M','E'], ['김한송','F','C'],
+  ['김현녀','F','A'], ['김현주','F','B'],
+  ['김형진','M','A'], ['김혜선','F','A'],
+  ['김혜연','F','C'], ['김혜영','F','A'],
+  ['김희태','M','B'], ['노병주','M','A'],
+  ['류성필','M','A'], ['문지연','F','A'],
+  ['민경아','F','C'], ['박근숙','F','C'],
+  ['박대수','M','A'], ['박도연','F','C'],
+  ['박미영','F','A'], ['박성재','M','D'],
+  ['박용준','M','A'], ['박용혁','M','A'],
+  ['박정현','M','A'], ['박종민','M','A'],
+  ['박종왕','M','A'], ['박초휘','F','C'],
+  ['박효수','M','A'], ['서란주','F','A'],
+  ['서은경','F','A'], ['손수민','F','B'],
+  ['송지윤','F','B'], ['신범영','M','A'],
+  ['신상미','F','B'], ['심명진','F','A'],
+  ['안연경','F','C'], ['양병우','M','A'],
+  ['양지윤','F','A'], ['엄수연','F','A'],
+  ['원영록','M','C'], ['윤선화','F','A'],
+  ['윤세정','F','C'], ['윤은정','F','A'],
+  ['윤정훈','M','A'], ['윤지혜','F','A'],
+  ['이규수','M','A'], ['이금희','F','C'],
+  ['이기용','M','A'], ['이승미','F','A'],
+  ['이영민','M','C'], ['이월연','F','A'],
+  ['이은영','F','C'], ['이은오','M','A'],
+  ['이은옥','F','A'], ['이재근','M','A'],
+  ['이정화','F','C'], ['이정희','F','A'],
+  ['이지영','F','A'], ['이진성','M','A'],
+  ['이현미','F','A'], ['임남도','M','C'],
+  ['임성기','M','B'], ['임주연','F','C'],
+  ['임지영','F','C'], ['장지숙','F','A'],
+  ['장현우','M','C'], ['장현진','M','B'],
+  ['정경환','M','A'], ['정경희','F','B'],
+  ['정재민','M','A'], ['정종광','M','C'],
+  ['정지영','F','B'], ['정찬우','M','A'],
+  ['조경구','M','A'], ['조민성','M','B'],
+  ['조은정','F','A'], ['주소영','F','C'],
+  ['지동운','M','A'], ['지해성','M','C'],
+  ['진석훈','M','D'], ['최경종','M','A'],
+  ['최은희','F','A'], ['한미희','F','B'],
+  ['함정수','M','A'], ['함정아','F','C'],
+  ['현영성','M','B'], ['홍명희','F','B'],
+  ['홍성대','M','C'], ['홍수미','F','A'],
+  ['황선우','M','A'], ['황현철','M','C'],
+];
+function brkShuffle(a){
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function brkBaseName(n){ return String(n || '').replace(/[0-9]+$/, ''); }
 
-function brkNames(n, taken){
-  var used = {}, out = [];
-  (taken || []).forEach(function(x){ used[String(x)] = 1; });
-  var guard = 0;
-  while (out.length < n && guard++ < n * 60){
-    var sur = BRK_SUR[Math.floor(Math.random() * BRK_SUR.length)];
-    var isM = out.length % 2 === 0;
-    var pool = isM ? BRK_GN_M : BRK_GN_F;
-    var gn = pool[Math.floor(Math.random() * pool.length)];
-    var nm = sur + gn;
-    if (used[nm]) continue;
-    used[nm] = 1;
-    out.push(nm);
+/* 고른 인원수(n)와 성별 구성(mixMode)에 맞춰 실제 참석자 명단에서 뽑는다.
+   남자만·여자만인데 그 성별 인원이 모자라면(남 60·여 72명) 같은 사람이 번호를 달고 다시 들어간다. */
+function brkNames(n, mixMode, taken){
+  var used = {};
+  (taken || []).forEach(function(x){ used[brkBaseName(x)] = 1; });
+  var men = [], women = [];
+  BRK_ROSTER.forEach(function(r){ (r[1] === 'F' ? women : men).push(r); });
+  brkShuffle(men); brkShuffle(women);
+  var wantM = brkMixM(n, mixMode), wantF = n - wantM;
+  function pick(pool, count){
+    var out = [], seen = {};
+    var fresh = pool.filter(function(r){ return !used[r[0]]; });
+    function add(r, dup){
+      var nm = r[0];
+      if (dup || seen[nm]){
+        var k = 2;
+        while (seen[nm + k] || used[nm + k]) k++;
+        nm = nm + k;
+      }
+      seen[nm] = 1;
+      out.push({ name: nm, gender: r[1], level: r[2] });
+    }
+    fresh.slice(0, count).forEach(function(r){ add(r, false); });
+    /* 그 성별 인원이 모자라면(예: 남자만 80명 · 보유 60명) 뽑은 사람을 이름 뒤 번호를 붙여 다시 채운다 */
+    var rest = pool.slice();
+    for (var i = 0; out.length < count && rest.length; i++) add(rest[i % rest.length], true);
+    return out;
   }
-  var i = 2;
-  while (out.length < n){                       /* 이름이 모자라면 번호를 붙인다 */
-    out.push('선수' + i++);
-  }
-  return out;
+  return pick(men, wantM).concat(pick(women, wantF));
 }
 
 function brkAddTest(replace, mixMode, count){
   var n = brkTestN(count);
-  var names = brkNames(n, state.players.map(function(p){ return p.name; }));
+  /* v61 — 실제 참석자 명단에서 뽑는다. '바꾸기'면 지금 명단을 비우고 처음부터 고른다. */
+  var picks = brkNames(n, mixMode, replace ? [] : state.players.map(function(p){ return p.name; }));
   pushUndo();
   if (replace){
     state.players = [];
@@ -3239,23 +3317,23 @@ function brkAddTest(replace, mixMode, count){
     state.history = [];
     state.courts = new Array(state.courtCount).fill(null);
   }
-  var m = brkMixM(n, mixMode);
-  var t = now();
-  for (var i=0; i<n; i++){
-    var isM = i < m;
+  var t = now(), m = 0;
+  for (var i=0; i<picks.length; i++){
+    var pk = picks[i];
+    if (pk.gender === 'M') m++;
     var p = makePlayer({
-      name: names[i],
-      gender: isM ? 'M' : 'F',
-      level: BRK_LV_SEQ[i % BRK_LV_SEQ.length],
+      name: pk.name,
+      gender: pk.gender,
+      level: pk.level,
       intensity: (i % 5 === 0 || i % 5 === 3) ? '즐겜' : '빡겜',
-      jo: t - (n - i) * 3000
+      jo: t - (picks.length - i) * 3000
     });
     p.test = true;
     state.players.push(p);
   }
   state.players = normalize(state).players;
   save(); render();
-  toast('테스트 인원 ' + n + '명을 넣었어요 (남 ' + m + ' · 여 ' + (n - m) + ') — ⋯ → 테스트 인원만 비우기로 지울 수 있어요', {kind:'warn', ms:4200});
+  toast('테스트 인원 ' + picks.length + '명을 넣었어요 (남 ' + m + ' · 여 ' + (picks.length - m) + ') — ⋯ → 테스트 인원만 비우기로 지울 수 있어요', {kind:'warn', ms:4200});
 }
 
 function brkClearTest(){
@@ -3307,8 +3385,8 @@ function brkMixM(n, mixMode){
 function brkTestBody(n, mixMode, exist){
   var m = brkMixM(n, mixMode);
   var need = (state.courtCount || 4) * 4;
-  return '<p class="note">가상 선수 <b>' + n + '명</b>을 만듭니다 — 남 <b>' + m + '명</b> · 여 <b>' + (n - m) + '명</b>, ' +
-    '급수 <b>S~E</b>와 <b>빡겜·즐겜</b>을 골고루 섞어요.' +
+  return '<p class="note">실제 정기모임 참석자 명단 <b>' + BRK_ROSTER.length + '명</b>에서 <b>' + n + '명</b>을 뽑아 넣습니다 — 남 <b>' + m + '명</b> · 여 <b>' + (n - m) + '명</b>, ' +
+    '이름과 급수는 명단에 적힌 그대로(A·B·C·D·E)이고 <b>빡겜·즐겜</b>만 골고루 섞어요.' +
     (n < need ? '<br><span class="warnline">코트 ' + state.courtCount + '면을 다 쓰려면 ' + need + '명 이상이 좋아요.</span>' : '') +
     (exist ? '<br><br>지금 명단에 <b>' + exist + '명</b>이 있어요. 어떻게 할까요?' : '') + '</p>';
 }
@@ -3467,7 +3545,7 @@ function openBracketModal(){
   body.innerHTML =
     '<div class="brktop">' +
       '<div class="brkinfo" id="brkInfo"></div>' +
-      '<button class="btn" id="brkTest" type="button" title="가상 선수를 채워 대진표를 시험합니다">🧪 테스트 인원</button>' +
+      '<button class="btn" id="brkTest" type="button" title="실제 정기모임 참석자 이름으로 채워 대진표를 시험합니다">🧪 테스트 인원</button>' +
     '</div>' +
     '<div class="brkordh"><b>진행 순서 · 모드별 게임 수</b>' +
       '<small>↑ ↓ 로 순서를 바꾸고, − + 로 게임 수를 정해요 (기본 각 2게임 · 0이면 그 모드는 빼요)</small></div>' +
@@ -3539,7 +3617,7 @@ function openBracketModal(){
       '지금 대진표에 넣을 수 있는 선수가 <b>' + pool.length + '명</b>이에요.<br>4명 이상이어야 대진표를 짤 수 있습니다.';
     if (queued) msg += '<br><br>이미 <b>대진표 ' + queued + '경기</b>가 대기열에 있어서 모두 경기·대기 중으로 잡혀 있어요.<br>' +
       '새로 짜려면 대기열을 비우거나 <b>⋯ → 🧹 모임 종료</b>로 명단을 비운 뒤 다시 짜세요.';
-    msg += '<br><br>아래 <b>🧪 테스트 인원</b>으로 가상 선수를 넣어 시험해 볼 수도 있어요.</div>';
+    msg += '<br><br>아래 <b>🧪 테스트 인원</b>으로 실제 참석자 명단에서 뽑아 넣어 시험해 볼 수도 있어요.</div>';
     return msg;
   }
 
@@ -3563,7 +3641,7 @@ function openBracketModal(){
     var women = pool.length - men;
     var box = $('#brkPlanNote', body);
     if (!pool.length){
-      box.innerHTML = '선수가 없어요 — <b>🧪 테스트 인원</b>으로 가상 선수를 넣어 먼저 시험해 볼 수 있어요.';
+      box.innerHTML = '선수가 없어요 — <b>🧪 테스트 인원</b>으로 실제 참석자 명단에서 뽑아 넣어 먼저 시험해 볼 수 있어요.';
       return;
     }
     var pv = brkSeqPreview(men, women, state.courtCount || 4);
