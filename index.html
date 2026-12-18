@@ -3953,6 +3953,43 @@ function brkSlotNeed(slot){
   }
   return { mm: mm, ff: ff, x: x, men: 4 * mm + 2 * x, women: 4 * ff + 2 * x };
 }
+/* v64 — 한 타임(같은 라운드의 동시 코트) 안에서 남복·여복이 번갈아 나오게 코트 순서를 바꾼다.
+   같은 타임의 경기들은 원래 동시에 진행되는 경기라 순서만 바꿔도
+   선수 배정·연속 출전·파트너/상대 규칙은 그대로다.
+   · 남복(M)과 여복(F)이 번갈아 — 3남·2여면 남여남여남, 2남·3여면 여남여남여,
+     개수가 같으면 1코트 남복부터(남여남여…).
+   · 혼복(X)이 섞인 타임은 남은 경기가 가장 많은 종류를 고르되 바로 앞 코트와 겹치지 않게 놓는다.
+     (한 종류가 나머지보다 많아 어쩔 수 없을 때만 이웃 같은 종류가 생긴다.) */
+function brkInterleave(slot){
+  var queues = { M: [], F: [], X: [] }, i;
+  for (i=0;i<slot.length;i++){
+    var g = (slot[i] && slot[i].gender) || 'X';
+    (queues[g] || (queues[g] = [])).push(slot[i]);
+  }
+  var left = { M: queues.M.length, F: queues.F.length, X: queues.X.length };
+  var pref = ['M', 'F', 'X'];      /* 개수가 같을 때 우선 순서 — 1코트 남복, 혼복은 뒤 */
+  var out = [], last = '';
+  for (var n=0; n<slot.length; n++){
+    var pick = '', p, k;
+    for (p=0; p<pref.length; p++){
+      k = pref[p];
+      if (!left[k] || k === last) continue;
+      if (!pick || left[k] > left[pick]) pick = k;
+    }
+    if (!pick){                     /* 남은 종류가 바로 앞 코트와 같을 때만 어쩔 수 없이 */
+      for (p=0; p<pref.length; p++){ k = pref[p]; if (left[k]){ pick = k; break; } }
+    }
+    if (!pick) break;
+    out.push(queues[pick].shift());
+    left[pick]--;
+    last = pick;
+  }
+  return out;
+}
+function brkInterleaveCourts(slots){
+  for (var t=0;t<slots.length;t++) slots[t] = brkInterleave(slots[t]);
+  return slots;
+}
 function brkLayout(plan, T, C, mc, fc){
   var seq = brkSmoothSeq({ M: plan.mm, F: plan.ff, X: plan.x });
   var times = [], k = 0;
@@ -5905,6 +5942,9 @@ function brkBuildSeq(players, cfg){
 
     /* ⑤ 지역 탐색 — 같은 모드 안에서만 맞바꿔 모드별 게임 수를 지킨다 */
     brkOptimize(slots, T, C, 'level', t0 + BRK_BUDGET);
+
+    /* ⑥ v64 — 코트 배정 순서: 한 타임 안에서 남복·여복을 번갈아(1남·2여·3남·4여…) */
+    brkInterleaveCourts(slots);
 
     res.slots = slots;
     res.stats = brkStats(slots, players, C, 'level');
