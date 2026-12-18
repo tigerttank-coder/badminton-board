@@ -7262,6 +7262,14 @@ function normIntensity(v){
   if (/즐|슬렁|가볍|재미|힐링|FUN/i.test(s)) return '즐겜';
   return '빡겜';
 }
+/* 운동 강도 — 새 '오늘의 각오' 값이 있으면 그걸, 비었으면 옛 '희망 운동 강도' 열을 쓴다.
+   설문을 바꾸기 전에 들어온 응답이 모두 빡겜으로 몰리는 것을 막는다. */
+function pickIntensityRaw(cells, map){
+  var v = map.intensity >= 0 ? String(cells[map.intensity] == null ? '' : cells[map.intensity]).trim() : '';
+  var lv = (map.legacyIntensity >= 0) ? String(cells[map.legacyIntensity] == null ? '' : cells[map.legacyIntensity]).trim() : '';
+  if (v && !/강도|각오/.test(v)) return v;
+  return lv;
+}
 /* 전화번호 뒤 4자리 — 숫자만 남긴다. 전체 번호를 붙여도 뒤 4자리만 쓴다. */
 function normPhone4(v){
   var d = String(v == null ? '' : v).replace(/[^0-9]/g, '');
@@ -7328,6 +7336,7 @@ function headerMap(cells){
     level: find(/급수|level|실력|^class/i),
     levelAll: (function(){ var a=[]; for (var i=0;i<cells.length;i++) if (/급수|level|실력|^class/i.test(cells[i])) a.push(i); return a; })(),
     intensity: find(/강도|intensity/i),
+    legacyIntensity: find(/옛\s*응답|예전|이전\s*강도|희망\s*운동\s*강도/i),
     partner: find(/파트너|partner/i),
     dues: find(/회비|납부|납입|dues|^fee/i),
     after: find(/뒷풀이|뒤풀이|after|회식/i)
@@ -7371,7 +7380,7 @@ function parseRoster(text){
         phone4: map.phone4 >= 0 ? normPhone4(cells[map.phone4]) : '',
         gender: normGender(map.gender >= 0 ? cells[map.gender] : ''),
         level: normLevel(pickCol(cells, (map.levelAll && map.levelAll.length) ? map.levelAll : [map.level])),
-        intensity: normIntensity(map.intensity >= 0 ? cells[map.intensity] : ''),
+        intensity: normIntensity(pickIntensityRaw(cells, map)),
         partner: map.partner >= 0 ? cleanCell(cells[map.partner]).slice(0, 24) : '',
         dues: map.dues >= 0 ? normDues(cells[map.dues]) : '',
         after: map.after >= 0 ? cleanCell(cells[map.after]) : ''
