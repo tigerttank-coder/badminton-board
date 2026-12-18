@@ -291,6 +291,14 @@ h1,h2,h3,p{margin:0}
 .subtally .tchip b{font-weight:900; color:var(--ink)}
 .subtally .tchip.rest{border-color:var(--amber); background:var(--amberL)}
 .subtally .tchip.away{border-color:var(--red); background:var(--redL)}
+/* v63 — 🎁 2급수↓ 보상 현황 칩 + 배정된 대타의 '왜 뽑혔는지' 줄 */
+.subtally.reward .tchip{border-color:#d97706; background:#fff7e6; color:#7c2d12}
+.subtally.reward .tchip b{color:#7c2d12}
+.subtally.reward .tchip.done{border-color:var(--line); background:var(--panel); color:var(--ink2)}
+.subtally.reward .tchip.done b{color:var(--ink2)}
+.subq .sqwhy{flex:1 0 100%; text-align:right; font-size:13px; font-weight:900; letter-spacing:-.3px;
+  color:#92400e; line-height:1.35; white-space:normal; word-break:keep-all}
+.subq.on .sqwhy{color:#92400e}
 /* 🔥 빡겜 대타 후보 전체 명단은 v50에서 뺐다 — 필요하면 .biglist 선택 목록처럼 다시 넣을 수 있게 스타일만 남겨 둔다 */
 .subcand{margin:0 0 12px; padding:9px 11px 10px; border-radius:12px; background:var(--panel2); border:1.5px solid var(--line)}
 .subcand .subch{display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; margin-bottom:7px;
@@ -354,6 +362,7 @@ h1,h2,h3,p{margin:0}
   .subq .sqto .from{font-size:13px; max-width:8.5em}
   .subq .sqto b{font-size:18px; max-width:9.5em}
   .subq .sqto.none{justify-content:center; font-size:13.5px}
+  .subq .sqwhy{text-align:center; font-size:12.5px}
   /* 폰에서는 대상 선수 고르기를 한 줄 전체로 + 글씨 19px 유지 — 이름·급수·대기열이 잘리지 않게 */
   .subrow{flex-direction:column; align-items:stretch; gap:7px}
   .subrow .sublbl{font-size:18px}
@@ -1161,7 +1170,7 @@ table.brk td.bc.x{background:var(--purpleL)}
     </button>
     <button class="btn autotoggle" id="btnAuto" type="button" title="자동 매칭 대진표 창 열기 — 방식과 혼복 비율을 골라 짭니다"><span aria-hidden="true">🤖</span> 자동매칭</button>
     <button class="btn" id="btnAdd">+ 선수 추가</button>
-    <button class="btn subopen" id="btnSubOpen" type="button" title="지각·휴식·조퇴로 비는 대진을 빡겜 신청자 대타로 메웁니다"><span aria-hidden="true">🔄</span> 대타 투입</button>
+    <button class="btn subopen" id="btnSubOpen" type="button" title="지각·휴식·조퇴로 비는 대진을 2급수↓ 보상·불끈 우선 대타로 메웁니다"><span aria-hidden="true">🔄</span> 대타 투입</button>
     <button class="btn pausebtn" id="btnPause" type="button" aria-pressed="false" title="행사 안내·브레이크로 잠시 휴식 — 지금 코트 경기만 마치고 새 경기를 올리지 않습니다"><span aria-hidden="true">▶</span> 진행중</button>
     <button class="btn" id="btnEvent">⚡ 이벤트</button>
     <button class="btn check" id="btnCheck" title="사전 설문으로 접수된 회원을 대기 명단으로 옮깁니다">👥 출석 <b id="checkCount">0</b></button>
@@ -1202,7 +1211,7 @@ table.brk td.bc.x{background:var(--purpleL)}
         </div>
         <div class="fgrp" data-filter="intensity"><span>강도</span>
           <button class="chip on" data-v="all">전체</button>
-          <button class="chip" data-v="빡겜" title="빡겜 — 지각·조퇴로 빈 자리에 대타로 들어갈 수 있어요">빡겜</button>
+          <button class="chip" data-v="빡겜" title="빡겜 — 설문의 불끈. 빈 자리 대타는 불끈 신청자를 우선해요">빡겜</button>
           <button class="chip" data-v="즐겜">즐겜</button>
         </div>
       </div>
@@ -2959,6 +2968,13 @@ function setStatus(id, st){
 
 /* ------------------------------ 매칭 엔진 ------------------------------ */
 function lvl(p){ return LP[p.level] || 1; }
+/* v63 — 급수 서열(2급수↓ 내려 뛴 횟수를 세는 기준): S(0) · A(1) · B(2) · C(3) · D(4) · E(5).
+   모르는 급수(X·미정)는 -1로 두고 집계에서 뺀다. */
+var LEVEL_RANK = { S:0, A:1, B:2, C:3, D:4, E:5 };
+function levelRank(p){
+  var lv = String(p && p.level != null ? p.level : '').trim().toUpperCase();
+  return LEVEL_RANK.hasOwnProperty(lv) ? LEVEL_RANK[lv] : -1;
+}
 
 /* 두 선수의 직전(최대 2경기) 파트너·상대 관계에 따른 감점 */
 function repeatPenalty(a, b, sameTeam){
@@ -6343,7 +6359,7 @@ function openPlayerForm(p){
         '<option value="빡겜"' + (cur.intensity === '빡겜' ? ' selected' : '') + '>빡겜</option>' +
         '<option value="즐겜"' + (cur.intensity === '즐겜' ? ' selected' : '') + '>즐겜</option></select></div>' +
     '</div>' +
-    '<p class="note" style="margin-top:-1px">🔥 <b>빡겜 (대타 기용)</b> — 지각·조퇴로 빈 자리가 생기면 대타로 돌아가며 투입될 수 있어요.</p>' +
+    '<p class="note" style="margin-top:-1px">🔥 <b>빡겜(불끈)</b> — 빈 자리 대타는 불끈 신청자를 우선으로 불러요.</p>' +
     (isNew ? '<p class="note" style="margin-top:4px">현장 게스트도 이렇게 바로 넣을 수 있어요. 누적 게임 수는 0부터 시작합니다.</p>'
            : ((cur.after && cur.after !== '미정') || cur.dues ? '<p class="note" style="margin-top:4px">사전 설문에서 받은 내용 — ' +
                (cur.dues ? '회비 <b>' + esc(cur.dues) + '</b>' : '') +
@@ -6401,7 +6417,7 @@ function openPlayerMenu(pid, anchor){
     '<button data-m="rest">😴 휴식<small>잠시 매칭에서 빼기 (나중에 복귀)</small></button>' +
     '<button data-m="away">🚪 퇴장<small>귀가 처리 · 기록은 그대로</small></button>' +
     '<button data-m="edit">✏️ 정보 수정<small>이름 · 급수 · 강도</small></button>' +
-    '<button data-m="sub">🔄 대타 처리<small>지각·휴식·조퇴 — 이 선수 경기를 빡겜 대타로</small></button>';
+    '<button data-m="sub">🔄 대타 처리<small>지각·휴식·조퇴 — 이 선수 경기를 대타로</small></button>';
   document.body.appendChild(menu);
   var r = anchor.getBoundingClientRect();
   var w = menu.offsetWidth, h = menu.offsetHeight;
@@ -6479,16 +6495,56 @@ function bindLongPress(container, selector, onLong){
 }
 
 /* =====================================================================
-   🔄 대타 처리 (v48) — 지각·휴식·조퇴로 빈 대진을 빡겜 신청자 대타로 메운다
+   🔄 대타 처리 (v48) — 지각·휴식·조퇴로 빈 대진을 출석한 친구 대타로 메운다
    · 지각: 체크한 앞쪽 경기만 대타로 바꾸고, 본인은 명단에 남아 나중 경기는 그대로 뛴다.
    · 휴식(v55): 지각과 똑같이 체크한 경기만 대타로 바꾸고 본인은 계속 뛴다(퇴장·rest 처리 없음).
      이름만 다르게 둔 것은 운영자가 '잠깐 쉬는 사람'으로 기억하기 쉽게 하기 위해서다.
    · 조퇴: 남은 경기 전부를 대타로 바꾸고 본인은 퇴장(away) 처리한다.
-   · 대타 후보 = 빡겜 신청자 전체 (그 경기에 이미 있는 3명 · 퇴장 · 휴식은 제외)
-     고르는 순서: ① 연속 출전(앞·뒤 대기열 경기, 첫 경기면 지금 코트) 아닌 사람
-     ② 오늘 대타 횟수 적은 사람 ③ 다음 자기 경기가 멀리 있는 사람
-     ④ 총 게임 수(누적+대기열+이번 대타) 적은 사람 ⑤ 동률은 랜덤.
+   · 대타 후보 = 출석한 친구 전체 (그 경기에 이미 있는 3명 · 퇴장 · 휴식 · 출석 대기는 제외)
+     고르는 순서(v63): ① 연속 출전(앞·뒤 대기열 경기, 첫 경기면 지금 코트) 아닌 사람
+     ② 🎁 2급수↓ 내려 뛴 보상이 필요한 사람(보상 필요량 높은 순) ③ 불끈 신청자 우선
+     ④ 오늘 대타 횟수 적은 사람 ⑤ 총 게임 수(누적+대기열+이번 대타) 적은 사람
+     ⑥ 파트너·상대 중복 최소 → 성별 구성·급수 균형·다음 경기 거리 → 동률은 랜덤.
    ===================================================================== */
+/* ===== v63 🎁 2급수↓ 내려 뛴 보상 =====
+   급수 서열 S(0)~E(5)에서 이 선수가 함께 뛴 다른 3명보다 2급수 이상 아래로 내려 뛴 경기를 센다.
+   (다른 3명 중 2명 이상이 2급수 이상 아래이거나, 다른 3명과의 평균 급수 차이가 2.0 이상이면 센다.
+    A(1)와 B(2)처럼 1급수 차이는 세지 않는다. 급수를 모르는 X·미정은 뺀다.)
+   세는 경기: 코트에서 뛴 경기(완료 — 5분 미만으로 취소된 경기는 제외) · 진행 중인 코트 경기 · 현재 대기열 대진. */
+function isDown2Match(m, pid){
+  if (!m || !m.teamA || !m.teamB) return false;
+  var ids = m.teamA.concat(m.teamB);
+  if (ids.indexOf(pid) < 0) return false;
+  var me = levelRank(P(pid));
+  if (me < 0) return false;
+  var diffs = [];
+  ids.forEach(function(id){
+    if (id === pid) return;
+    var r = levelRank(P(id));
+    if (r >= 0) diffs.push(r - me);          // 아래 급수일수록 + (내려간 급수 칸 수)
+  });
+  if (!diffs.length) return false;
+  var twoBelow = diffs.filter(function(d){ return d >= 2; }).length;
+  if (twoBelow >= 2) return true;              // 다른 3명 중 2명 이상이 2급수 이상 아래
+  var avg = diffs.reduce(function(a, b){ return a + b; }, 0) / diffs.length;
+  return avg >= 2.0;                           // 또는 다른 3명 평균이 2급수 이상 아래
+}
+/* 선수 id → 오늘 2급수↓ 내려 뛴 횟수(down2Count). 경기가 대기열→코트→기록으로 옮겨 다녀도
+   한 경기를 한 번만 센다. */
+function down2CountMap(){
+  var out = {};
+  var add = function(m){
+    if (!m || !m.teamA || !m.teamB) return;
+    m.teamA.concat(m.teamB).forEach(function(pid){
+      if (isDown2Match(m, pid)) out[pid] = (out[pid] || 0) + 1;
+    });
+  };
+  (state.history || []).forEach(function(h){ if (h && !h.short) add(h); });   // 완료된 경기
+  state.courts.forEach(add);                                                   // 진행 중인 코트 경기
+  state.queue.forEach(add);                                                    // 현재 대진
+  return out;
+}
+function down2CountOf(pid){ return down2CountMap()[pid] || 0; }
 function queueHasPlayer(qIdx, pid){
   var q = state.queue[qIdx];
   return !!q && q.teamA.concat(q.teamB).indexOf(pid) >= 0;
@@ -6512,11 +6568,20 @@ function subTargets(){
   });
   return out.sort(function(a,b){ return String(a.name).localeCompare(String(b.name), 'ko'); });
 }
-/* 지금 기용 가능한 빡겜 대타 후보 — 휴식·퇴장 제외 (v49: 창 안에 전체 명단을 크게 보여 준다) */
+/* 지금 기용 가능한 대타 후보(v63 — 출석한 친구 전체, 휴식·퇴장·출석 대기 제외)
+   2급수↓ 내려 뛴 보상이 필요한 사람 → 불끈 신청자 → 대타 적은 순 → 게임 적은 순 */
 function subPool(){
+  var d2 = down2CountMap();
   return state.players.filter(function(p){
-    return p.intensity === '빡겜' && p.status !== 'away' && p.status !== 'rest';
+    return p.status !== 'away' && p.status !== 'rest' && p.status !== 'pending';
   }).sort(function(a,b){
+    var ra = (d2[a.id] || 0) > 0 ? 1 : 0, rb = (d2[b.id] || 0) > 0 ? 1 : 0;
+    if (ra !== rb) return rb - ra;
+    var na = Math.max(0, (d2[a.id] || 0) - (parseInt(a.subCount, 10) || 0));
+    var nb = Math.max(0, (d2[b.id] || 0) - (parseInt(b.subCount, 10) || 0));
+    if (na !== nb) return nb - na;
+    var ha = a.intensity === '빡겜' ? 1 : 0, hb = b.intensity === '빡겜' ? 1 : 0;
+    if (ha !== hb) return hb - ha;
     var sa = parseInt(a.subCount, 10) || 0, sb = parseInt(b.subCount, 10) || 0;
     if (sa !== sb) return sa - sb;
     return (parseInt(a.games, 10) || 0) - (parseInt(b.games, 10) || 0);
@@ -6546,22 +6611,54 @@ function subTodayTally(){
   if (away.length) html += '<span class="tchip away">🚪 퇴장 <b>' + away.length + '명</b> · ' + names(away) + '</span>';
   return html + '</div>';
 }
-/* 빡겜 대타 후보 전체 명단 — 이름 크게 + 오늘 대타 횟수 */
+/* 대타 후보 전체 명단 — 이름 크게 + 2급수↓ 내려 뛴 횟수(v63) + 오늘 대타 횟수 */
 function subPoolHTML(){
   var pool = subPool();
-  var html = '<div class="subcand"><div class="subch">🔥 빡겜 대타 후보 <b>' + pool.length + '</b>명 ' +
-    '<small>위쪽부터 오늘 대타 적은 순 · 대타 횟수 괄호 안</small></div><div class="subcb">';
+  var d2 = down2CountMap();
+  var html = '<div class="subcand"><div class="subch">🎁 대타 후보 <b>' + pool.length + '</b>명 ' +
+    '<small>2급수↓ 내려 뛴 보상 필요 → 불끈 → 대타 적은 순</small></div><div class="subcb">';
   if (!pool.length){
-    html += '<span class="scempty">빡겜 신청자가 없어요 — 사전 설문에서 강도를 <b>빡겜</b>으로 받아야 대타가 들어갑니다.</span>';
+    html += '<span class="scempty">출석한 대타 후보가 없어요 — 출석한 친구가 있어야 대타가 들어갑니다.</span>';
   } else {
     pool.forEach(function(p){
       var n = parseInt(p.subCount, 10) || 0;
+      var c = d2[p.id] || 0;
       html += '<span class="schip' + (n > 0 ? ' used' : '') + '"><b>' + esc(p.name) + '</b>' +
-        '<i>' + (n > 0 ? '대타 ' + n : '대타 0') + '</i></span>';
+        '<i>' + (c > 0 ? '2급수↓ ' + c + '회 · ' : '') + '대타 ' + n + '</i></span>';
     });
   }
   return html + '</div></div>';
 }
+/* 🎁 오늘 2급수↓ 내려 뛴 보상 현황 — 대타 창 위쪽에 누가 얼마나 보상받을 차례인지 보여 준다 */
+function subRewardTally(){
+  var d2 = down2CountMap();
+  var list = state.players.filter(function(p){ return (d2[p.id] || 0) > 0 && p.status !== 'away'; })
+    .map(function(p){
+      var c = d2[p.id] || 0, s = parseInt(p.subCount, 10) || 0;
+      return { p: p, c: c, s: s, need: Math.max(0, c - s) };
+    })
+    .sort(function(a, b){
+      if (a.need !== b.need) return b.need - a.need;
+      if (a.c !== b.c) return b.c - a.c;
+      return String(a.p.name).localeCompare(String(b.p.name), 'ko');
+    });
+  if (!list.length) return '';
+  var html = '<div class="subtally reward"><span class="tl">🎁 2급수↓ 보상</span>';
+  list.slice(0, 5).forEach(function(x){
+    html += '<span class="tchip' + (x.need > 0 ? '' : ' done') + '"><b>' + esc(x.p.name) + '</b> ' +
+      '2급수↓ ' + x.c + '회' + (x.s ? ' · 대타 ' + x.s + '회' : '') +
+      (x.need > 0 ? ' · 보상 필요 ' + x.need : ' · 보상 완료') + '</span>';
+  });
+  if (list.length > 5) html += '<span class="tchip">외 ' + (list.length - 5) + '명</span>';
+  return html + '</div>';
+}
+/* 배정된 대타가 왜 뽑혔는지 한 줄 설명(v63) */
+function subWhyLabel(row){
+  if (!row) return '';
+  if (row.d2 > 0) return '🎁 2급수↓ ' + row.d2 + '회' + (row.need > 0 ? ' · 보상 1순위' : ' · 보상 완료');
+  return row.hard ? '🔥 불끈 신청자 우선' : '😌 힐링 신청자';
+}
+
 /* 후보가 그 경기 3명과 오늘 이미 파트너·상대로 만난 횟수 (대기열 + 최근 끝난 경기) */
 function subRepeatScore(p, q, targetId){
   var others = q.teamA.concat(q.teamB).filter(function(id){ return id !== targetId; });
@@ -6604,10 +6701,12 @@ function subFitInfo(q, targetId, cand){
   return { gender: gender, bal: Math.abs(lv(A) - lv(B)) };
 }
 
-/* 한 경기의 대타 후보를 우선순위대로 정렬해 돌려준다 (v54 — 완전 자동 배정 기준)
-   ① 연속 출전 회피(지금 코트·앞뒤 경기) → ② 오늘 뛴 양(총 게임수 + 대타 2배) 적은 순
-   → ③ 그 경기 3명과 파트너·상대로 겹친 횟수 적은 순 → ④ 성별 구성·급수 균형
-   → ⑤ 다음 자기 경기까지 먼 순 → 동률은 랜덤 */
+/* 한 경기의 대타 후보를 우선순위대로 정렬해 돌려준다 (v63 — 완전 자동 배정 기준)
+   ① 연속 출전 회피(지금 코트·앞뒤 경기) — 해당 경기에 이미 있는 3명은 후보에서 뺀다
+   ② 2급수↓ 내려 뛴 보상이 필요한 사람 최우선(보상 필요량 = down2Count - subCount, 최소 0, 큰 순)
+   ③ 불끈(빡겜) 신청자 우선 → 총 대타 횟수 적은 순 → 총 게임 수 적은 순
+   ④ 그 경기 3명과 파트너·상대로 겹친 횟수 적은 순 → ⑤ 성별 구성·급수 균형
+   ⑥ 다음 자기 경기까지 먼 순 → 동률은 랜덤 */
 function subCandidateRows(qIdx, targetId, used){
   var q = state.queue[qIdx];
   if (!q) return [];
@@ -6615,12 +6714,13 @@ function subCandidateRows(qIdx, targetId, used){
   var inGame = q.teamA.concat(q.teamB);
   var prev = qIdx > 0 ? state.queue[qIdx-1] : null;
   var next = qIdx + 1 < state.queue.length ? state.queue[qIdx+1] : null;
+  var down2 = down2CountMap();               // 🎁 오늘 2급수↓ 내려 뛴 횟수 (한 번만 계산)
   var rows = [];
   state.players.forEach(function(p){
     if (p.id === targetId) return;             // 대상 선수 본인 제외
     if (inGame.indexOf(p.id) >= 0) return;      // 그 경기에 이미 들어 있는 3명 제외
-    if (p.status === 'away' || p.status === 'rest') return;   // 퇴장·휴식 제외
-    if (p.intensity !== '빡겜') return;         // 빡겜 신청자만 대타 후보
+    if (p.status === 'away' || p.status === 'rest' || p.status === 'pending') return;   // 퇴장·휴식·출석 대기 제외
+    /* v63 — 대타 후보는 출석한 친구 전체. 불끈(빡겜) 신청자를 우선하고, 2급수↓ 보상이 필요한 친구를 최우선 */
     var adj = 0;
     if (prev && prev.teamA.concat(prev.teamB).indexOf(p.id) >= 0) adj = 1;
     if (next && next.teamA.concat(next.teamB).indexOf(p.id) >= 0) adj = 1;
@@ -6633,14 +6733,18 @@ function subCandidateRows(qIdx, targetId, used){
     }
     var extra = used[p.id] || 0;
     var sub = (parseInt(p.subCount, 10) || 0) + extra;
+    var d2 = down2[p.id] || 0;
+    var need = Math.max(0, d2 - sub);            // 🎁 2급수↓ 보상 필요량 (최소 0)
     var total = (parseInt(p.games, 10) || 0) + queued + extra;
     var fit = subFitInfo(q, targetId, p);
     rows.push({
       p: p, adj: adj,
       sub: sub,
+      d2: d2, need: need,
+      reward: d2 > 0 ? 1 : 0,                    // 2급수↓ 내려 뛴 선수 최우선
+      hard: p.intensity === '빡겜' ? 1 : 0,      // 불끈 신청자 우선
       gap: gap,
       total: total,
-      load: total + sub * 2,                        // 대타 1경기는 게임 2경기만큼 무겁게 본다
       rep: subRepeatScore(p, q, targetId),
       gender: fit.gender,
       bal: fit.bal,
@@ -6648,13 +6752,17 @@ function subCandidateRows(qIdx, targetId, used){
     });
   });
   rows.sort(function(a,b){
-    if (a.adj !== b.adj) return a.adj - b.adj;      // ① 연속 출전 회피
-    if (a.load !== b.load) return a.load - b.load;  // ② 총 게임수·대타 횟수 고르게
-    if (a.rep !== b.rep) return a.rep - b.rep;      // ③ 그 경기 3명과 덜 겹친 사람
-    if (a.gender !== b.gender) return a.gender - b.gender;   // ④ 남복·여복·혼복 결 맞추기
-    if (a.bal !== b.bal) return a.bal - b.bal;      //    두 팀 급수 균형
-    if (a.gap !== b.gap) return b.gap - a.gap;      // ⑤ 다음 자기 경기가 먼 사람
-    return a.r - b.r;                                // 동률은 랜덤
+    if (a.adj !== b.adj) return a.adj - b.adj;              // ① 연속 출전·해당 경기 중복 회피
+    if (a.reward !== b.reward) return b.reward - a.reward;  // ② 2급수↓ 내려 뛴 친구 최우선
+    if (a.need !== b.need) return b.need - a.need;          //    보상 필요량(down2Count - subCount) 큰 순
+    if (a.hard !== b.hard) return b.hard - a.hard;          // ③ 불끈 신청자 우선
+    if (a.sub !== b.sub) return a.sub - b.sub;              //    총 대타 횟수 적은 순
+    if (a.total !== b.total) return a.total - b.total;      //    총 게임 수 적은 순
+    if (a.rep !== b.rep) return a.rep - b.rep;              // ④ 파트너·상대 중복 최소
+    if (a.gender !== b.gender) return a.gender - b.gender;  // ⑤ 남복·여복·혼복 결 맞추기
+    if (a.bal !== b.bal) return a.bal - b.bal;              //    두 팀 급수 균형
+    if (a.gap !== b.gap) return b.gap - a.gap;              // ⑥ 다음 자기 경기가 먼 사람
+    return a.r - b.r;                                        // 동률은 랜덤
   });
   return rows;
 }
@@ -6676,13 +6784,14 @@ function openSubModal(pid){
   var mode = 'late';        // late(지각) | rest(휴식 — 지각과 동작 같음) | leave(조퇴)
   var checked = {};         // qIdx -> true
   var plan = {};            // qIdx -> 대타 선수 id (자동 배정 — 화면에는 읽기 전용으로만 보여 준다)
+  var planRow = {};         // qIdx -> 고른 후보 행(v63 — 왜 뽑혔는지 '2급수↓ N회' 등을 보여 준다)
   var openPick = '';        // 'target' 일 때만 대상 선수 목록이 펼쳐진다 (v54: 경기별 선택 목록 제거)
   var avoid = {};           // qIdx -> { 대타 id: true } — [🎲 다시 뽑기]가 다음 후보를 돌려 가며 다시 뽑는다
 
   var body = document.createElement('div');
   var m = openModal({
     title:'🔄 대타 처리',
-    sub:'지각·휴식·조퇴로 빈 대진을 <b>빡겜</b> 신청자 대타로 <b>알아서</b> 메웁니다.',
+    sub:'지각·휴식·조퇴로 빈 대진을 <b>2급수↓ 보상 · 불끈</b> 우선으로 <b>알아서</b> 메웁니다.',
     wide:true, body:body,
     actions:[
       { label:'🎲 다시 뽑기', kind:'', onClick:function(){ redraw(true); paint(); } },
@@ -6697,6 +6806,7 @@ function openSubModal(pid){
   }
   function redraw(reroll){
     plan = {};
+    planRow = {};
     openPick = '';
     var used = {};
     checkedList().forEach(function(qi){
@@ -6712,6 +6822,7 @@ function openSubModal(pid){
       }
       if (pick){ tried[pick.p.id] = 1; avoid[qi] = tried; }
       plan[qi] = pick ? pick.p.id : '';
+      planRow[qi] = pick;
       if (pick) used[pick.p.id] = (used[pick.p.id] || 0) + 1;
     });
   }
@@ -6731,7 +6842,7 @@ function openSubModal(pid){
   }
   function setTarget(id){
     targetId = id || '';
-    checked = {}; plan = {}; openPick = ''; avoid = {};
+    checked = {}; plan = {}; planRow = {}; openPick = ''; avoid = {};
     if (!targetId){ paint(); return; }
     setMode(mode);
   }
@@ -6768,6 +6879,7 @@ function openSubModal(pid){
       '</div>';
     }
     html += subTodayTally();
+    html += subRewardTally();
 
     if (!targetId){
       html += '<p class="subnote">대기열에 경기가 남아 있는 선수를 고르면 그 선수의 경기가 아래에 나옵니다.<br>' +
@@ -6782,8 +6894,8 @@ function openSubModal(pid){
       '<button type="button" data-md="leave" class="' + (mode === 'leave' ? 'on' : '') + '" aria-pressed="' + (mode === 'leave' ? 'true' : 'false') + '"><b>🏃 조퇴</b><small>전부 + 퇴장</small></button>' +
       '</div>' +
       '<p class="subnote submodehint">' + (mode === 'leave'
-        ? '남은 경기 전부를 빡겜 대타로 바꾸고, ' + esc(p.name) + ' 님은 <b>퇴장</b> 처리해요.'
-        : '체크한 경기만 빡겜 대타로 바꾸고, ' + esc(p.name) + ' 님은 <b>계속 뛸 수 있어요</b>' +
+        ? '남은 경기 전부를 대타로 바꾸고, ' + esc(p.name) + ' 님은 <b>퇴장</b> 처리해요.'
+        : '체크한 경기만 대타로 바꾸고, ' + esc(p.name) + ' 님은 <b>계속 뛸 수 있어요</b>' +
           (mode === 'rest' ? ' (쉬었다가 다시 들어옴).' : ' (뒤 경기는 그대로).')) + '</p>';
 
     if (!gs.length){
@@ -6791,8 +6903,8 @@ function openSubModal(pid){
       body.innerHTML = html; syncOK(); markFades(); return;
     }
 
-    html += '<div class="subqh"><b>대타 넣을 경기</b><small>체크한 경기의 ' + esc(p.name) + ' 님 자리에 빡겜 대타를 <b>자동 배정</b>했습니다</small></div>';
-    html += '<p class="subnote">연속 출전 없이 오늘 뛴 양이 적은 빡겜부터 알아서 골랐어요 — 다른 사람으로 바꾸려면 <b>[🎲 다시 뽑기]</b>.</p>';
+    html += '<div class="subqh"><b>대타 넣을 경기</b><small>체크한 경기의 ' + esc(p.name) + ' 님 자리에 대타를 <b>자동 배정</b>했습니다</small></div>';
+    html += '<p class="subnote">연속 출전을 피하고 <b>2급수↓ 내려 뛴 보상</b>이 필요한 친구 → <b>불끈</b> → 대타·게임 수 적은 순으로 알아서 골랐어요 — 다른 사람으로 바꾸려면 <b>[🎲 다시 뽑기]</b>.</p>';
     gs.forEach(function(qi){
       var q = state.queue[qi];
       var others = q.teamA.concat(q.teamB).filter(function(id){ return id !== targetId; })
@@ -6816,8 +6928,11 @@ function openSubModal(pid){
         html += '<span class="sqto" aria-label="' + esc(p.name) + ' 자리에 ' + esc(sub.name) + '">' +
           '<span class="from">' + esc(p.name) + '</span><span class="arw">→</span>' +
           '<b>' + esc(sub.name) + '</b></span>';
+        /* v63 — 왜 이 후보가 뽑혔는지: 2급수↓ N회 보상 1순위 · 불끈 우선 등 */
+        var why = subWhyLabel(planRow[qi]);
+        if (why) html += '<div class="sqwhy">' + esc(why) + '</div>';
       } else if (on){
-        html += '<span class="sqto none">빡겜 대타 없음</span>';
+        html += '<span class="sqto none">대타 후보 없음</span>';
       }
       html += '</div>';
     });
@@ -6828,7 +6943,7 @@ function openSubModal(pid){
     var noPick = checkedList().filter(function(qi){ return !plan[qi]; });
     html += '<div class="subsum">' +
       '<span>대타 <b>' + picks.length + '</b>경기</span>' +
-      '<span>빡겜 <b>' + Object.keys(uniq).length + '</b>명이 나눠서</span>' +
+      '<span>대타 <b>' + Object.keys(uniq).length + '</b>명이 나눠서</span>' +
       (mode === 'leave'
         ? (picks.length ? '<span>' + esc(p.name) + ' 님은 <b>퇴장</b> 처리</span>' : '')
         : (mode === 'rest'
@@ -6836,7 +6951,7 @@ function openSubModal(pid){
             : '<span>본인은 <b>계속</b> 뛸 수 있어요</span>')) +
       '</div>';
     if (noPick.length){
-      html += '<p class="subnote warn">' + noPick.length + '경기는 빡겜 대타 후보가 없어 비워 뒀어요 — 빡겜 신청자를 확인해 주세요.</p>';
+      html += '<p class="subnote warn">' + noPick.length + '경기는 대타 후보가 없어 비워 뒀어요 — 출석한 친구 명단을 확인해 주세요.</p>';
     } else if (!picks.length){
       html += '<p class="subnote warn">대타를 넣을 경기를 하나 이상 체크해 주세요.</p>';
     }
@@ -6875,7 +6990,7 @@ function openSubModal(pid){
     save(); render();
     var tailMsg = out ? ' · ' + p.name + ' 님은 퇴장'
                 : (mode === 'rest' ? ' · ' + p.name + ' 님은 쉬고 복귀' : ' · ' + p.name + ' 님은 계속');
-    toast('대타 처리 완료 — ' + cnt + '경기 · 빡겜 ' + names.length + '명(' + names.slice(0, 3).join(', ') +
+    toast('대타 처리 완료 — ' + cnt + '경기 · 대타 ' + names.length + '명(' + names.slice(0, 3).join(', ') +
       (names.length > 3 ? ' 외' : '') + ')' + tailMsg, {kind:'ok', ms:5200});
   }
 
@@ -7265,10 +7380,17 @@ function normIntensity(v){
 /* 운동 강도 — 새 '오늘의 각오' 값이 있으면 그걸, 비었으면 옛 '희망 운동 강도' 열을 쓴다.
    설문을 바꾸기 전에 들어온 응답이 모두 빡겜으로 몰리는 것을 막는다. */
 function pickIntensityRaw(cells, map){
-  var v = map.intensity >= 0 ? String(cells[map.intensity] == null ? '' : cells[map.intensity]).trim() : '';
+  /* v63 — 질문을 다시 만들면 같은 이름의 '오늘의 각오 (운동 강도)' 열이 뒤에 새로 붙는다.
+     그래서 뒤(최신) 열부터 값이 있는 것을 찾아 쓴다. 다 비어 있으면 옛 '희망 운동 강도' 열을 쓴다. */
+  var idxs = (map.intensityAll && map.intensityAll.length) ? map.intensityAll
+           : (map.intensity >= 0 ? [map.intensity] : []);
+  for (var k = idxs.length - 1; k >= 0; k--){
+    var v = String(cells[idxs[k]] == null ? '' : cells[idxs[k]]).trim();
+    if (v && !/강도|각오/.test(v)) return v;
+  }
   var lv = (map.legacyIntensity >= 0) ? String(cells[map.legacyIntensity] == null ? '' : cells[map.legacyIntensity]).trim() : '';
-  if (v && !/강도|각오/.test(v)) return v;
-  return lv;
+  if (lv && !/강도|각오/.test(lv)) return lv;
+  return '';
 }
 /* 전화번호 뒤 4자리 — 숫자만 남긴다. 전체 번호를 붙여도 뒤 4자리만 쓴다. */
 function normPhone4(v){
@@ -7336,6 +7458,15 @@ function headerMap(cells){
     level: find(/급수|level|실력|^class/i),
     levelAll: (function(){ var a=[]; for (var i=0;i<cells.length;i++) if (/급수|level|실력|^class/i.test(cells[i])) a.push(i); return a; })(),
     intensity: find(/강도|intensity/i),
+    /* v63 — '오늘의 각오 (운동 강도)' 처럼 같은 이름의 열이 여러 개(질문을 다시 만들 때마다 뒤에 하나씩 붙음).
+       옛 '희망 운동 강도' 열은 여기(intensityAll)에 넣지 않고 legacyIntensity로 따로 읽는다. */
+    intensityAll: (function(){
+      var a = [];
+      for (var i = 0; i < cells.length; i++){
+        if (/강도|intensity|각오/i.test(cells[i]) && !/옛\s*응답|예전|이전\s*강도|희망\s*운동\s*강도/i.test(cells[i])) a.push(i);
+      }
+      return a;
+    })(),
     legacyIntensity: find(/옛\s*응답|예전|이전\s*강도|희망\s*운동\s*강도/i),
     partner: find(/파트너|partner/i),
     dues: find(/회비|납부|납입|dues|^fee/i),
@@ -7355,7 +7486,7 @@ function guessRow(cells){
     if (!rec.dues && /^(납부\s*완료|완납|미납)$/.test(v)){ rec.dues = normDues(v); continue; }
     if (!rec.gender && /^(남|여|남자|여자|남성|여성|m|f|male|female|w|woman)$/i.test(v)){ rec.gender = normGender(v); continue; }
     if (!rec.level && /^(s|a|b|c|d|e|초심|입문|왕초보?|beginner)(\s*조|\s*급)?$/i.test(v)){ rec.level = normLevel(v); continue; }
-    if (!rec.intensity && /즐|슬렁|가볍|재미|빡|fun/i.test(v)){ rec.intensity = normIntensity(v); continue; }
+    if (!rec.intensity && /즐|슬렁|가볍|재미|빡|힐링|불끈|fun/i.test(v)){ rec.intensity = normIntensity(v); continue; }
     if (!rec.phone4 && /^\d{1,4}$/.test(v)){ rec.phone4 = normPhone4(v); continue; }
     if (!rec.phone4 && /^[0-9+\-() ]{4,}$/.test(v)){ rec.phone4 = normPhone4(v); }
   }
@@ -8326,7 +8457,7 @@ function openHelp(){
       '<b>⑥-3 대타 처리 🔄</b>' +
       '<ul><li>지각·휴식·조퇴한 사람이 생기면 위쪽 <b>🔄 대타 투입</b> 버튼, 또는 선수 카드 <b>⋯ → 🔄 대타 처리</b>를 누르세요.</li>' +
       '<li><b>⏰ 지각</b>은 체크한 앞 경기만, <b>😴 휴식</b>은 체크한 경기만 대타로 바꾸고 본인은 계속 뛰고(휴식은 쉬었다가 복귀), <b>🏃 조퇴</b>는 남은 경기 전부를 대타로 바꾸고 본인을 퇴장 처리합니다.</li>' +
-      '<li>대타는 <b>빡겜</b> 신청자 중에서 <b>연속 출전을 피하고 오늘 대타 횟수가 적은 사람</b>부터 골고루 들어갑니다(다음 자기 경기가 먼 사람 우선). 마음에 안 들면 <b>🎲 다시 뽑기</b>, 특정 경기만 <b>다른 사람</b>으로 바꿀 수도 있어요.</li></ul>' +
+      '<li>대타는 출석한 친구 중에서 <b>연속 출전을 피하고</b> → <b>🎁 2급수↓ 내려 뛴 보상이 필요한 사람</b>(보상 필요량 큰 순) → <b>불끈</b> 신청자 우선 → 오늘 대타·게임 수가 적은 순으로 <b>자동 배정</b>합니다. 대타로 뛴 경기는 게임 수에 그대로 <b>+1</b>로 들어가요. 마음에 안 들면 <b>🎲 다시 뽑기</b>.</li></ul>' +
       '<b>⑥-4 전체 휴식 ☕</b>' +
       '<ul><li>행사 안내·브레이크로 잠시 멈출 때 위쪽 <b>[▶ 진행중]</b>을 누르세요. <b>⏸ 바로 휴식</b>(지금 코트 경기만 마치고 다음 경기는 안 올림) 또는 <b>🏁 이번 타임 완료 후 휴식</b>(전원이 이번 라운드를 한 번씩 마칠 때까지는 올림)을 고릅니다.</li>' +
       '<li>코트와 이번 타임 경기가 모두 끝나면 화면 가운데 <b>☕ 잠시 휴식 중</b> 창이 뜨고, <b>[▶ 진행 재개]</b>를 누르면 바로 이어서 진행합니다.</li>' +
