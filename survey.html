@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="사전 설문">
 <meta name="description" content="내멋대로78 배드민턴 정기모임 사전 설문 — 이름, 전화번호 뒷 4자리, 성별, 급수, 오늘의 각오">
-<meta name="page-version" content="v34">
+<meta name="page-version" content="v35">
 <style>
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none !important}
@@ -187,15 +187,12 @@ h1,p{margin:0}
   background:#eff4fd; border-color:#1e3a8a; color:#1e3a8a;
   box-shadow:inset 0 0 0 1.5px rgba(30,58,138,.14), 0 4px 10px -6px rgba(30,58,138,.5);
 }
-/* 오늘의 각오 — 불끈 주황 / 힐링 노랑 / 땜빵 하늘 */
+/* 오늘의 각오 — 불끈 주황 / 힐링 노랑 (2지선다) */
 .pick.strength .opt[data-val="불끈"][aria-pressed="true"]{
   background:#fff2ea; border-color:#e0703c; color:#9a3412;
 }
 .pick.strength .opt[data-val="힐링"][aria-pressed="true"]{
   background:#fff9e2; border-color:#dfb22e; color:#854d0e;
-}
-.pick.strength .opt[data-val="땜빵"][aria-pressed="true"]{
-  background:#e8f4fd; border-color:#0284c7; color:#075985;
 }
 /* 회비 · 뒷풀이 */
 .pick.dues .opt[data-val="납부 완료"][aria-pressed="true"],
@@ -431,12 +428,11 @@ h1,p{margin:0}
 
     <div class="q">
       <span class="ql" id="lbStrength">4. 오늘의 각오 <em>*필수</em></span>
-      <div class="pick g3 strength" role="group" aria-labelledby="lbStrength">
+      <div class="pick g2 strength" role="group" aria-labelledby="lbStrength">
         <button type="button" class="opt" data-group="intensity" data-val="불끈" aria-pressed="false"><span class="em" aria-hidden="true">💪</span>불끈</button>
         <button type="button" class="opt" data-group="intensity" data-val="힐링" aria-pressed="false"><span class="em" aria-hidden="true">😌</span>힐링</button>
-        <button type="button" class="opt" data-group="intensity" data-val="땜빵" aria-pressed="false"><span class="em" aria-hidden="true">🙋</span>땜빵</button>
       </div>
-      <p class="hint">※ 불끈은 센 상대와, 힐링은 편하게, 땜빵은 지각·조퇴한 빈 자리에 먼저 들어가요.</p>
+      <p class="hint">※ 불끈은 센 상대와, 힐링은 편하게! 둘 중 하나를 골라요.</p>
     </div>
 
     <div class="sep-pill"><span>⚙️ 추가 선택 항목</span></div>
@@ -508,7 +504,7 @@ h1,p{margin:0}
 
 /* 구글 폼 — 내멋대로78 배드민턴 정기모임 사전 설문
    entry 번호는 viewform 의 FB_PUBLIC_LOAD_DATA_ 에서 추출 (질문 순서와 함께 확인):
-   0 이름 / 1 전화번호 뒷 4자리 / 2 성별 / 3 급수 / 4 희망 운동 강도
+   0 이름 / 1 전화번호 뒷 4자리 / 2 성별 / 3 급수 / 4 오늘의 각오 (불끈·힐링 2지선다)
    / 5 희망 파트너(선택) / 6 회비 납부 여부(선택) / 7 뒷풀이 참석 여부(선택, 기본 미정)
    ※ 희망 파트너(5번)는 화면에서 빼 달라고 해서 더 이상 묻지도 보내지도 않습니다.
      폼에는 문항이 남아 있으니 응답 시트에는 빈 칸으로 쌓입니다. (index.html 파싱은 그대로) */
@@ -518,7 +514,7 @@ var ENTRY = {
   phone4:    'entry.1360101842',
   gender:    'entry.1040425022',
   level:     'entry.1544609472',
-  intensity: 'entry.1665024740',
+  intensity: 'entry.368419429',
   partner:   'entry.361339880',
   dues:      'entry.1344007753',
   after:     'entry.1561571016'
@@ -665,8 +661,9 @@ function rowsToMembers(text){
   var find = function(re){ for (var i = 0; i < head.length; i++) if (re.test(head[i])) return i; return -1; };
   var mi = find(/이름|성명|성함|선수/);
   if (mi < 0) return null;
-  var gi = find(/성별/), li = find(/급수/), ii = find(/강도/), pi = find(/뒷?\s*4|전화/),
+  var gi = find(/성별/), li = find(/급수/), pi = find(/뒷?\s*4|전화/),
       ai = find(/뒷풀이/), ti = find(/파트너/);
+  var iInts = []; for (var q = 0; q < head.length; q++) if (/강도|각오/.test(head[q])) iInts.push(q);
   var out = [];
   for (var r = 1; r < rows.length; r++){
     var cells = rows[r];
@@ -676,7 +673,7 @@ function rowsToMembers(text){
       name: name,
       gender: gi >= 0 ? (/여/.test(cells[gi] || '') ? '여' : '남') : '',
       level: li >= 0 ? normLv(cells[li]) : '',
-      intensity: ii >= 0 ? String(cells[ii] || '').trim() : '',
+      intensity: (function(){ for (var k = iInts.length - 1; k >= 0; k--){ var v = String(cells[iInts[k]] || '').trim(); if (v) return v; } return ''; })(),
       phone4: pi >= 0 ? String(cells[pi] || '').replace(/[^0-9]/g, '').slice(-4) : '',
       partner: ti >= 0 ? String(cells[ti] || '').trim() : '',
       after: ai >= 0 ? String(cells[ai] || '').trim() : ''
@@ -812,9 +809,9 @@ function showDone(rec){
   $('#ncLevel').textContent = rec.level;
   var ni = $('#ncInt');
   var iv = String(rec.intensity);
-  var intLabel = iv === '불끈' ? '💪 불끈' : (iv === '힐링' ? '😌 힐링' : '🙋 땜빵');
+  var intLabel = iv === '힐링' ? '😌 힐링' : '💪 불끈';
   ni.textContent = intLabel;
-  ni.className = 'tg ' + (iv === '불끈' ? 'hard' : (iv === '힐링' ? 'fun' : 'sub'));
+  ni.className = 'tg ' + (iv === '불끈' ? 'hard' : 'fun');
   $('#ncCard').className = 'namecard' + (rec.gender === '여' ? ' female' : '');
   var dn = $('#dupNote');
   if (dupMsg){ dn.innerHTML = dupMsg; dn.hidden = false; } else { dn.hidden = true; dn.innerHTML = ''; }
