@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="사전 설문">
-<meta name="description" content="내멋대로78 배드민턴 정기모임 사전 설문 — 이름, 전화번호 뒷 4자리, 성별, 급수, 희망 운동 강도">
+<meta name="description" content="내멋대로78 배드민턴 정기모임 사전 설문 — 이름, 전화번호 뒷 4자리, 성별, 급수, 오늘의 각오">
 <meta name="page-version" content="v34">
 <style>
 *,*::before,*::after{box-sizing:border-box}
@@ -187,12 +187,15 @@ h1,p{margin:0}
   background:#eff4fd; border-color:#1e3a8a; color:#1e3a8a;
   box-shadow:inset 0 0 0 1.5px rgba(30,58,138,.14), 0 4px 10px -6px rgba(30,58,138,.5);
 }
-/* 운동 강도 — 빡겜 주황 / 즐겜 노랑 */
-.pick.strength .opt[data-val="빡시게 빡겜"][aria-pressed="true"]{
+/* 오늘의 각오 — 불끈 주황 / 힐링 노랑 / 땀뱅 하늘 */
+.pick.strength .opt[data-val="불끈"][aria-pressed="true"]{
   background:#fff2ea; border-color:#e0703c; color:#9a3412;
 }
-.pick.strength .opt[data-val="슬렁슬렁 즐겜"][aria-pressed="true"]{
+.pick.strength .opt[data-val="힐링"][aria-pressed="true"]{
   background:#fff9e2; border-color:#dfb22e; color:#854d0e;
+}
+.pick.strength .opt[data-val="땀뱅"][aria-pressed="true"]{
+  background:#e8f4fd; border-color:#0284c7; color:#075985;
 }
 /* 회비 · 뒷풀이 */
 .pick.dues .opt[data-val="납부 완료"][aria-pressed="true"],
@@ -301,6 +304,7 @@ h1,p{margin:0}
 .namecard .tg{font-size:10.5px; font-weight:800; padding:2px 6px; border-radius:6px; background:var(--card); color:var(--ink2)}
 .namecard .tg.hard{background:#fff3e0; color:#b45309}
 .namecard .tg.fun{background:var(--gL); color:var(--gT)}
+.namecard .tg.sub{background:#e8f4fd; color:#075985}
 .dup{
   border:1px solid #f0c96a; background:#fffbeb; color:#8a5a00; border-radius:10px;
   padding:8px 10px; font-size:11.5px; font-weight:700; line-height:1.5; text-align:left; margin:10px 0 0;
@@ -426,12 +430,13 @@ h1,p{margin:0}
     </div>
 
     <div class="q">
-      <span class="ql" id="lbStrength">4. 희망 운동 강도 <em>*필수</em></span>
-      <div class="pick g2 strength" role="group" aria-labelledby="lbStrength">
-        <button type="button" class="opt" data-group="intensity" data-val="빡시게 빡겜" aria-pressed="false"><span class="em" aria-hidden="true">🔥</span>빡겜 (대타 기용)</button>
-        <button type="button" class="opt" data-group="intensity" data-val="슬렁슬렁 즐겜" aria-pressed="false"><span class="em" aria-hidden="true">😊</span>즐겜</button>
+      <span class="ql" id="lbStrength">4. 오늘의 각오 <em>*필수</em></span>
+      <div class="pick g3 strength" role="group" aria-labelledby="lbStrength">
+        <button type="button" class="opt" data-group="intensity" data-val="불끈" aria-pressed="false"><span class="em" aria-hidden="true">💪</span>불끈</button>
+        <button type="button" class="opt" data-group="intensity" data-val="힐링" aria-pressed="false"><span class="em" aria-hidden="true">😌</span>힐링</button>
+        <button type="button" class="opt" data-group="intensity" data-val="땀뱅" aria-pressed="false"><span class="em" aria-hidden="true">🙋</span>땀뱅</button>
       </div>
-      <p class="hint">※ 빡겜 선택 시 지각·조퇴로 빈 자리가 생기면 대타로 돌아가며 투입될 수 있어요.</p>
+      <p class="hint">※ 불끈은 센 상대와, 힐링은 편하게, 땀뱅은 지각·조퇴한 빈 자리에 먼저 들어가요.</p>
     </div>
 
     <div class="sep-pill"><span>⚙️ 추가 선택 항목</span></div>
@@ -483,7 +488,7 @@ h1,p{margin:0}
     <div class="namecard" id="ncCard">
       <span class="nn" id="ncName">김민수</span>
       <span class="tg" id="ncLevel">C</span>
-      <span class="tg fun" id="ncInt">슬렁슬렁 즐겜</span>
+      <span class="tg fun" id="ncInt">😌 힐링</span>
     </div>
     <div class="dup" id="dupNote" hidden></div>
     <div class="sumlist" id="summary"></div>
@@ -513,7 +518,7 @@ var ENTRY = {
   phone4:    'entry.1360101842',
   gender:    'entry.1040425022',
   level:     'entry.1544609472',
-  intensity: 'entry.1683039189',
+  intensity: 'entry.1152501101',
   partner:   'entry.361339880',
   dues:      'entry.1344007753',
   after:     'entry.1561571016'
@@ -771,7 +776,7 @@ function validate(){
   }
   if (!pick.intensity){
     $$('[data-group="intensity"]').forEach(function(b){ b.classList.add('bad'); });
-    toast('희망 운동 강도를 골라 주세요.', 'err'); return null;
+    toast('오늘의 각오를 골라 주세요.', 'err'); return null;
   }
   return {
     name:name, phone4:phone4, gender:pick.gender, level:pick.level, intensity:pick.intensity,
@@ -806,9 +811,10 @@ function showDone(rec){
   $('#ncName').textContent = display;
   $('#ncLevel').textContent = rec.level;
   var ni = $('#ncInt');
-  var intLabel = String(rec.intensity).indexOf('빡') === 0 ? '🔥 빡겜 (대타 기용)' : '😊 즐겜';
+  var iv = String(rec.intensity);
+  var intLabel = iv === '불끈' ? '💪 불끈' : (iv === '힐링' ? '😌 힐링' : '🙋 땀뱅');
   ni.textContent = intLabel;
-  ni.className = 'tg ' + (rec.intensity.indexOf('빡') === 0 ? 'hard' : 'fun');
+  ni.className = 'tg ' + (iv === '불끈' ? 'hard' : (iv === '힐링' ? 'fun' : 'sub'));
   $('#ncCard').className = 'namecard' + (rec.gender === '여' ? ' female' : '');
   var dn = $('#dupNote');
   if (dupMsg){ dn.innerHTML = dupMsg; dn.hidden = false; } else { dn.hidden = true; dn.innerHTML = ''; }
@@ -818,7 +824,7 @@ function showDone(rec){
     ['전화번호 뒷 4자리', rec.phone4],
     ['성별', rec.gender === '여' ? '여자' : '남자'],
     ['급수', rec.level],
-    ['희망 운동 강도', intLabel],
+    ['오늘의 각오', intLabel],
     ['회비', rec.dues || '미응답']
   ];
   if (rec.partner) rows.push(['희망 파트너', rec.partner]);
