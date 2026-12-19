@@ -780,7 +780,8 @@ body.autoq .qcard .qact{display:none}
 @media (prefers-color-scheme: dark){ .mslot{border-color:#2c4058} }
 
 /* ---------- 토스트 ---------- */
-.toastwrap{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(12px + env(safe-area-inset-bottom)); z-index:64; display:flex; flex-direction:column-reverse; gap:5px; align-items:center; pointer-events:none; width:max-content; max-width:min(88vw, 420px)}
+/* v66 — 토스트가 모달(.mask z 70)에 가려 보이지 않던 것 → 모달 위(80)로. 메뉴(90·95)보다는 아래 */
+.toastwrap{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(12px + env(safe-area-inset-bottom)); z-index:80; display:flex; flex-direction:column-reverse; gap:5px; align-items:center; pointer-events:none; width:max-content; max-width:min(88vw, 420px)}
 .toast{
   pointer-events:none; display:block; text-align:center;
   background:rgba(15,30,52,.92); color:#fff; font-size:11.5px; font-weight:700; letter-spacing:-.2px; line-height:1.45;
@@ -868,6 +869,31 @@ body.autoq .qcard .qact{display:none}
   .brkunit{order:5}
   .modal.brkx .brkacts .btn{flex:1 1 46%; font-size:15px; padding:13px 12px; min-height:52px}
   .modal.brkx .brkacts .btn.primary{flex:1 1 100%}
+}
+/* ---------- v66 — 대진표 이미지 저장 시트(모바일·카톡 인앱 브라우저) ---------- */
+.modal.brkimgx{max-width:1040px; max-height:94dvh}
+.modal.brkimgx .mhead{padding:16px 20px 12px}
+.modal.brkimgx .mhead h2{font-size:20px; letter-spacing:-.7px; padding-right:44px}
+.modal.brkimgx .mhead p{font-size:13px; margin-top:4px; line-height:1.55}
+.modal.brkimgx .mx{width:38px; height:38px; border-radius:11px; font-size:17px; right:13px; top:12px}
+.modal.brkimgx .mbody{padding:14px 20px 10px; overflow:hidden; display:flex; flex-direction:column; gap:10px; font-size:14px}
+.modal.brkimgx .mfoot{padding:11px 20px calc(15px + env(safe-area-inset-bottom))}
+.modal.brkimgx .mfoot .btn{font-size:15.5px; font-weight:900; padding:13px 18px; min-height:52px; border-radius:12px}
+.brkimgtip{margin:0; font-size:13.5px; font-weight:700; color:var(--ink2); line-height:1.62;
+  background:var(--panel2); border:1px solid var(--line2); border-radius:12px; padding:10px 13px}
+.brkimgtip b{color:var(--ink)}
+.brkimgscroll{flex:1 1 auto; min-height:0; overflow:auto; -webkit-overflow-scrolling:touch;
+  border:1.5px solid var(--line); border-radius:12px; background:#fff; text-align:center; max-height:58dvh}
+.brkimgscroll img{display:block; width:100%; max-width:100%; height:auto}
+.brkimgscroll.zoom{text-align:left}
+.brkimgscroll.zoom img{width:1100px; max-width:none}
+@media (max-width:900px){
+  .modal.brkimgx .mhead{padding:13px 14px 10px}
+  .modal.brkimgx .mhead h2{font-size:18px}
+  .modal.brkimgx .mbody{padding:12px 13px 8px}
+  .modal.brkimgx .mfoot{padding:10px 13px calc(12px + env(safe-area-inset-bottom)); gap:7px}
+  .modal.brkimgx .mfoot .btn{flex:1 1 100%; font-size:15px; padding:13px 10px; min-height:52px}
+  .brkimgscroll{max-height:52dvh}
 }
 .mhead{padding:13px 16px 10px; border-bottom:1px solid var(--line2); position:relative; flex:0 0 auto}
 .mhead h2{font-size:16px; font-weight:800; letter-spacing:-.5px; padding-right:28px}
@@ -6301,23 +6327,161 @@ function brkBuildCanvas(cur){
   return cv;
 }
 
-function brkDownload(cur){
+/* =====================================================================
+   v66 — 대진표 PNG 저장: 모바일·카톡 인앱 브라우저에서도 확실하게
+   ---------------------------------------------------------------------
+   · 안드로이드 WebView(카톡 인앱 등)는 blob:/data: 다운로드를 호스트 앱에 넘기지만
+     다운로드 매니저가 페이지 메모리(blob)에 닿지 못해 "지원하지 않는 파일"로 끝난다.
+     (HTTP 응답 헤더가 붙은 주소만 파일로 받아진다)
+   · 그래서 모바일에서는 PNG를 화면 안 <img>(data:image/png)로 띄우는 저장 시트를 연다 —
+     ① 사진을 길게 눌러 [이미지 저장] ② navigator.share(파일) 공유 시트
+     ③ (일반 모바일 브라우저) Blob 다운로드.
+   · PC·일반 브라우저는 누르면 바로 PNG 파일로 내려받고(원클릭 유지),
+     Blob URL 정리는 1.5초 → 60초(다운로드 매니저가 다 읽을 때까지)로 늘렸다.
+   ===================================================================== */
+function brkIsInAppBrowser(){
+  var ua = navigator.userAgent || '';
+  return /KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER\(inapp|DaumApps|MicroMessenger|Twitter|TikTok|Snapchat|;\s*wv\)/i.test(ua);
+}
+function brkIsTouchMobile(){
+  var ua = navigator.userAgent || '';
+  if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return true;
+  try { if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return true; } catch(e){}
+  return false;
+}
+/* canvas → PNG dataURL. 머리말이 진짜 PNG 서명(iVBORw0KGgo = 89 50 4E 47 0D 0A 1A 0A)인지 확인 */
+function brkPngDataUrl(cv){
+  var u = cv.toDataURL('image/png');
+  if (String(u).indexOf('data:image/png;base64,iVBORw0KGgo') !== 0) throw new Error('PNG 인코딩이 올바르지 않아요');
+  return u;
+}
+function brkDataUrlToBlob(dataUrl){
   try {
-    var cv = brkBuildCanvas(cur);
-    var name = String(CLUB_NAME).replace(/[\\/:*?"<>|\s]/g, '') + '_대진표_' + stamp() + '.png';
-    cv.toBlob(function(blob){
-      if (!blob){ toast('이미지를 만들지 못했어요.', {kind:'err'}); return; }
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url; a.download = name; a.rel = 'noopener';
-      document.body.appendChild(a); a.click();
-      setTimeout(function(){ URL.revokeObjectURL(url); if (a.parentNode) a.remove(); }, 1500);
-      toast('대진표 이미지를 저장했어요 — 단톡방 공지에 붙여 넣으세요', {kind:'warn', ms:3400});
-    }, 'image/png');
+    var s = String(dataUrl), comma = s.indexOf(',');
+    if (comma < 0) return null;
+    var mime = (s.slice(0, comma).match(/data:([^;]+)/) || [])[1] || 'image/png';
+    var bin = atob(s.slice(comma + 1)), n = bin.length, u8 = new Uint8Array(n);
+    for (var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
+    return new Blob([u8], { type: mime });
+  } catch(e){ return null; }
+}
+function brkTriggerDownload(blob, name){
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = name; a.rel = 'noopener'; a.style.display = 'none';
+  document.body.appendChild(a);
+  try { a.click(); } catch(e){}
+  /* v66 — 1.5초는 너무 짧았다(안드로이드 다운로드 매니저가 blob을 다 읽기 전에 사라져 실패) */
+  setTimeout(function(){ try { URL.revokeObjectURL(url); } catch(e){} if (a.parentNode) a.remove(); }, 60000);
+}
+/* 모바일·인앱용 이미지 저장 시트 — <img>를 실제로 화면에 띄워 길게 눌러 저장·공유 */
+function brkImageSheet(dataUrl, name, blob, opt){
+  opt = opt || {};
+  var file = null, canShare = false;
+  try {
+    if (typeof File === 'function' && blob){
+      file = new File([blob], name, { type: 'image/png' });
+      canShare = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
+    }
+  } catch(e){ canShare = false; }
+
+  var body = document.createElement('div');
+  body.style.cssText = 'display:flex; flex-direction:column; gap:10px; min-height:0; flex:1 1 auto';
+  var tip = document.createElement('p');
+  tip.className = 'brkimgtip';
+  tip.id = 'brkImgTip';
+  tip.innerHTML = opt.inApp
+    ? ('📱 <b>사진을 길게 눌러 [이미지 저장]</b>을 누르면 사진첩에 저장돼요.' +
+       (canShare ? ' 아래 <b>[📤 공유하기]</b>로 카톡·사진첩에 바로 보낼 수도 있어요.'
+                 : '<br>카톡 안에서 열었다면 오른쪽 위 <b>⋯ → 다른 브라우저로 열기</b>로 다시 연 뒤 <b>[📥 대진표 이미지 다운로드]</b>를 누르면 파일로도 받을 수 있어요.'))
+    : ('📱 <b>사진을 길게 눌러 저장</b>하거나 아래 <b>[⬇️ 파일로 저장]</b>을 누르세요.' +
+       (canShare ? ' <b>[📤 공유하기]</b>로 카톡·사진첩에 바로 보낼 수 있어요.' : ''));
+  var sc = document.createElement('div');
+  sc.className = 'brkimgscroll';
+  sc.id = 'brkImgScroll';
+  var img = document.createElement('img');
+  img.id = 'brkImg';
+  img.alt = CLUB_NAME + ' 자동매칭 대진표';
+  img.src = dataUrl;
+  sc.appendChild(img);
+  body.appendChild(tip);
+  body.appendChild(sc);
+
+  var actions = [];
+  if (canShare) actions.push({ label: '📤 공유하기', kind: 'primary', onClick: function(){
+    try {
+      var pr = navigator.share({ files: [file], title: name, text: CLUB_NAME + ' 자동매칭 대진표' });
+      if (pr && pr.catch) pr.catch(function(err){
+        if (err && err.name === 'AbortError') return;
+        try { console.error('bracket share:', err); } catch(e){}
+        toast('공유를 열지 못했어요 — 사진을 길게 눌러 저장해 주세요.', {kind:'err', ms:3200});
+      });
+    } catch(e){
+      try { console.error('bracket share:', e); } catch(err){}
+      toast('공유를 열지 못했어요 — 사진을 길게 눌러 저장해 주세요.', {kind:'err', ms:3200});
+    }
+  }});
+  if (!opt.inApp) actions.push({ label: '⬇️ 파일로 저장', kind: canShare ? '' : 'primary', onClick: function(){
+    brkTriggerDownload(blob, name);
+    toast('대진표 이미지를 저장했어요 — 단톡방 공지에 붙여 넣으세요', {kind:'warn', ms:2800});
+  }});
+  actions.push({ label: '🔍 크게 보기', kind: 'ghost', onClick: function(c, btn){
+    var z = sc.classList.toggle('zoom');
+    if (z){ sc.scrollLeft = 0; sc.scrollTop = 0; }
+    if (btn) btn.textContent = z ? '🔎 화면에 맞추기' : '🔍 크게 보기';
+  }});
+  actions.push({ label: '닫기', kind: 'ghost' });
+
+  var m = openModal({
+    title: '🖼️ 대진표 이미지 저장',
+    sub: opt.inApp
+      ? '카톡 인앱에서는 파일 다운로드가 막혀서, 사진으로 저장하거나 공유할 수 있게 열었어요.'
+      : '파일로 저장을 시작했어요 — 저장이 안 되면 사진을 길게 눌러 저장하거나 공유해 주세요.',
+    body: body,
+    actions: actions
+  });
+  m.box.classList.add('brkimgx');
+  return m;
+}
+
+function brkDownload(cur){
+  var cv, dataUrl;
+  try {
+    cv = brkBuildCanvas(cur);
+    dataUrl = brkPngDataUrl(cv);
   } catch(e){
     try { console.error('bracket image:', e); } catch(err){}
     toast('이미지를 만들지 못했어요. 화면 캡처로 저장해 주세요.', {kind:'err'});
+    return;
   }
+  var name = String(CLUB_NAME).replace(/[\\/:*?"<>|\s]/g, '') + '_대진표_' + stamp() + '.png';
+  var inApp = brkIsInAppBrowser();
+  var mobile = brkIsTouchMobile();
+
+  /* 카톡·인스타 등 인앱 브라우저 — 파일 다운로드가 막혀 있어 사진 저장 시트로 바로 */
+  if (inApp){
+    brkImageSheet(dataUrl, name, brkDataUrlToBlob(dataUrl), { inApp: true });
+    return;
+  }
+
+  /* PC·일반 브라우저(모바일 크롬 포함) — 누르면 PNG 파일로 바로 저장 */
+  var finish = function(blob){
+    try {
+      if (!blob || blob.type !== 'image/png' || blob.size < 8) blob = brkDataUrlToBlob(dataUrl);
+      if (!blob){ toast('이미지를 만들지 못했어요. 화면 캡처로 저장해 주세요.', {kind:'err'}); return; }
+      brkTriggerDownload(blob, name);
+      /* 모바일은 저장과 함께 사진 저장 시트도 열어 둔다 — 다운로드가 막히는 환경에서도
+         그 자리에서 길게 눌러 저장 · 공유 · 다시 저장이 된다 */
+      if (mobile) brkImageSheet(dataUrl, name, blob, { inApp: false });
+      else toast('대진표 이미지를 저장했어요 — 단톡방 공지에 붙여 넣으세요', {kind:'warn', ms:3400});
+    } catch(e){
+      try { console.error('bracket image:', e); } catch(err){}
+      if (mobile) brkImageSheet(dataUrl, name, brkDataUrlToBlob(dataUrl), { inApp: false });
+      else toast('이미지를 만들지 못했어요. 화면 캡처로 저장해 주세요.', {kind:'err'});
+    }
+  };
+  if (typeof cv.toBlob === 'function') cv.toBlob(finish, 'image/png');
+  else finish(brkDataUrlToBlob(dataUrl));
 }
 
 /* ------------------------------ 대기열 등록 ------------------------------ */
