@@ -1318,6 +1318,13 @@ table.brk td.bc.x{background:var(--purpleL)}
 <script>
 (function(){
 'use strict';
+/* ── v67 (2026-12-19) — 🎁 2급수↓ 보상 1년 누적 원장 ─────────────────────────
+   · 오늘 하루치만 세던 2급수↓ 보상(down2Count)과 대타 보상(subCount)을 '모임(세션)' 칸마다
+     저장해 올해 1년 동안 합산한다(state.rewards — localStorage + 현황 동기화 rw 에 함께 실림).
+   · 지금 모임 칸(cur)은 save 때마다 오늘 값으로 통째로 덮어쓰고(더하지 않음 → 새로고침·동기화에도
+     중복 없음), 🧹 모임 종료 때 그 칸을 올해 누적(base)에 딱 한 번 합산한 뒤 새 모임 칸을 연다.
+   · 해가 바뀌면 그 해 첫 모임에서 base 를 새 해 기준으로 비우고 지난 해 원장은 기기 보관함에 남긴다.
+   · 🔄 대타 자동 배정의 2순위는 '올해 누적 보상 필요량(누적 2급수↓ − 누적 대타)' 큰 순. */
 /* ── v58 (2026-12-16) — 🏸 준비 완료 창 & 순차 코트 투입 ────────────────────
    · 🚀 대진표대로 대기열 등록 직후 코트에 몰아넣지 않고, 대기열에만 넣은 뒤 코트는 비워 둔 채
      화면 가운데 [🏸 준비 완료!] 창을 띄웁니다(state.readyWait — 새로고침해도 유지).
@@ -1501,10 +1508,12 @@ function sampleState(){
     ['조은비','F','D','빡겜',0], ['신하늘','F','C','즐겜',2]
   ];
   var players = raw.map(function(r, i){
-    return makePlayer({
+    var sp = makePlayer({
       id:'p'+(i+1), name:r[0], gender:r[1], level:r[2], intensity:r[3], games:r[4],
       jo: t - (60 - i) * 60000
     });
+    sp.sample = true;   /* v67 — 예시 선수는 1년 누적 보상 원장에 넣지 않는다 */
+    return sp;
   });
   var by = function(n){ return players.filter(function(p){ return p.name===n; })[0].id; };
 
@@ -1569,7 +1578,7 @@ function boardTitle(){ return CLUB_NAME + (state && state.meeting ? ' · ' + sta
 function save(opt){
   opt = opt || {};
   pauseSyncPhase();   /* v56 — 코트·대기열이 바뀌었으면 휴식 예약 ↔ 휴식중 전환 */
-  if (!opt.noTouch) saveTouch(now());   // 이 기기에서 보드를 바꾼 시각 — 기기 간 '더 최신' 판단 기준
+  if (!opt.noTouch){ saveTouch(now()); snapshotRewards(); }   // v67 — 이 기기에서 바꿨을 때만 지금 모임 보상 칸을 덮어쓴다
   try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){ /* 저장 실패는 무시 */ }
   /* 서버 상태를 그대로 이어받은 직후에는 서버로 되돌려 보내지 않습니다(다른 기기의 더 새 상태를 덮어쓰지 않도록) */
   if (opt.noPush) publishLocalOnly();
@@ -1650,7 +1659,7 @@ function liveSnapshot(){
   });
   /* at = 이 현황이 마지막으로 바뀐 시각(기기 간 비교 기준) · pushedAt = 이 기기가 보낸 시각(현황 화면의 '마지막 갱신') */
   return { v:1, at:localUpdatedAt || now(), pushedAt:now(), club:CLUB_NAME, meeting:state.meeting || '', courtCount:courts.length,
-           courts:courts, queue:queue, players:players };
+           courts:courts, queue:queue, players:players, rw:rewardForSync() };   /* v67 — 1년 누적 보상 원장도 함께 */
 }
 /* 이 기기 보드가 비어 있는지 — 빈 보드로 서버를 덮어쓰지 않을 때 씁니다 */
 function isEmptyBoard(){
@@ -1728,6 +1737,7 @@ function applyServerState(data, opt){
   state.queue = queue;
   state.meeting = (typeof data.meeting === 'string') ? data.meeting : (state.meeting || '');
   state = normalize(state);
+  applyRewardsFromServer(data.rw);   /* v67 — 다른 기기의 1년 누적 보상 원장도 함께 이어받는다 */
   rebuildIndex();
   pullOk = true;
   try { clearSel(); } catch(e){}
@@ -1866,6 +1876,7 @@ function normalize(s){
   if (typeof s.settings.voice !== 'boolean') s.settings.voice = true;
   if (typeof s.settings.autoFill !== 'boolean') s.settings.autoFill = false;
   if (!Array.isArray(s.history)) s.history = [];
+  s.rewards = normRewards(s.rewards || loadRewardMirror());   /* v67 — 2급수↓ 보상 1년 누적 원장 */
   s.ui = s.ui || {};
   s.ui.sort = s.ui.sort || 'games';
   s.ui.gender = s.ui.gender || 'all';
@@ -6764,6 +6775,165 @@ function down2CountMap(){
   return out;
 }
 function down2CountOf(pid){ return down2CountMap()[pid] || 0; }
+
+/* ===== v67 🎁 2급수↓ 보상 1년 누적 원장 =====
+   · 모임(세션) 칸(cur)은 경기·대타가 바뀔 때마다(save 때마다) 지금 값으로 통째로 덮어쓰기만 한다 —
+     더하는 방식이 아니라서 새로고침·기기 동기화를 여러 번 해도 두 번 세어지지 않는다.
+   · 🧹 모임 종료 때 그 칸을 올해 누적(base)에 딱 한 번 합산하고 새 칸(sid)을 연다(base 는 유지).
+   · 해가 바뀐 뒤 그 해 첫 모임이 시작되면 base 를 새 해 기준으로 비우고(리셋) 지난 해 원장은
+     이 기기의 보관함(badminton.board.rewards.archive.v1)에 옮겨 둔다.
+   · 회원 구분은 '이름|전화번호 뒤 4자리'(뒤 4자리 없으면 이름만) — 모임마다 선수 id 가 새로 생겨도
+     같은 사람으로 이어진다. 테스트 인원(p.test)·샘플(p.sample)은 누적하지 않는다. */
+var LS_REWARDS = 'badminton.board.rewards.v1';                  // 이 기기 원장 보관함(미러)
+var LS_REWARDS_ARCHIVE = 'badminton.board.rewards.archive.v1';  // 해가 바뀐 지난 해 원장
+var rewardsAdoptedSid = '';   // 다른 기기에서 이어받은 지금 모임 칸 — 그 모임에서는 기존 값과 큰 쪽 유지
+
+function rwPad2(n){ return (n < 10 ? '0' : '') + n; }
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear() + '-' + rwPad2(d.getMonth() + 1) + '-' + rwPad2(d.getDate());
+}
+function rewardKey(p){
+  if (!p) return '';
+  var nm = String(p.name == null ? '' : p.name).trim();
+  if (!nm) return '';
+  var ph = normPhone4(p.phone4);
+  return (ph ? baseName(nm) : nm) + (ph ? '|' + ph : '');
+}
+function normRewardMap(m){
+  var out = {};
+  if (!m || typeof m !== 'object') return out;
+  Object.keys(m).forEach(function(k){
+    if (!k || k.length > 60) return;
+    var v = m[k];
+    if (!Array.isArray(v)) return;
+    var d = Math.max(0, parseInt(v[0], 10) || 0), sb = Math.max(0, parseInt(v[1], 10) || 0);
+    if (d > 0 || sb > 0) out[k] = [d, sb];
+  });
+  return out;
+}
+function newRewardSession(){ return { sid: uid('r'), date: '', t: 0, m: {} }; }
+function normRewards(r){
+  r = (r && typeof r === 'object') ? r : {};
+  r.v = 1;
+  r.year = parseInt(r.year, 10) || (new Date()).getFullYear();
+  r.base = normRewardMap(r.base);
+  var cur = (r.cur && typeof r.cur === 'object') ? r.cur : {};
+  r.cur = {
+    sid: (typeof cur.sid === 'string' && cur.sid) ? cur.sid : uid('r'),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(String(cur.date || '')) ? String(cur.date) : '',
+    t: parseInt(cur.t, 10) || 0,
+    m: normRewardMap(cur.m)
+  };
+  return r;
+}
+function saveRewardMirror(){
+  try { if (state && state.rewards) localStorage.setItem(LS_REWARDS, JSON.stringify(state.rewards)); } catch(e){}
+}
+function loadRewardMirror(){
+  try {
+    var raw = localStorage.getItem(LS_REWARDS);
+    if (!raw) return null;
+    var r = JSON.parse(raw);
+    if (!r || typeof r !== 'object') return null;
+    return normRewards(r);
+  } catch(e){ return null; }
+}
+function archiveRewards(year, base){
+  try {
+    var raw = localStorage.getItem(LS_REWARDS_ARCHIVE);
+    var all = raw ? JSON.parse(raw) : {};
+    if (!all || typeof all !== 'object') all = {};
+    if (base && Object.keys(base).length) all[String(year)] = base;
+    localStorage.setItem(LS_REWARDS_ARCHIVE, JSON.stringify(all));
+  } catch(e){}
+}
+/* 지금 모임 칸(cur)을 현재 보드 상태로 덮어쓴다 — 더하지 않고 통째로 바꿔 쓴다 */
+function snapshotRewards(){
+  if (!state || !state.rewards) return;
+  var rw = state.rewards;
+  var players = (state.players || []).filter(function(p){ return p && !p.test && !p.sample; });
+  if (!players.length) return;                 // 빈 보드(모임 종료 직후·명단 비움)면 마지막 칸 그대로
+  if (!rw.cur.date){
+    var today = todayStr();
+    var yr = parseInt(today.slice(0, 4), 10) || rw.year;
+    if (rw.year !== yr){                       // 해가 바뀐 뒤 첫 모임 — 지난 해는 보관하고 새 해로 리셋
+      archiveRewards(rw.year, rw.base);
+      rw.year = yr; rw.base = {};
+    }
+    rw.cur.date = today;
+  }
+  var d2 = down2CountMap();
+  var m = {};
+  players.forEach(function(p){
+    var k = rewardKey(p); if (!k) return;
+    var dn = d2[p.id] || 0, sb = parseInt(p.subCount, 10) || 0;
+    if (dn > 0 || sb > 0) m[k] = [dn, sb];
+  });
+  /* 다른 기기에서 이어받은 모임 칸이면 이 기기에는 그 경기 기록이 없을 수 있어 기존 값과 큰 쪽을 쓴다 */
+  if (rw.cur.sid === rewardsAdoptedSid){
+    Object.keys(rw.cur.m || {}).forEach(function(k){
+      var o = rw.cur.m[k] || [0, 0], n = m[k] || [0, 0];
+      var dn = Math.max(o[0] || 0, n[0] || 0), sb = Math.max(o[1] || 0, n[1] || 0);
+      if (dn > 0 || sb > 0) m[k] = [dn, sb];
+    });
+  }
+  rw.cur.m = m;
+  rw.cur.t = now();
+  saveRewardMirror();
+}
+/* 🧹 모임 종료 — 지금 모임 칸을 올해 누적(base)에 딱 한 번 합산하고 새 모임 칸을 연다 */
+function sealRewards(){
+  if (!state || !state.rewards) return;
+  var rw = state.rewards;
+  snapshotRewards();                           // 선수 명단을 비우기 전에 마지막 값으로 한 번 더
+  var m = (rw.cur && rw.cur.m) || {};
+  Object.keys(m).forEach(function(k){
+    var b = rw.base[k] || (rw.base[k] = [0, 0]);
+    b[0] += m[k][0] || 0; b[1] += m[k][1] || 0;
+  });
+  rw.cur = newRewardSession();
+  rewardsAdoptedSid = '';
+  saveRewardMirror();
+}
+/* 올해 누적(지난 모임 base + 지금 모임 cur) — key → {down, sub} */
+function rewardTotals(){
+  var out = {};
+  var rw = state && state.rewards;
+  if (!rw) return out;
+  var add = function(src){
+    Object.keys(src || {}).forEach(function(k){
+      var v = src[k] || [0, 0];
+      var o = out[k] || (out[k] = { down: 0, sub: 0 });
+      o.down += v[0] || 0; o.sub += v[1] || 0;
+    });
+  };
+  add(rw.base);
+  add(rw.cur && rw.cur.m);
+  return out;
+}
+function rewardOf(totals, p){
+  var t = totals[rewardKey(p)];
+  return t || { down: 0, sub: 0 };
+}
+/* 현황 동기화(liveSnapshot)에 싣는 원장 — 올해 누적 + 지금 모임 칸 */
+function rewardForSync(){
+  var rw = normRewards(state && state.rewards);
+  return { v: 1, year: rw.year, base: rw.base, cur: rw.cur };
+}
+/* 다른 기기에서 받은 원장 — 서버 보드를 이어받을 때 함께 이어받는다 */
+function applyRewardsFromServer(rin){
+  if (!rin || typeof rin !== 'object') return false;
+  var inc = normRewards(rin);
+  if (!state.rewards) state.rewards = normRewards(null);
+  var rw = state.rewards;
+  if (Object.keys(inc.base).length) rw.base = inc.base;
+  rw.year = inc.year;
+  rw.cur = inc.cur;
+  rewardsAdoptedSid = inc.cur.sid;
+  saveRewardMirror();
+  return true;
+}
 function queueHasPlayer(qIdx, pid){
   var q = state.queue[qIdx];
   return !!q && q.teamA.concat(q.teamB).indexOf(pid) >= 0;
@@ -6788,17 +6958,18 @@ function subTargets(){
   return out.sort(function(a,b){ return String(a.name).localeCompare(String(b.name), 'ko'); });
 }
 /* 지금 기용 가능한 대타 후보(v63 — 출석한 친구 전체, 휴식·퇴장·출석 대기 제외)
-   2급수↓ 내려 뛴 보상이 필요한 사람 → 불끈 신청자 → 대타 적은 순 → 게임 적은 순 */
+   v67 — 올해 누적 보상이 필요한 사람(누적 2급수↓ − 누적 대타) → 내려 뛴 기록이 있는 사람 → 불끈 신청자
+   → 오늘 대타 적은 순 → 게임 적은 순 */
 function subPool(){
-  var d2 = down2CountMap();
+  var totals = rewardTotals();
   return state.players.filter(function(p){
     return p.status !== 'away' && p.status !== 'rest' && p.status !== 'pending';
   }).sort(function(a,b){
-    var ra = (d2[a.id] || 0) > 0 ? 1 : 0, rb = (d2[b.id] || 0) > 0 ? 1 : 0;
-    if (ra !== rb) return rb - ra;
-    var na = Math.max(0, (d2[a.id] || 0) - (parseInt(a.subCount, 10) || 0));
-    var nb = Math.max(0, (d2[b.id] || 0) - (parseInt(b.subCount, 10) || 0));
+    var ra = rewardOf(totals, a), rb = rewardOf(totals, b);
+    var na = Math.max(0, ra.down - ra.sub), nb = Math.max(0, rb.down - rb.sub);
     if (na !== nb) return nb - na;
+    var da = ra.down > 0 ? 1 : 0, db = rb.down > 0 ? 1 : 0;
+    if (da !== db) return db - da;
     var ha = a.intensity === '빡겜' ? 1 : 0, hb = b.intensity === '빡겜' ? 1 : 0;
     if (ha !== hb) return hb - ha;
     var sa = parseInt(a.subCount, 10) || 0, sb = parseInt(b.subCount, 10) || 0;
@@ -6830,31 +7001,31 @@ function subTodayTally(){
   if (away.length) html += '<span class="tchip away">🚪 퇴장 <b>' + away.length + '명</b> · ' + names(away) + '</span>';
   return html + '</div>';
 }
-/* 대타 후보 전체 명단 — 이름 크게 + 2급수↓ 내려 뛴 횟수(v63) + 오늘 대타 횟수 */
+/* 대타 후보 전체 명단 — 이름 크게 + 올해 누적 2급수↓ 횟수(v67) + 오늘 대타 횟수 */
 function subPoolHTML(){
   var pool = subPool();
-  var d2 = down2CountMap();
+  var totals = rewardTotals();
   var html = '<div class="subcand"><div class="subch">🎁 대타 후보 <b>' + pool.length + '</b>명 ' +
-    '<small>2급수↓ 내려 뛴 보상 필요 → 불끈 → 대타 적은 순</small></div><div class="subcb">';
+    '<small>1년 누적 2급수↓ 보상 필요 → 불끈 → 대타 적은 순</small></div><div class="subcb">';
   if (!pool.length){
     html += '<span class="scempty">출석한 대타 후보가 없어요 — 출석한 친구가 있어야 대타가 들어갑니다.</span>';
   } else {
     pool.forEach(function(p){
       var n = parseInt(p.subCount, 10) || 0;
-      var c = d2[p.id] || 0;
+      var c = rewardOf(totals, p).down;
       html += '<span class="schip' + (n > 0 ? ' used' : '') + '"><b>' + esc(p.name) + '</b>' +
-        '<i>' + (c > 0 ? '2급수↓ ' + c + '회 · ' : '') + '대타 ' + n + '</i></span>';
+        '<i>' + (c > 0 ? '2급수↓ 누적 ' + c + '회 · ' : '') + '대타 ' + n + '</i></span>';
     });
   }
   return html + '</div></div>';
 }
-/* 🎁 오늘 2급수↓ 내려 뛴 보상 현황 — 대타 창 위쪽에 누가 얼마나 보상받을 차례인지 보여 준다 */
+/* 🎁 2급수↓ 보상 현황(v67 — 올해 1년 누적) — 대타 창 위쪽에 누가 얼마나 보상받을 차례인지 보여 준다 */
 function subRewardTally(){
-  var d2 = down2CountMap();
-  var list = state.players.filter(function(p){ return (d2[p.id] || 0) > 0 && p.status !== 'away'; })
+  var totals = rewardTotals();
+  var list = state.players.filter(function(p){ return rewardOf(totals, p).down > 0 && p.status !== 'away'; })
     .map(function(p){
-      var c = d2[p.id] || 0, s = parseInt(p.subCount, 10) || 0;
-      return { p: p, c: c, s: s, need: Math.max(0, c - s) };
+      var r = rewardOf(totals, p);
+      return { p: p, c: r.down, s: r.sub, need: Math.max(0, r.down - r.sub) };
     })
     .sort(function(a, b){
       if (a.need !== b.need) return b.need - a.need;
@@ -6862,7 +7033,7 @@ function subRewardTally(){
       return String(a.p.name).localeCompare(String(b.p.name), 'ko');
     });
   if (!list.length) return '';
-  var html = '<div class="subtally reward"><span class="tl">🎁 2급수↓ 보상</span>';
+  var html = '<div class="subtally reward"><span class="tl">🎁 2급수↓ 보상 (1년 누적)</span>';
   list.slice(0, 5).forEach(function(x){
     html += '<span class="tchip' + (x.need > 0 ? '' : ' done') + '"><b>' + esc(x.p.name) + '</b> ' +
       '2급수↓ ' + x.c + '회' + (x.s ? ' · 대타 ' + x.s + '회' : '') +
@@ -6871,10 +7042,10 @@ function subRewardTally(){
   if (list.length > 5) html += '<span class="tchip">외 ' + (list.length - 5) + '명</span>';
   return html + '</div>';
 }
-/* 배정된 대타가 왜 뽑혔는지 한 줄 설명(v63) */
+/* 배정된 대타가 왜 뽑혔는지 한 줄 설명(v63 · v67 누적) */
 function subWhyLabel(row){
   if (!row) return '';
-  if (row.d2 > 0) return '🎁 2급수↓ ' + row.d2 + '회' + (row.need > 0 ? ' · 보상 1순위' : ' · 보상 완료');
+  if (row.d2 > 0) return '🎁 2급수↓ 누적 ' + row.d2 + '회' + (row.need > 0 ? ' · 보상 1순위' : ' · 보상 완료');
   return row.hard ? '🔥 불끈 신청자 우선' : '😌 힐링 신청자';
 }
 
@@ -6922,8 +7093,9 @@ function subFitInfo(q, targetId, cand){
 
 /* 한 경기의 대타 후보를 우선순위대로 정렬해 돌려준다 (v63 — 완전 자동 배정 기준)
    ① 연속 출전 회피(지금 코트·앞뒤 경기) — 해당 경기에 이미 있는 3명은 후보에서 뺀다
-   ② 2급수↓ 내려 뛴 보상이 필요한 사람 최우선(보상 필요량 = down2Count - subCount, 최소 0, 큰 순)
-   ③ 불끈(빡겜) 신청자 우선 → 총 대타 횟수 적은 순 → 총 게임 수 적은 순
+   ② v67 — 올해 1년 누적 보상이 필요한 사람 최우선
+      (보상 필요량 = 올해 누적 2급수↓ − 올해 누적 대타, 최소 0, 큰 순. 지난 모임 + 오늘 모임 합산)
+   ③ 내려 뛴 기록이 있는 사람 → 불끈(빡겜) 신청자 우선 → 오늘 대타 횟수 적은 순 → 총 게임 수 적은 순
    ④ 그 경기 3명과 파트너·상대로 겹친 횟수 적은 순 → ⑤ 성별 구성·급수 균형
    ⑥ 다음 자기 경기까지 먼 순 → 동률은 랜덤 */
 function subCandidateRows(qIdx, targetId, used){
@@ -6933,7 +7105,7 @@ function subCandidateRows(qIdx, targetId, used){
   var inGame = q.teamA.concat(q.teamB);
   var prev = qIdx > 0 ? state.queue[qIdx-1] : null;
   var next = qIdx + 1 < state.queue.length ? state.queue[qIdx+1] : null;
-  var down2 = down2CountMap();               // 🎁 오늘 2급수↓ 내려 뛴 횟수 (한 번만 계산)
+  var totals = rewardTotals();               // v67 — 🎁 올해 누적(지난 모임 + 지금 모임) 2급수↓·대타 (한 번만 계산)
   var rows = [];
   state.players.forEach(function(p){
     if (p.id === targetId) return;             // 대상 선수 본인 제외
@@ -6951,9 +7123,11 @@ function subCandidateRows(qIdx, targetId, used){
       if (j > qIdx && gap === 999) gap = j - qIdx;   // 다음 자기 경기까지의 거리(없으면 999)
     }
     var extra = used[p.id] || 0;
-    var sub = (parseInt(p.subCount, 10) || 0) + extra;
-    var d2 = down2[p.id] || 0;
-    var need = Math.max(0, d2 - sub);            // 🎁 2급수↓ 보상 필요량 (최소 0)
+    var sub = (parseInt(p.subCount, 10) || 0) + extra;   // 오늘 대타 횟수(오늘 골고루)
+    var rtot = rewardOf(totals, p);
+    var d2 = rtot.down;                           // v67 — 올해 누적 2급수↓ 내려 뛴 횟수
+    var subY = rtot.sub + extra;                  // v67 — 올해 누적 대타(보상) + 이번 배정 예정
+    var need = Math.max(0, d2 - subY);            // 🎁 올해 누적 보상 필요량 (최소 0)
     var total = (parseInt(p.games, 10) || 0) + queued + extra;
     var fit = subFitInfo(q, targetId, p);
     rows.push({
@@ -6972,8 +7146,8 @@ function subCandidateRows(qIdx, targetId, used){
   });
   rows.sort(function(a,b){
     if (a.adj !== b.adj) return a.adj - b.adj;              // ① 연속 출전·해당 경기 중복 회피
-    if (a.reward !== b.reward) return b.reward - a.reward;  // ② 2급수↓ 내려 뛴 친구 최우선
-    if (a.need !== b.need) return b.need - a.need;          //    보상 필요량(down2Count - subCount) 큰 순
+    if (a.need !== b.need) return b.need - a.need;          // ② v67 — 올해 누적 보상 필요량(누적 2급수↓ − 누적 대타) 큰 순
+    if (a.reward !== b.reward) return b.reward - a.reward;  //    내려 뛴 기록이 있는 친구 최우선
     if (a.hard !== b.hard) return b.hard - a.hard;          // ③ 불끈 신청자 우선
     if (a.sub !== b.sub) return a.sub - b.sub;              //    총 대타 횟수 적은 순
     if (a.total !== b.total) return a.total - b.total;      //    총 게임 수 적은 순
@@ -7010,7 +7184,7 @@ function openSubModal(pid){
   var body = document.createElement('div');
   var m = openModal({
     title:'🔄 대타 처리',
-    sub:'지각·휴식·조퇴로 빈 대진을 <b>2급수↓ 보상 · 불끈</b> 우선으로 <b>알아서</b> 메웁니다.',
+    sub:'지각·휴식·조퇴로 빈 대진을 <b>1년 누적 2급수↓ 보상 · 불끈</b> 우선으로 <b>알아서</b> 메웁니다.',
     wide:true, body:body,
     actions:[
       { label:'🎲 다시 뽑기', kind:'', onClick:function(){ redraw(true); paint(); } },
@@ -7123,7 +7297,7 @@ function openSubModal(pid){
     }
 
     html += '<div class="subqh"><b>대타 넣을 경기</b><small>체크한 경기의 ' + esc(p.name) + ' 님 자리에 대타를 <b>자동 배정</b>했습니다</small></div>';
-    html += '<p class="subnote">연속 출전을 피하고 <b>2급수↓ 내려 뛴 보상</b>이 필요한 친구 → <b>불끈</b> → 대타·게임 수 적은 순으로 알아서 골랐어요 — 다른 사람으로 바꾸려면 <b>[🎲 다시 뽑기]</b>.</p>';
+    html += '<p class="subnote">연속 출전을 피하고 <b>1년 누적 2급수↓ 보상</b>이 필요한 친구 → <b>불끈</b> → 대타·게임 수 적은 순으로 알아서 골랐어요 — 다른 사람으로 바꾸려면 <b>[🎲 다시 뽑기]</b>.</p>';
     gs.forEach(function(qi){
       var q = state.queue[qi];
       var others = q.teamA.concat(q.teamB).filter(function(id){ return id !== targetId; })
@@ -8264,11 +8438,13 @@ function endMeeting(){
   askConfirm({
     title:'🧹 모임을 끝내고 명단을 비울까요?',
     body:'지금 ' + n + '명과 코트·대기열·경기 기록이 <b>모두 지워집니다</b>.<br>' +
-         '<b>시트 주소 · 모임 부제목 · 코트 수 · 음성 설정은 그대로</b> 남아서, 다음 모임에는 <b>[↻ 명단 업데이트]</b>만 누르면 됩니다.',
+         '<b>시트 주소 · 모임 부제목 · 코트 수 · 음성 설정은 그대로</b> 남아서, 다음 모임에는 <b>[↻ 명단 업데이트]</b>만 누르면 됩니다.<br>' +
+         '🎁 <b>2급수↓ 보상 누적 기록은 올해 그대로 남아</b> 다음 모임 대타 배정에 이어서 반영됩니다.',
     ok:'모두 비우기', danger:true
   }).then(function(yes){
     if (!yes) return;
     pushUndo();
+    sealRewards();        /* v67 — 이번 모임 보상 누적을 올해 원장에 딱 한 번 합산하고 새 모임 칸을 연다 */
     state.players = [];
     state.queue = [];
     state.history = [];
@@ -8676,7 +8852,8 @@ function openHelp(){
       '<b>⑥-3 대타 처리 🔄</b>' +
       '<ul><li>지각·휴식·조퇴한 사람이 생기면 위쪽 <b>🔄 대타 투입</b> 버튼, 또는 선수 카드 <b>⋯ → 🔄 대타 처리</b>를 누르세요.</li>' +
       '<li><b>⏰ 지각</b>은 체크한 앞 경기만, <b>😴 휴식</b>은 체크한 경기만 대타로 바꾸고 본인은 계속 뛰고(휴식은 쉬었다가 복귀), <b>🏃 조퇴</b>는 남은 경기 전부를 대타로 바꾸고 본인을 퇴장 처리합니다.</li>' +
-      '<li>대타는 출석한 친구 중에서 <b>연속 출전을 피하고</b> → <b>🎁 2급수↓ 내려 뛴 보상이 필요한 사람</b>(보상 필요량 큰 순) → <b>불끈</b> 신청자 우선 → 오늘 대타·게임 수가 적은 순으로 <b>자동 배정</b>합니다. 대타로 뛴 경기는 게임 수에 그대로 <b>+1</b>로 들어가요. 마음에 안 들면 <b>🎲 다시 뽑기</b>.</li></ul>' +
+      '<li>대타는 출석한 친구 중에서 <b>연속 출전을 피하고</b> → <b>🎁 2급수↓ 내려 뛴 보상이 필요한 사람</b>(<b>올해 1년 누적</b> 보상 필요량 큰 순 — 지난 모임 기록까지 합산) → <b>불끈</b> 신청자 우선 → 오늘 대타·게임 수가 적은 순으로 <b>자동 배정</b>합니다. 대타로 뛴 경기는 게임 수에 그대로 <b>+1</b>로 들어가요. 마음에 안 들면 <b>🎲 다시 뽑기</b>.</li>' +
+      '<li>🎁 <b>2급수↓ 보상 누적</b>은 모임이 끝나고 <b>🧹 모임 종료</b>를 눌러도 <b>1년 내내</b> 보관돼 다음 모임 대타 배정에 이어서 반영됩니다(해가 바뀌면 새 해 기준으로 시작).</li></ul>' +
       '<b>⑥-4 전체 휴식 ☕</b>' +
       '<ul><li>행사 안내·브레이크로 잠시 멈출 때 위쪽 <b>[▶ 진행중]</b>을 누르세요. <b>⏸ 바로 휴식</b>(지금 코트 경기만 마치고 다음 경기는 안 올림) 또는 <b>🏁 이번 타임 완료 후 휴식</b>(전원이 이번 라운드를 한 번씩 마칠 때까지는 올림)을 고릅니다.</li>' +
       '<li>코트와 이번 타임 경기가 모두 끝나면 화면 가운데 <b>☕ 잠시 휴식 중</b> 창이 뜨고, <b>[▶ 진행 재개]</b>를 누르면 바로 이어서 진행합니다.</li>' +
@@ -9004,7 +9181,8 @@ boot();
 /* 검증용 손잡이 — 태블릿·PC 콘솔에서 대진표 엔진을 직접 돌려 확인할 수 있게 (화면 동작과 무관) */
 try {
   window.BRK = { build: brkBuildSeq, stats: brkStats, plan: brkSeqPlan, times: brkSeqTimes,
-                 modePlan: brkModePlan, set: BRK_SET, modeInfo: BRK_MODE_INFO };
+                 modePlan: brkModePlan, set: BRK_SET, modeInfo: BRK_MODE_INFO,
+                 rewards: rewardTotals, rewardState: function(){ return state && state.rewards; } };
 } catch(e){}
 
 })();
