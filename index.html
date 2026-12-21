@@ -3158,6 +3158,25 @@ function runAutoMatch(mode){
 }
 
 /* =====================================================================
+   v76 — ⚖️ A안(균형형) 전력차·상대중복 가중치 + 2026 정모 평균 성비 정정(남 52.6% : 여 47.4%)
+   ---------------------------------------------------------------------
+   · 2026-12-22 시뮬레이션 비교(v75 vs A·B·C안 × 명단 5개 × 10회 × 2시나리오 = 400모임)에서
+     사용자가 **A안(균형형)** 을 골랐습니다. — 팀 전력차 0.72급 → 0.29급, 2급차 이상 경기
+     19.9% → 3.3%, 3급차 이상 0건, 4회 이상 만남 0건(최대 3회).
+   · brkMatchLocal — 팀 급수 합 차이를 **제곱**으로: dAB = |sa − sb|, c = dAB² × 15
+     (1급차 15 · 2급차 60 · 3급차 135 — 예전 |차|×6 = 6·12·18).
+   · brkOppPen — 상대 재회 벌점 완화: 2회째 12 → 4 · 3회째 150 → 25 · 4회째 1000 → 100 ·
+     5회째부터 420 + (c − 5) × 260. 그래서 전력차를 더 우선하되 3회 이상 몰리게는 안 만듭니다.
+   · 유지: v75 2급수↓ 쏠림 방지(BRK_D2_W_LOCK = 20000 · BRK_D2_W_SAMEDAY = 50000 · 10배씩),
+     같은 파트너 금지, v75.1 김명진 'M' · 심명진 'F' 성별(명단 남 60 · 여 69).
+   · BRK_TEST_MALE_RATIO 0.503 → **0.526** — v75.1 김명진(F→M) 정정을 2026 정모 8회 raw에
+     반영하면 판별 310명 중 **남 163명(52.6%) : 여 147명(47.4%)** 입니다(5회 양주 불참찬조 1건을
+     빼면 162/310 = 52.3%). 이제 24명이면 **남 13 · 여 11**(예전 12·12)로 뽑힙니다.
+   · 화면 문구(테스트 인원 안내 · 성별 구성 버튼 '정모 평균 52.6:47.4')도 이 성비로 바꿨습니다.
+   · 화면 구성 · 설문 · 동기화 주소 · 저장 공간은 v75.1과 같고, 서비스 워커 캐시만 v76입니다.
+   =====================================================================
+*/
+/* =====================================================================
    v75.1 — ✏️ 사전 명단(BRK_ROSTER) 김명진 성별 수정 (여 → 남)
    ---------------------------------------------------------------------
    · 2026 정모 참석자 129명 사전 명단의 이름 기반 성별 매핑에서 김명진을 'F' → 'M'으로
@@ -3556,20 +3575,22 @@ function brkClearTest(){
 }
 
 /* 테스트 인원 성별 구성 — 남·여 혼합(기본)·남자만·여자만
-   v69 — 남·여 혼합은 2026 내멋대로78 정모 8회 평균 성비(판별 310명 기준 남 50.3% : 여 49.7%)에 맞춘다.
-   · 예전(v68)에는 6:4(4명 단위 올림)라 24명이면 남 16·여 8이었는데, 이제 남 = Math.round(n × 0.503)이라
-     24명이면 남 12·여 12다. 인원에 관계없이 남 50.3% · 여 49.7% 비율(예: 12명 → 6·6, 60명 → 30·30).
+   v76 — 김명진(F→M) 정정 반영: 2026 정모 8회 raw 판별 310명 기준 남 163명(52.6%) : 여 147명(47.4%).
+   · 남 = Math.round(n × 0.526) · 여 = n − 남 → 24명이면 남 13 · 여 11. 인원에 관계없이 이 비율을 따른다
+     (예: 12명 → 6·6, 16명 → 8·8, 60명 → 32·28).
+   v69 — 남·여 혼합은 2026 내멋대로78 정모 8회 평균 성비에 맞춘다(처음엔 50.3 : 49.7 · 남 156 · 여 154,
+     v76에서 52.6 : 47.4로 정정). 예전(v68)에는 6:4(4명 단위 올림)라 24명이면 남 16·여 8이었다.
    · 남·여 혼합일 때는 실제 명단(BRK_ROSTER 남 60·여 69 — v75.1 김명진 'M' 정정 반영)의 성별 인원을 넘지 않게 자른다.
    · 남자만·여자만은 그대로다(모자라면 brkNames가 이름 뒤에 번호를 붙여 채운다). */
-var BRK_TEST_MALE_RATIO = 0.503;     /* 2026 정모 8회 평균 성비 — 남 156명(50.3%) : 여 154명(49.7%) */
+var BRK_TEST_MALE_RATIO = 0.526;     /* v76 — 2026 정모 8회 평균 성비(김명진 F→M 반영) 남 163명(52.6%) : 여 147명(47.4%) */
 function brkMixM(n, mixMode){
   if (mixMode === 'M') return n;
   if (mixMode === 'F') return 0;
   var haveM = 0, haveF = 0;
   BRK_ROSTER.forEach(function(r){ if (r[1] === 'F') haveF++; else haveM++; });
   var m = Math.round(n * BRK_TEST_MALE_RATIO);
-  if (m > haveM) m = haveM;                          /* 남 명단 인원(59명)을 넘지 않게 */
-  if (n - m > haveF) m = Math.max(0, n - haveF);     /* 여 명단 인원(70명)을 넘지 않게 */
+  if (m > haveM) m = haveM;                          /* 남 명단 인원(60명)을 넘지 않게 */
+  if (n - m > haveF) m = Math.max(0, n - haveF);     /* 여 명단 인원(69명)을 넘지 않게 */
   return m;
 }
 function brkTestBody(n, mixMode, exist){
@@ -3577,14 +3598,14 @@ function brkTestBody(n, mixMode, exist){
   var need = (state.courtCount || 4) * 4;
   return '<p class="note">실제 정기모임 참석자 명단 <b>' + BRK_ROSTER.length + '명</b>에서 <b>' + n + '명</b>을 뽑아 넣습니다 — 남 <b>' + m + '명</b> · 여 <b>' + (n - m) + '명</b>, ' +
     '이름과 급수는 명단에 적힌 그대로(A·B·C·D·E)이고 <b>불끈·힐링</b>만 골고루 섞어요.' +
-    (mixMode === 'mix' ? ' 남·여 혼합은 <b>2026 정모 8회 평균 성비(남 50.3% : 여 49.7%)</b> 기준으로 뽑아요.' : '') +
+    (mixMode === 'mix' ? ' 남·여 혼합은 <b>2026 정모 8회 평균 성비(남 52.6% : 여 47.4%)</b> 기준으로 뽑아요.' : '') +
     (n < need ? '<br><span class="warnline">코트 ' + state.courtCount + '면을 다 쓰려면 ' + need + '명 이상이 좋아요.</span>' : '') +
     (exist ? '<br><br>지금 명단에 <b>' + exist + '명</b>이 있어요. 어떻게 할까요?' : '') + '</p>';
 }
 function brkTestPicker(cur){
   return '<div class="brkmix" id="brkMix">' +
     '<span class="brkmixt">성별 구성</span>' +
-    '<button type="button" class="brkmixb' + (cur === 'mix' ? ' on' : '') + '" data-mix="mix">남·여 혼합 <small>정모 평균 50.3:49.7</small></button>' +
+    '<button type="button" class="brkmixb' + (cur === 'mix' ? ' on' : '') + '" data-mix="mix">남·여 혼합 <small>정모 평균 52.6:47.4</small></button>' +
     '<button type="button" class="brkmixb' + (cur === 'M' ? ' on' : '') + '" data-mix="M">남자만</button>' +
     '<button type="button" class="brkmixb' + (cur === 'F' ? ' on' : '') + '" data-mix="F">여자만</button>' +
     '</div>';
@@ -4077,13 +4098,15 @@ function brkShuffle(a){
 }
 function brkRand(n){ return Math.floor(Math.random() * n); }
 
-/* 상대 재회 — 2회째는 가볍게, 3회째부터 급격히 (4회는 사실상 금지) */
+/* 상대 재회 — 2회째는 가볍게, 3회째부터 급격히 (4회는 사실상 금지)
+   v76 A안(균형형) — 2회 4 / 3회 25 / 4회 100 / 5회+ 420 + (c − 5) × 260
+   (v75: 12 / 150 / 1000 / 4200 + (c − 5) × 2600 — 전력차를 더 우선하도록 완화) */
 function brkOppPen(c){
   if (c <= 1) return 0;
-  if (c === 2) return 12;
-  if (c === 3) return 150;
-  if (c === 4) return 1000;
-  return 4200 + (c - 5) * 2600;
+  if (c === 2) return 4;
+  if (c === 3) return 25;
+  if (c === 4) return 100;
+  return 420 + (c - 5) * 260;
 }
 /* 같은 4명이 다시 모이는 것 */
 function brkQuadPen(c){
@@ -4810,7 +4833,9 @@ function brkD2TodayAdd(matches){
     brkMatchCostOf의 brkD2StepCost로 옮겼다. 여기서는 빼서 이중 계산을 막는다.) */
 function brkMatchLocal(A, B, mode){
   var sa = lvl(A[0].p) + lvl(A[1].p), sb = lvl(B[0].p) + lvl(B[1].p);
-  var c = Math.abs(sa - sb) * 6;
+  /* v76 A안(균형형) — 팀 급수 합 차이의 제곱 × 15 (1급차 15 · 2급차 60 · 3급차 135; v75는 |차|×6) */
+  var dAB = Math.abs(sa - sb);
+  var c = dAB * dAB * 15;
   var dA = Math.abs(lvl(A[0].p) - lvl(A[1].p)), dB = Math.abs(lvl(B[0].p) - lvl(B[1].p));
   if (mode === 'mixhi'){
     c -= (dA + dB) * 3.2;                     /* 팀 안은 고수 + 초보 */
