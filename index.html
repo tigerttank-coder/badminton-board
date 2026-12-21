@@ -839,6 +839,17 @@ body.autoq .qcard .qact{display:none}
 .brkstep input{width:66px; height:48px; text-align:center; font-family:inherit; font-size:21px; font-weight:900;
   color:var(--ink); background:var(--panel2); border:1.5px solid var(--line); border-radius:13px}
 .brkunit{flex:0 0 auto; font-size:13.5px; font-weight:900; color:var(--ink3)}
+/* v68 — 단계 삭제(×) · 단계 추가(+ 남복/여복 추가 / + 혼복 추가) */
+.brkdel{flex:0 0 auto; width:48px; height:48px; border-radius:13px; border:1.5px solid #f0c9c2; background:#fff5f3;
+  color:var(--red); font-size:24px; font-weight:900; line-height:1; cursor:pointer; font-family:inherit}
+.brkdel:active{background:var(--redL)}
+.brkdel:disabled{opacity:.28; cursor:default}
+.brkadd{display:flex; gap:9px; flex-wrap:wrap; margin:2px 0 4px}
+.brkaddb{flex:1 1 200px; min-height:52px; border-radius:13px; border:1.5px dashed var(--greenB); background:var(--greenL);
+  color:var(--greenD); font-family:inherit; font-size:16px; font-weight:900; letter-spacing:-.3px; cursor:pointer}
+.brkaddb:active{background:var(--greenB)}
+.brkaddb:disabled{opacity:.4; cursor:default}
+.brkaddh{flex:1 1 100%; font-size:12.5px; font-weight:800; color:var(--ink3); line-height:1.5; margin-top:1px}
 .modal.brkx .brkplan{flex:1 1 100%; font-size:13px; font-weight:800; color:var(--ink2); line-height:1.65}
 .modal.brkx .brkplan b{color:var(--ink); font-size:14px}
 .modal.brkx .brkplan .warnline{color:var(--red); font-weight:800}
@@ -867,6 +878,8 @@ body.autoq .qcard .qact{display:none}
   .brkstep button{width:46px; height:46px}
   .brkstep input{width:58px; height:46px}
   .brkunit{order:5}
+  .brkdel{width:46px; height:46px; order:6; margin-left:auto}
+  .brkaddb{font-size:15px; min-height:50px}
   .modal.brkx .brkacts .btn{flex:1 1 46%; font-size:15px; padding:13px 12px; min-height:52px}
   .modal.brkx .brkacts .btn.primary{flex:1 1 100%}
 }
@@ -3143,17 +3156,30 @@ function runAutoMatch(mode){
 }
 
 /* =====================================================================
+   v68 — 자동 매칭 두 모드(동일급수 · 혼복) + 단계 추가 · 2급수↓ 본 대진 우선배정
+   ---------------------------------------------------------------------
+   · 섞어서 모드를 빼고 동일급수·혼복 두 모드만 남깁니다(옛 저장값의 mixhi는 버림).
+   · 모드를 '단계(steps)' 목록으로 쌓아 같은 모드를 여러 단계로 이어 붙입니다 —
+     예: [{same,2},{mixed,1},{same,1}] = 동일급수 → 혼복 → 동일급수(최대 6단계).
+     단계마다 번호 · ↑↓ 순서 · −+ 게임 수 · × 삭제, 아래 + 동일급수 추가 / + 혼복 추가.
+     같은 모드가 여러 단계여도 pid(p0·p1·p2…)로 구분해 각각 다른 단계로 짜고,
+     누적 게임 수(load) · 같은 파트너 금지 · 연속 출전 금지 · 상대 재회 최소화는
+     단계를 넘어 통틀어 이어서 지킵니다.
+   · 2급수↓ 내려 뛰는 경기(다른 3명 중 2명 이상이 2급수 이상 아래 또는 평균 2.0급수 이상 아래)는
+     올해 1년 누적 2급수↓ 횟수(rewardTotals)가 적은 선수부터 배정하고, 누적이 많은 선수는
+     그런 경기에서 빠질 수 있게 맞바꿉니다("안 내려 뛴 사람 우선 배정"). 대타 우선순위는 그대로.
+   ---------------------------------------------------------------------
    v45 — 3모드 조합 대진표(동일급수 · 혼복 · 섞어서) · 모드별 최소 게임 보장
    ---------------------------------------------------------------------
    · 매칭 방식(실력별/상·하위) + 혼복 비율(%) + 인당 게임 수 하나로 짜던 것을,
      세 모드의 게임 수와 진행 순서를 정해 한 번에 짜도록 바꿨습니다.
        ① 동일급수 — 급수 대등 + 빡겜/즐겜, 남복·여복만
        ② 혼복     — 남1여1 vs 남1여1, 매칭 기준은 실력별
-       ③ 섞어서   — 고수+초보 균형, 남복·여복만
+       ③ 섞어서   — 고수+초보 균형, 남복·여복만   (v68에서 자동 매칭 창에서는 빠짐 — 엔진 호환만 남김)
      모드마다 게임 수(0~10, 기본 2)를 정하고 ↑ ↓ 로 순서를 바꿉니다(BRK_SET에 저장).
    · 모드마다 '모든 참가자가 그 게임 수 이상' 뛰도록 4명 단위 올림으로 경기 수를 잡고,
      앞 모드에서 여분을 받아 더 많이 뛴 사람은 다음 모드에서 여분 좌석을 양보합니다(누적 보정).
-   · 같은 파트너 금지 · 연속 출전 금지 · 상대 재회 최소화는 3모드 전체에 걸쳐 지킵니다.
+   · 같은 파트너 금지 · 연속 출전 금지 · 상대 재회 최소화는 모든 단계에 걸쳐 지킵니다.
    · 순서대로 경기를 이어 붙여 타임에 채우고, 표와 PNG의 경기마다 모드 배지를 답니다.
    ---------------------------------------------------------------------
    v40 — 통합 자동 매칭(모달) · 코트를 비우지 않는 대진표
@@ -3175,15 +3201,39 @@ function runAutoMatch(mode){
    v36 — [실력별] 전체 라운드 대진표 · 공지용 이미지 · 대기열 자동 운영
    ===================================================================== */
 var BRK_LS = 'badminton.bracket.set.v2';
-/* 세 모드 — 동일급수(남복·여복, 급수 대등) · 혼복(남1여1 vs 남1여1, 실력별) · 섞어서(남복·여복, 고수+초보) */
-var BRK_MODES = ['same', 'mixed', 'mixhi'];
+/* v68 — 자동 매칭은 두 모드만: 동일급수(남복·여복, 급수 대등) · 혼복(남1여1 vs 남1여1, 실력별).
+   섞어서(mixhi)는 자동 매칭 창과 기본 목록에서 뺐습니다(옛 저장값에 있으면 조용히 버림).
+   모드는 '단계(steps)' 목록으로 쌓는다 — [{ mode:'same', games:2 }, { mode:'mixed', games:2 }].
+   같은 모드를 여러 단계로 넣어 '동일급수 → 혼복 → 동일급수'처럼 이어 붙일 수 있다(최대 6단계). */
+var BRK_MODES = ['same', 'mixed'];
+var BRK_STEP_MODES = ['same', 'mixed'];      /* '+ 단계 추가'로 넣을 수 있는 모드 */
+var BRK_STEP_MAX = 6;                        /* 단계 수 상한 */
 var BRK_MODE_INFO = {
-  same:  { name:'동일급수', sub:'급수 대등 · 남복·여복' },
+  same:  { name:'남복/여복', sub:'급수 대등 · 비슷한 급수끼리' },
   mixed: { name:'혼복',     sub:'남1·여1 대 남1·여1 · 실력별' },
-  mixhi: { name:'섞어서',   sub:'고수+초보 균형 · 남복·여복' }
+  mixhi: { name:'섞어서',   sub:'고수+초보 균형 · 남복·여복' }   /* 옛 배포본 호환용 — v68 화면에는 나오지 않음 */
 };
-var BRK_MODE_SHORT = { same:'동일', mixed:'혼복', mixhi:'섞어' };
-var BRK_SET = { order: BRK_MODES.slice(), games: { same:2, mixed:2, mixhi:2 }, testMix: 'mix', testN: 0 };
+var BRK_MODE_SHORT = { same:'남복/여복', mixed:'혼복', mixhi:'섞어' };
+function brkStepDefault(){ return [{ mode:'same', games:2 }, { mode:'mixed', games:2 }]; }
+function brkStepsNorm(steps){
+  var out = [];
+  if (Array.isArray(steps)){
+    steps.forEach(function(st){
+      if (!st || typeof st !== 'object') return;
+      var mk = st.mode;
+      if (BRK_STEP_MODES.indexOf(mk) < 0) return;        /* 섞어서 등 옛 모드는 뺀다 */
+      var g = parseInt(st.games, 10);
+      if (!isFinite(g)) g = 2;
+      out.push({ mode: mk, games: clamp(g, 0, 10) });
+    });
+  }
+  if (!out.length) out = brkStepDefault();
+  return out.slice(0, BRK_STEP_MAX);
+}
+function brkStepsCopy(steps){
+  return brkStepsNorm(steps).map(function(s){ return { mode:s.mode, games:s.games }; });
+}
+var BRK_SET = { steps: brkStepDefault(), testMix: 'mix', testN: 0 };
 var BRK_TITLE = CLUB_NAME + ' 배드민턴 대진표';
 /* 이미지(PNG) 색 — 화면 테마와 무관하게 인쇄·공지용으로 같은 색을 씁니다 */
 var BRK_PAL = {
@@ -3204,26 +3254,30 @@ function brkSetLoad(){
     if (s.testMix === 'M' || s.testMix === 'F' || s.testMix === 'mix') BRK_SET.testMix = s.testMix;
     var tn = parseInt(s.testN, 10);
     if (isFinite(tn) && tn >= 4 && tn <= 80) BRK_SET.testN = tn;   /* v57 — 마지막에 고른 테스트 인원 */
-    if (s.games && typeof s.games === 'object'){
-      var g = {};
-      BRK_MODES.forEach(function(k){
-        var v = parseInt(s.games[k], 10);
-        g[k] = isFinite(v) ? clamp(v, 0, 10) : 2;
+    /* v68 — 단계 목록 [{ mode:'same', games:2 }, …]. 옛 저장값(s.order + s.games)도 옮겨 읽는다. */
+    var steps = [];
+    if (Array.isArray(s.steps) && s.steps.length){
+      s.steps.forEach(function(x){
+        if (!x || typeof x !== 'object') return;
+        if (BRK_STEP_MODES.indexOf(x.mode) < 0) return;          /* 섞어서는 뺀다 */
+        var v = parseInt(x.games, 10);
+        steps.push({ mode: x.mode, games: clamp(isFinite(v) ? v : 2, 0, 10) });
       });
-      BRK_SET.games = g;
+    } else if (s.order && s.order.length){
+      /* v67 이하 저장값: order(모드 순서) + games(모드별 게임 수) → 단계 목록 */
+      s.order.forEach(function(k){
+        if (BRK_STEP_MODES.indexOf(k) < 0) return;              /* 섞어서는 뺀다 */
+        var v = s.games && typeof s.games === 'object' ? parseInt(s.games[k], 10) : 2;
+        steps.push({ mode: k, games: clamp(isFinite(v) ? v : 2, 0, 10) });
+      });
     }
-    if (s.order && s.order.length){
-      var ord = [];
-      s.order.forEach(function(k){ if (BRK_MODE_INFO[k] && ord.indexOf(k) < 0) ord.push(k); });
-      BRK_MODES.forEach(function(k){ if (ord.indexOf(k) < 0) ord.push(k); });
-      BRK_SET.order = ord;
-    }
+    if (steps.length) BRK_SET.steps = steps.slice(0, BRK_STEP_MAX);
   } catch(e){}
 }
 function brkSetSave(){
   try {
     localStorage.setItem(BRK_LS, JSON.stringify({
-      order: BRK_SET.order, games: BRK_SET.games, testMix: BRK_SET.testMix, testN: BRK_SET.testN
+      steps: BRK_SET.steps, testMix: BRK_SET.testMix, testN: BRK_SET.testN
     }));
   } catch(e){}
 }
@@ -3558,33 +3612,50 @@ function openTestPlayers(){
   });
 }
 
-/* ------------------------------ 통합 자동 매칭 모달 (v45) ------------------------------
-   동일급수 · 혼복 · 섞어서 — 모드별 게임 수와 진행 순서를 정해 한 번에 대진표를 짠다.
-   순서·게임 수는 이 기기에 저장(BRK_SET)되고 다음에 열어도 그대로다. */
-function brkModeRow(key, i, n){
-  var info = BRK_MODE_INFO[key];
-  var g = BRK_SET.games[key];
-  return '<div class="brkmrow' + (g ? '' : ' off') + '" data-key="' + key + '">' +
+/* ------------------------------ 통합 자동 매칭 모달 (v45 → v68) ------------------------------
+   v68 — 동일급수 · 혼복 두 모드를 '단계(steps)'로 쌓아 순서대로 대진표를 짠다.
+   같은 모드를 여러 단계로 넣어 '동일급수 → 혼복 → 동일급수'처럼 이어 붙일 수 있다(최대 6단계).
+   단계마다 ↑ ↓ 순서 · − + 게임 수 · × 삭제. 단계 목록은 이 기기에 저장(BRK_SET.steps). */
+function brkStepRow(st, i, n){
+  var mk = st.mode, info = BRK_MODE_INFO[mk], g = st.games;
+  var tag = (i + 1) + '단계 ' + info.name;
+  return '<div class="brkmrow' + (g ? '' : ' off') + '" data-i="' + i + '">' +
     '<span class="brkmn">' + (i + 1) + '</span>' +
     '<span class="brkmname"><b>' + info.name + '</b><small>' + info.sub + '</small></span>' +
     '<span class="brkord">' +
-      '<button type="button" data-act="up" aria-label="' + info.name + ' 위로"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
-      '<button type="button" data-act="down" aria-label="' + info.name + ' 아래로"' + (i >= n - 1 ? ' disabled' : '') + '>↓</button>' +
+      '<button type="button" data-act="up" aria-label="' + tag + ' 위로"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+      '<button type="button" data-act="down" aria-label="' + tag + ' 아래로"' + (i >= n - 1 ? ' disabled' : '') + '>↓</button>' +
     '</span>' +
     '<span class="brkstep">' +
-      '<button type="button" data-act="dec" aria-label="' + info.name + ' 게임 수 줄이기">−</button>' +
-      '<input type="number" min="0" max="10" step="1" inputmode="numeric" data-key="' + key + '" value="' + g + '" aria-label="' + info.name + ' 게임 수">' +
-      '<button type="button" data-act="inc" aria-label="' + info.name + ' 게임 수 늘리기">+</button>' +
+      '<button type="button" data-act="dec" aria-label="' + tag + ' 게임 수 줄이기">−</button>' +
+      '<input type="number" min="0" max="10" step="1" inputmode="numeric" data-i="' + i + '" value="' + g + '" aria-label="' + tag + ' 게임 수">' +
+      '<button type="button" data-act="inc" aria-label="' + tag + ' 게임 수 늘리기">+</button>' +
     '</span>' +
     '<span class="brkunit">게임</span>' +
+    '<button type="button" class="brkdel" data-act="del" aria-label="' + tag + ' 단계 삭제"' + (n <= 1 ? ' disabled' : '') + '>×</button>' +
   '</div>';
 }
-function brkModeRows(){
-  return BRK_SET.order.map(function(key, i){ return brkModeRow(key, i, BRK_SET.order.length); }).join('');
+function brkStepRows(){
+  var st = BRK_SET.steps, n = st.length;
+  return st.map(function(s, i){ return brkStepRow(s, i, n); }).join('');
 }
-/* 지금 설정(순서·게임 수)으로 몇 경기·몇 타임·인당 몇 게임이 되는지 미리 계산 */
+/* 단계 목록 아래 — 한 번에 한 단계씩 넣는 버튼 */
+function brkAddStepsHTML(){
+  var full = BRK_SET.steps.length >= BRK_STEP_MAX;
+  return '<div class="brkadd" id="brkAddSteps">' +
+    BRK_STEP_MODES.map(function(mk){
+      var info = BRK_MODE_INFO[mk];
+      return '<button type="button" class="brkaddb" data-add="' + mk + '"' + (full ? ' disabled' : '') + '>+ ' + info.name + ' 추가</button>';
+    }).join('') +
+    '<span class="brkaddh">' + (full
+      ? '단계는 최대 ' + BRK_STEP_MAX + '개까지 넣을 수 있어요.'
+      : '한 단계 더 넣어 ‘남복/여복 → 혼복 → 남복/여복’처럼 이어 붙일 수 있어요 (최대 ' + BRK_STEP_MAX + '단계).') +
+    '</span>' +
+  '</div>';
+}
+/* 지금 설정(단계 순서·게임 수)으로 몇 경기·몇 타임·인당 몇 게임이 되는지 미리 계산 */
 function brkSeqPreview(nM, nF, C){
-  var sp = brkSeqPlan(nM, nF, BRK_SET.order, BRK_SET.games);
+  var sp = brkSeqPlan(nM, nF, BRK_SET.steps);
   var tot = 0, minG = 0;
   sp.phases.forEach(function(ph){ tot += ph.mm + ph.ff + ph.x; minG += ph.G; });
   var times = tot ? brkSeqTimes(sp.phases, C, nM, nF).length : 0;
@@ -3599,9 +3670,10 @@ function openBracketModal(){
       '<div class="brkinfo" id="brkInfo"></div>' +
       '<button class="btn" id="brkTest" type="button" title="실제 정기모임 참석자 이름으로 채워 대진표를 시험합니다">🧪 테스트 인원</button>' +
     '</div>' +
-    '<div class="brkordh"><b>진행 순서 · 모드별 게임 수</b>' +
-      '<small>↑ ↓ 로 순서를 바꾸고, − + 로 게임 수를 정해요 (기본 각 2게임 · 0이면 그 모드는 빼요)</small></div>' +
+    '<div class="brkordh"><b>진행 순서 · 단계별 게임 수</b>' +
+      '<small>↑ ↓ 로 순서를 바꾸고, − + 로 게임 수를 정해요 (기본 각 2게임 · 0이면 그 단계는 빼요 · 최대 ' + BRK_STEP_MAX + '단계)</small></div>' +
     '<div id="brkModeList"></div>' +
+    '<div id="brkAddWrap"></div>' +
     '<div class="brkplan" id="brkPlanNote"></div>' +
     '<div class="brkacts" id="brkActs">' +
       '<button class="btn primary" id="brkMake" type="button">대진표 만들기</button>' +
@@ -3615,7 +3687,7 @@ function openBracketModal(){
 
   var m = openModal({
     title: '🤖 자동 매칭 대진표',
-    sub: '동일급수 · 혼복 · 섞어서를 고른 순서대로 이어 붙여, 코트를 비우지 않고 꽉 채워 짭니다.',
+    sub: '남복/여복 · 혼복을 고른 순서대로 이어 붙여, 코트를 비우지 않고 꽉 채워 짭니다. 같은 모드를 여러 단계로 넣어도 돼요.',
     body: body,
     actions: [{ label:'닫기', kind:'ghost' }]
   });
@@ -3626,39 +3698,55 @@ function openBracketModal(){
   var statBox = $('#brkStat', body);
   var note = $('#brkNote', body);
   var listBox = $('#brkModeList', body);
+  var addWrap = $('#brkAddWrap', body);
 
-  function paintRows(){ listBox.innerHTML = brkModeRows(); }
+  function paintRows(){ listBox.innerHTML = brkStepRows(); addWrap.innerHTML = brkAddStepsHTML(); }
   paintRows();
 
   listBox.addEventListener('click', function(e){
     var b = e.target.closest ? e.target.closest('button[data-act]') : null;
-    if (!b) return;
+    if (!b || b.disabled) return;
     var row = b.closest('.brkmrow');
     if (!row) return;
-    var key = row.getAttribute('data-key');
+    var i = parseInt(row.getAttribute('data-i'), 10);
+    var st = BRK_SET.steps;
+    if (!(i >= 0 && i < st.length)) return;
     var act = b.getAttribute('data-act');
-    var i = BRK_SET.order.indexOf(key);
     if (act === 'up' && i > 0){
-      BRK_SET.order.splice(i, 1); BRK_SET.order.splice(i - 1, 0, key);
-    } else if (act === 'down' && i >= 0 && i < BRK_SET.order.length - 1){
-      BRK_SET.order.splice(i, 1); BRK_SET.order.splice(i + 1, 0, key);
+      var x = st.splice(i, 1)[0]; st.splice(i - 1, 0, x);
+    } else if (act === 'down' && i < st.length - 1){
+      var y = st.splice(i, 1)[0]; st.splice(i + 1, 0, y);
     } else if (act === 'inc'){
-      BRK_SET.games[key] = clamp((BRK_SET.games[key] || 0) + 1, 0, 10);
+      st[i].games = clamp((st[i].games || 0) + 1, 0, 10);
     } else if (act === 'dec'){
-      BRK_SET.games[key] = clamp((BRK_SET.games[key] || 0) - 1, 0, 10);
+      st[i].games = clamp((st[i].games || 0) - 1, 0, 10);
+    } else if (act === 'del'){
+      if (st.length <= 1) return;                /* 1단계만 남으면 지울 수 없다 */
+      st.splice(i, 1);
     } else return;
     brkSetSave(); paintRows(); planNote();
   });
+  addWrap.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('button[data-add]') : null;
+    if (!b || b.disabled) return;
+    if (BRK_SET.steps.length >= BRK_STEP_MAX) return;
+    var mk = b.getAttribute('data-add');
+    if (BRK_STEP_MODES.indexOf(mk) < 0) return;
+    BRK_SET.steps.push({ mode: mk, games: 2 });
+    brkSetSave(); paintRows(); planNote();
+  });
   listBox.addEventListener('input', function(e){
-    var inp = e.target.closest ? e.target.closest('input[data-key]') : null;
+    var inp = e.target.closest ? e.target.closest('input[data-i]') : null;
     if (!inp) return;
-    var key = inp.getAttribute('data-key');
+    var i = parseInt(inp.getAttribute('data-i'), 10);
+    var st = BRK_SET.steps;
+    if (!(i >= 0 && i < st.length)) return;
     var v = parseInt(inp.value, 10);
     if (!isFinite(v)) return;
-    BRK_SET.games[key] = clamp(v, 0, 10);
+    st[i].games = clamp(v, 0, 10);
     brkSetSave();
     var row = inp.closest('.brkmrow');
-    if (row) row.classList.toggle('off', !BRK_SET.games[key]);
+    if (row) row.classList.toggle('off', !st[i].games);
     planNote();
   });
 
@@ -3698,14 +3786,14 @@ function openBracketModal(){
     }
     var pv = brkSeqPreview(men, women, state.courtCount || 4);
     if (!pv.phases.length){
-      box.innerHTML = '<span class="warnline">지금 인원으로는 짤 수 있는 모드가 없어요 — 게임 수를 올리거나 인원을 늘려 주세요.</span>' +
+      box.innerHTML = '<span class="warnline">지금 인원으로는 짤 수 있는 단계가 없어요 — 게임 수를 올리거나 인원을 늘려 주세요.</span>' +
         (pv.notes.length ? '<br><span class="warnline">' + esc(pv.notes.join(' · ')) + '</span>' : '');
       return;
     }
     var seq = pv.phases.map(function(ph){
       var n = ph.mm + ph.ff + ph.x;
       var what = ph.key === 'mixed' ? ('혼복 ' + ph.x) : ('남복 ' + ph.mm + ' · 여복 ' + ph.ff);
-      return '<b>' + BRK_MODE_INFO[ph.key].name + ' ' + n + '경기</b> <small>(' + what + ' · 인당 ' + ph.G + '게임 이상)</small>';
+      return '<b>' + (ph.no || 1) + '. ' + BRK_MODE_INFO[ph.key].name + ' ' + n + '경기</b> <small>(' + what + ' · 인당 ' + ph.G + '게임 이상)</small>';
     }).join(' → ');
     var avg = Math.round(pv.total * 4 / Math.max(1, pool.length) * 10) / 10;
     box.innerHTML = seq +
@@ -3720,11 +3808,11 @@ function openBracketModal(){
     out.push('<span class="' + (st.gMin === st.gMax ? 'k' : '') + '">인당 <b>' +
       (st.gMin === st.gMax ? st.gMax : st.gMin + '~' + st.gMax) + '</b>게임</span>');
     (c.phases || []).forEach(function(ph){
-      var md = (st.modes || []).filter(function(x){ return x.key === ph.key; })[0];
+      var md = (st.modes || []).filter(function(x){ return (x.pid || x.key) === (ph.pid || ph.key); })[0];
       var mc = md ? md.matches : (ph.mm + ph.ff + ph.x);
       var mn = md ? md.min : 0, mx = md ? md.max : 0;
       var miss = mn < ph.G;
-      out.push('<span class="' + (miss ? 'bad' : 'k') + '">' + BRK_MODE_INFO[ph.key].name + ' <b>' + mc + '</b>경기 · 인당 ' +
+      out.push('<span class="' + (miss ? 'bad' : 'k') + '">' + (ph.no ? ph.no + '. ' : '') + BRK_MODE_INFO[ph.key].name + ' <b>' + mc + '</b>경기 · 인당 ' +
         (mn === mx ? mn : mn + '~' + mx) + (miss ? ' (설정 ' + ph.G + ' 미달)' : '') + '</span>');
     });
     out.push('<span class="' + (st.consec ? (st.consec <= st.consecMin ? 'k' : 'bad') : 'k') + '">연속 출전 <b>' + st.consec + '</b>건' +
@@ -3735,6 +3823,8 @@ function openBracketModal(){
     out.push('<span class="' + (st.oppMax > 2 ? 'bad' : 'k') + '">상대 최다 <b>' + st.oppMax + '회</b></span>');
     out.push('<span>남복 ' + st.types.M + ' · 여복 ' + st.types.F + ' · 혼복 ' + st.types.X + '</span>');
     out.push('<span>팀 전력차 <b>' + st.teamDiff.toFixed(2) + '</b>급</span>');
+    /* v68 — 2급수↓ 내려 뛰는 자리는 올해 누적이 적은 선수부터 배정한다 */
+    if (st.down2) out.push('<span title="올해 누적 2급수↓가 적은 선수부터 내려 뛰게 배정">2급수↓ 배정 <b>' + st.down2 + '</b>건</span>');
     return out.join('');
   }
 
@@ -3781,7 +3871,7 @@ function openBracketModal(){
 
   function run(){
     var pool = info();
-    BRK_MODES.forEach(function(k){ BRK_SET.games[k] = clamp(parseInt(BRK_SET.games[k], 10) || 0, 0, 10); });
+    BRK_SET.steps.forEach(function(s){ s.games = clamp(parseInt(s.games, 10) || 0, 0, 10); });
     brkSetSave();
     planNote();
     if (pool.length < 4){
@@ -3792,7 +3882,7 @@ function openBracketModal(){
       return;
     }
     var t0 = now();
-    cur = brkBuildSeq(pool, { order: BRK_SET.order, games: BRK_SET.games, courts: state.courtCount });
+    cur = brkBuildSeq(pool, { steps: brkStepsCopy(BRK_SET.steps), courts: state.courtCount });
     cur.pool = pool.length;
     var ms = now() - t0;
     if (!cur.slots.length || !cur.stats.total){
@@ -3817,7 +3907,7 @@ function openBracketModal(){
     var st = cur.stats, parts = [];
     var nF2 = pool.filter(function(p){ return p.gender === 'F'; }).length;
     var seqTxt = (cur.phases || []).map(function(ph){
-      return BRK_MODE_INFO[ph.key].name + ' <b>' + (ph.mm + ph.ff + ph.x) + '경기</b>';
+      return (ph.no ? ph.no + '. ' : '') + BRK_MODE_INFO[ph.key].name + ' <b>' + (ph.mm + ph.ff + ph.x) + '경기</b>';
     }).join(' → ');
     if (seqTxt) parts.push(seqTxt);
     parts.push('코트를 비우지 않고 <b>' + st.slots + '타임</b>에 꽉 채웠어요' + (st.empty ? ' (빈 코트 ' + st.empty + '칸)' : ''));
@@ -3844,6 +3934,7 @@ function openBracketModal(){
         parts.push('<b>연속 출전 ' + st.consec + '건</b> — 인원(' + cur.pool + '명)에 비해 코트가 많아 생긴 최소한이에요. 코트를 줄이거나 인원을 늘리면 0건이 됩니다');
       }
     }
+    if (st.down2) parts.push('2급수↓ 내려 뛰는 경기 <b>' + st.down2 + '건</b>은 <b>올해 누적 적은 선수부터</b> 배정했어요');
     parts.push('계산 ' + ms + 'ms');
     note.innerHTML = parts.join(' · ') + '.' +
       (cur.notes && cur.notes.length ? '<br><span class="warnline">' + esc(cur.notes.join(' · ')) + '</span>' : '') +
@@ -4504,7 +4595,64 @@ function brkMarkPairs(pairs, mate){
   for (var i=0;i<pairs.length;i++) mate[brkPairKey(pairs[i][0].p.id, pairs[i][1].p.id)] = 1;
 }
 
-/* 한 경기의 지역 비용 — 두 팀 전력·팀 안 급수·강도 기울기 */
+/* ================================================================
+   v68 — 2급수↓ 누적 기록을 본 대진표 배정에 반영 ("안 내려 뛴 사람 우선 배정")
+   ------------------------------------------------------------------
+   · 올해 1년 누적 2급수↓ 횟수(rewardTotals, 지난 모임 base + 지금 모임 cur)를
+     대진표 엔진이 볼 수 있게 BRK_D2(pid → 횟수)에 담는다.
+   · 경기 한 판에서 '함께 뛴 다른 3명 중 2명 이상이 2급수 이상 아래이거나
+     평균 2.0급수 이상 아래'인 선수(isDown2Match와 같은 기준)가 나오면,
+     그 경기의 비용에 '그 선수의 누적 2급수↓ 횟수'를 얹는다.
+       → 내려 뛰는 자리가 꼭 필요한 자리라면 누적 0회(안 내려 뛴) 선수가 먼저 가고,
+         누적이 많은 선수는 그 경기에서 빠질 수 있게 맞바꿔 가며 아낸다.
+   · 대타 우선순위(subPool·subCandidateRows)는 그대로 '누적 보상 필요량 큰 순'이다.
+   ================================================================ */
+var BRK_D2 = {};                          /* 선수 id → 올해 누적 2급수↓ 횟수 (대진표 엔진 작업용) */
+var BRK_D2_W_BASE = 4;                    /* 내려 뛴 경기 1건에 대한 기본 비용(굳이 필요 없는 2급수↓ 경기를 피하는 쪽) */
+var BRK_D2_W_COUNT = 12;                  /* 누적 1회마다 추가 — 누적이 적을수록 내려 뛰는 자리가 싸다 */
+function brkD2Load(players){
+  BRK_D2 = {};
+  var totals = {};
+  try { totals = rewardTotals() || {}; } catch(e){ totals = {}; }
+  (players || []).forEach(function(p){
+    var k = '';
+    try { k = rewardKey(p); } catch(e){ k = ''; }
+    var t = (k && totals[k]) ? totals[k] : null;
+    BRK_D2[p.id] = t ? Math.max(0, parseInt(t.down, 10) || 0) : 0;
+  });
+}
+function brkD2Of(p){ return (p && BRK_D2[p.id]) || 0; }
+/* 이 경기에서 2급수↓로 내려 뛰는 선수(q) 목록 — isDown2Match와 같은 급수 서열 기준 */
+function brkDown2Who(m){
+  if (!m || !m.teamA || !m.teamB) return [];
+  var four = [m.teamA[0], m.teamA[1], m.teamB[0], m.teamB[1]], out = [], i, j;
+  for (i=0;i<4;i++){
+    var q = four[i];
+    if (!q || !q.p) continue;
+    var me = levelRank(q.p);
+    if (me < 0) continue;
+    var diffs = [];
+    for (j=0;j<4;j++){
+      if (j === i || !four[j] || !four[j].p) continue;
+      var r = levelRank(four[j].p);
+      if (r >= 0) diffs.push(r - me);
+    }
+    if (!diffs.length) continue;
+    var two = 0, sum = 0;
+    for (j=0;j<diffs.length;j++){ if (diffs[j] >= 2) two++; sum += diffs[j]; }
+    if (two >= 2 || sum / diffs.length >= 2.0) out.push(q);
+  }
+  return out;
+}
+function brkDown2Cost(teamA, teamB){
+  var who = brkDown2Who({ teamA: teamA, teamB: teamB });
+  if (!who.length) return 0;
+  var c = 0;
+  for (var i=0;i<who.length;i++) c += BRK_D2_W_BASE + BRK_D2_W_COUNT * brkD2Of(who[i].p);
+  return c;
+}
+
+/* 한 경기의 지역 비용 — 두 팀 전력·팀 안 급수·강도 기울기 (+ v68 2급수↓ 우선배정) */
 function brkMatchLocal(A, B, mode){
   var sa = lvl(A[0].p) + lvl(A[1].p), sb = lvl(B[0].p) + lvl(B[1].p);
   var c = Math.abs(sa - sb) * 6;
@@ -4515,6 +4663,7 @@ function brkMatchLocal(A, B, mode){
     c += (dA + dB) * 1.6;                     /* 실력별은 비슷한 급수끼리 */
     c += (brkDesire(A, B) + brkDesire(B, A)) * 0.5;
   }
+  c += brkDown2Cost(A, B);                    /* v68 — 내려 뛸 자리는 올해 누적 적은 선수부터 */
   return c;
 }
 /* 빡겜은 자기보다 센 상대 / 즐겜은 편한 상대 쪽으로 */
@@ -4868,8 +5017,9 @@ function brkSwapPlayers(st, m1, s1, i1, m2, s2, i2, T){
   var a = T1[i1], b = T2[i2];
   if (!a || !b) return null;
   if (a.p.gender !== b.p.gender) return null;
-  /* 3모드 대진표에서는 같은 모드 안에서만 맞바꾼다 — 모드별 게임 수·최소 보장이 흔들리지 않게 */
-  if (BRK_LOCK_MODE && m1.mode !== m2.mode) return null;
+  /* 단계 대진표에서는 같은 단계 안에서만 맞바꾼다 — 단계별 게임 수·최소 보장이 흔들리지 않게
+     (v68 — 같은 모드가 여러 단계여도 pid로 구분한다) */
+  if (BRK_LOCK_MODE && (m1.pid || m1.mode) !== (m2.pid || m2.mode)) return null;
   if (m1.t !== m2.t){
     if (st.play[b.p.id] && st.play[b.p.id][m1.t]) return null;
     if (st.play[a.p.id] && st.play[a.p.id][m2.t]) return null;
@@ -5084,7 +5234,7 @@ function brkMateFix(st, flat, T, mateBad0, deadline){
 /* 같은 타임의 같은 종류 두 경기를 8명으로 다시 나눠 본다 */
 function brkBigSwap(st, m1, m2, T, mode, mateBad0, tries){
   if (m1.t !== m2.t || m1.gender !== m2.gender) return false;
-  if (BRK_LOCK_MODE && m1.mode !== m2.mode) return false;
+  if (BRK_LOCK_MODE && (m1.pid || m1.mode) !== (m2.pid || m2.mode)) return false;
   var pool = m1.teamA.concat(m1.teamB, m2.teamA, m2.teamB);
   var isX = m1.gender === 'X';
   var men = pool.filter(function(x){ return x.p.gender === 'M'; });
@@ -5308,6 +5458,7 @@ function brkSeatConsec(seats, T){
 }
 function brkBuild(players, cfg){
   var t0 = now();
+  brkD2Load(players);
   var G = clamp(parseInt(cfg.games, 10) || 7, 3, 12);
   var C = clamp(parseInt(cfg.courts, 10) || 4, 1, 12);
   var pct = clamp(cfg.mixPct || 0, 0, 100);
@@ -5414,18 +5565,21 @@ function brkBuild(players, cfg){
 }
 
 /* =====================================================================
-   대진표 엔진 (v45) — 3모드 조합(동일급수 · 혼복 · 섞어서)
+   대진표 엔진 (v45 → v68 단계 목록) — 동일급수 · 혼복 (같은 모드 여러 단계 가능)
    ---------------------------------------------------------------------
-   · 모드마다 '모든 참가자가 G게임 이상' 되는 최소 경기 수를 먼저 정한다.
-       동일급수·섞어서 — 남복 ceil(남/4×G) · 여복 ceil(여/4×G)   (4명 단위 올림)
+   · 단계마다 '모든 참가자가 G게임 이상' 되는 최소 경기 수를 먼저 정한다.
+       동일급수        — 남복 ceil(남/4×G) · 여복 ceil(여/4×G)   (4명 단위 올림)
        혼복           — 혼복 ceil(max(남,여)/2×G)경기           (한 경기마다 남2·여2)
-   · 고른 순서대로 경기를 이어 붙여 타임에 채운다 — 모드가 바뀌는 타임은 두 모드가 섞인다.
-   · 좌석은 모드별로 배정하되, 앞 모드에서 여분을 받아 더 많이 뛴 선수는 다음 모드에서
+       (옛 섞어서 mixhi는 동일급수와 같은 식 — 엔진 호환용)
+   · 고른 순서대로 경기를 이어 붙여 타임에 채운다 — 단계가 바뀌는 타임은 두 모드가 섞인다.
+   · 좌석은 단계별로 배정하되, 앞 단계에서 여분을 받아 더 많이 뛴 선수는 다음 단계에서
      여분(+1) 좌석을 양보한다(누적 게임 수 보정).
-   · 같은 파트너 금지 · 상대 재회 최소화 · 연속 출전 금지는 3모드 전체에 걸쳐 지킨다.
-   · 지역 탐색은 같은 모드 안에서만 맞바꾼다 — 모드별 게임 수와 최소 보장이 흔들리지 않게.
+   · 같은 파트너 금지 · 상대 재회 최소화 · 연속 출전 금지는 모든 단계에 걸쳐 지킨다.
+   · 지역 탐색은 같은 단계(pid) 안에서만 맞바꾼다 — 단계별 게임 수와 최소 보장이 흔들리지 않게.
+   · v68 — 2급수↓ 내려 뛰는 경기의 비용에 올해 누적 2급수↓ 횟수(rewardTotals)를 얹어
+     누적 적은 선수가 먼저, 누적 많은 선수는 되도록 안 내려 뛰게 배정한다.
    ===================================================================== */
-var BRK_LOCK_MODE = false;        /* true면 같은 모드 안에서만 선수를 맞바꾼다 */
+var BRK_LOCK_MODE = false;        /* true면 같은 단계(pid) 안에서만 선수를 맞바꾼다 */
 
 /* 모드 하나의 경기 계획 — 구조적으로 못 짜면 skip 사유를 돌려준다 */
 function brkModePlan(key, nM, nF, G){
@@ -5445,16 +5599,29 @@ function brkModePlan(key, nM, nF, G){
   if (!mm && !ff) return { skip: bits.join(' · ') || '인원이 모자라 ' + nm + '를 뺐어요' };
   return { key:key, G:G, mm:mm, ff:ff, x:0, mSeats:4*mm, fSeats:4*ff, note: bits.join(' · ') };
 }
-/* 진행 순서대로 모드별 계획을 모은다 */
-function brkSeqPlan(nM, nF, order, games){
+/* 진행 순서대로 단계별 계획을 모은다 (v68)
+   steps: [{ mode:'same', games:2 }, { mode:'mixed', games:2 }, …] — 같은 모드가 여러 단계여도
+   각각 pid(p0·p1·p2…)를 달아 서로 다른 단계로 센다.
+   옛 호출(brkSeqPlan(nM, nF, ['same','mixed'], { same:2, mixed:2 }))도 그대로 받는다. */
+function brkSeqPlan(nM, nF, steps, games){
   var phases = [], notes = [];
-  var ord = (order && order.length ? order : BRK_MODES);
-  ord.forEach(function(key){
+  var list = [];
+  if (steps && steps.length){
+    steps.forEach(function(st){
+      if (typeof st === 'string') list.push({ mode: st, games: (games || {})[st] });
+      else if (st && st.mode) list.push({ mode: st.mode, games: st.games });
+    });
+  }
+  if (!list.length) list = brkStepDefault();
+  list.forEach(function(st){
+    var key = st.mode;
     if (!BRK_MODE_INFO[key]) return;
-    var ph = brkModePlan(key, nM, nF, (games || {})[key]);
+    var ph = brkModePlan(key, nM, nF, st.games);
     if (ph.skip){ if (notes.indexOf(ph.skip) < 0) notes.push(ph.skip); return; }
-    if (!ph.key) return;                       /* 게임 수 0 — 빼는 모드 */
+    if (!ph.key) return;                       /* 게임 수 0 — 빼는 단계 */
     if (ph.note && notes.indexOf(ph.note) < 0) notes.push(ph.note);
+    ph.pid = 'p' + phases.length;              /* 같은 모드라도 단계마다 다른 pid */
+    ph.no = phases.length + 1;                 /* 대진표 표·안내의 단계 번호(1부터) */
     phases.push(ph);
   });
   return { phases: phases, notes: notes };
@@ -5463,8 +5630,9 @@ function brkSeqPlan(nM, nF, order, games){
 function brkSeqTimes(phases, C, nM, nF){
   var seq = [];
   phases.forEach(function(ph){
+    var pid = ph.pid || ph.key;
     brkSmoothSeq({ M: ph.mm, F: ph.ff, X: ph.x }).forEach(function(k){
-      seq.push({ kind: k, mode: ph.key });
+      seq.push({ kind: k, mode: ph.key, pid: pid });
     });
   });
   var times = [], cur = [], m = 0, w = 0;
@@ -5509,16 +5677,16 @@ function brkSeqFix(times, nM, nF){
     }
     return c;
   }
-  /* 모드별로 종류를 섞어 가며 몇 번 시도하고, 가장 좋은 배치를 남긴다 */
+  /* 단계별로 종류를 섞어 가며 몇 번 시도하고, 가장 좋은 배치를 남긴다 (v68 — 같은 모드 여러 단계도 pid로 구분) */
   var best = null, bestCost = 1e18;
   var modes = [];
-  for (t=0;t<T;t++) if (modes.indexOf(times[t][0].mode) < 0) modes.push(times[t][0].mode);
+  for (t=0;t<T;t++){ var gk0 = times[t][0].pid || times[t][0].mode; if (modes.indexOf(gk0) < 0) modes.push(gk0); }
   for (var attempt=0; attempt<7; attempt++){
     if (attempt){
       modes.forEach(function(mk){
         var pos = [], kinds = [];
         for (var q=0;q<T;q++) for (var r=0;r<times[q].length;r++){
-          if (times[q][r].mode !== mk) continue;
+          if ((times[q][r].pid || times[q][r].mode) !== mk) continue;
           pos.push([q, r]); kinds.push(times[q][r].kind);
         }
         brkShuffle(kinds);
@@ -5534,7 +5702,7 @@ function brkSeqFix(times, nM, nF){
           for (var t2=0;t2<T && !moved;t2++){
             if (t2 === t) continue;
             for (j=0;j<times[t2].length && !moved;j++){
-              if (times[t][i].mode !== times[t2][j].mode) continue;
+              if ((times[t][i].pid || times[t][i].mode) !== (times[t2][j].pid || times[t2][j].mode)) continue;
               if (times[t][i].kind === times[t2][j].kind) continue;
               var a = times[t][i].kind, b = times[t2][j].kind;
               times[t][i].kind = b; times[t2][j].kind = a;
@@ -5554,7 +5722,7 @@ function brkSeqFix(times, nM, nF){
     if (cur < bestCost){
       bestCost = cur;
       best = [];
-      for (t=0;t<T;t++){ best.push(times[t].map(function(s){ return { kind:s.kind, mode:s.mode }; })); }
+      for (t=0;t<T;t++){ best.push(times[t].map(function(s){ return { kind:s.kind, mode:s.mode, pid:s.pid }; })); }
     }
     if (bestCost === 0) break;
   }
@@ -5876,7 +6044,7 @@ function brkPairBest(list, mate, budget){
   return { pairs: best || [], bad: best ? bestBad : 1e6 };
 }
 
-/* ------------------------------ 대진표 만들기 (3모드) ------------------------------ */
+/* ------------------------------ 대진표 만들기 (v68 — 단계 목록) ------------------------------ */
 function brkBuildSeq(players, cfg){
   BRK_LOCK_MODE = true;
   cfg = cfg || {};
@@ -5885,7 +6053,8 @@ function brkBuildSeq(players, cfg){
   var men = [], women = [], i, j, t;
   (players || []).forEach(function(p){ (p.gender === 'F' ? women : men).push(p); });
   var nM = men.length, nF = women.length;
-  var sp = brkSeqPlan(nM, nF, cfg.order, cfg.games);
+  brkD2Load(players);                       /* v68 — 올해 누적 2급수↓ 횟수를 대진표 비용에 싣는다 */
+  var sp = brkSeqPlan(nM, nF, cfg.steps || cfg.order, cfg.games);
   var phases = sp.phases;
   var res = { slots: [], stats: brkStats([], players, C, 'level'), cfg: cfg, phases: [], notes: sp.notes.slice(), plan: null };
 
@@ -5896,14 +6065,15 @@ function brkBuildSeq(players, cfg){
     var T = times.length;
     if (!T) return res;
 
-    /* 모드별 타임과 성별 좌석 수 */
+    /* 단계별 타임과 성별 좌석 수 — 같은 모드가 여러 단계여도 pid로 구분해 따로 센다 */
     phases.forEach(function(ph){
+      var ppk = ph.pid || ph.key;
       ph.times = []; ph.mNeed = {}; ph.fNeed = {};
       for (t=0;t<T;t++){
         var mm = 0, ff = 0, x = 0, mine = 0;
         var list = times[t];
         for (var z=0;z<list.length;z++){
-          if (list[z].mode !== ph.key) continue;
+          if ((list[z].pid || list[z].mode) !== ppk) continue;
           mine++;
           if (list[z].kind === 'M') mm++;
           else if (list[z].kind === 'F') ff++;
@@ -5968,6 +6138,8 @@ function brkBuildSeq(players, cfg){
           for (var q=0;q<ms.length;q++){
             ms[q].gender = gender;
             ms[q].mode = ph.key;
+            ms[q].pid = ph.pid;             /* v68 — 같은 모드 여러 단계 구분 */
+            ms[q].no = ph.no;
             ms[q].t = tt;
             got.push(ms[q]);
           }
@@ -5992,7 +6164,7 @@ function brkBuildSeq(players, cfg){
       return { slots: [], stats: brkStats([], players, C, 'level'), cfg: cfg, phases: phases, notes: sp.notes.slice(), plan: null };
     }
 
-    /* ⑤ 지역 탐색 — 같은 모드 안에서만 맞바꿔 모드별 게임 수를 지킨다 */
+    /* ⑤ 지역 탐색 — 같은 단계 안에서만 맞바꿔 단계별 게임 수를 지킨다 */
     brkOptimize(slots, T, C, 'level', t0 + BRK_BUDGET);
 
     /* ⑥ v65 — 코트 배정 순서: 한 타임 안의 경기 순서를 매 타임 랜덤으로 섞기(몽땅 몰리는 순서만 다시 뽑기) */
@@ -6002,7 +6174,7 @@ function brkBuildSeq(players, cfg){
     res.stats = brkStats(slots, players, C, 'level');
     res.T = T;
     res.phases = phases.map(function(ph){
-      return { key: ph.key, G: ph.G, mm: ph.mm, ff: ph.ff, x: ph.x,
+      return { pid: ph.pid, no: ph.no, key: ph.key, G: ph.G, mm: ph.mm, ff: ph.ff, x: ph.x,
                matches: ph.mm + ph.ff + ph.x, mSeats: ph.mSeats, fSeats: ph.fSeats };
     });
     return res;
@@ -6018,22 +6190,35 @@ function brkStats(slots, players, C, mode){
   var games = {}, partner = {}, opp = {}, levelSum = {}, levelN = {};
   var quad = {}, types = { M:0, F:0, X:0 };
   var total = 0, consec = 0, prev = {}, empty = 0, teamDiffSum = 0, mateDiffSum = 0;
-  var modeGames = {}, modeMatches = {};
+  var modeGames = {}, modeMatches = {}, modeKey = {}, modeOrder = [];
+  var down2 = 0, down2Names = {};
   slots.forEach(function(slot, si){
     var here = {};
     if (si < slots.length - 1) empty += Math.max(0, C - slot.length);
     slot.forEach(function(m){
       total++;
       types[m.gender] = (types[m.gender] || 0) + 1;
-      if (m.mode){ modeMatches[m.mode] = (modeMatches[m.mode] || 0) + 1; }
+      /* v68 — 같은 모드가 여러 단계여도 pid(없으면 mode)로 따로 센다 */
+      var mk = m.pid || m.mode;
+      if (mk){
+        if (!modeKey[mk]){ modeKey[mk] = m.mode || mk; modeOrder.push(mk); }
+        modeMatches[mk] = (modeMatches[mk] || 0) + 1;
+      }
+      /* v68 — 이 경기에서 2급수↓로 내려 뛰는 선수 */
+      var d2w = brkDown2Who(m);
+      for (var d2i=0; d2i<d2w.length; d2i++){
+        down2++;
+        var dn = d2w[d2i].p.name || d2w[d2i].p.id;
+        down2Names[dn] = (down2Names[dn] || 0) + 1;
+      }
       var A = m.teamA, B = m.teamB, i, j;
       for (var side=0; side<2; side++){
         var T1 = side ? B : A, T2 = side ? A : B;
         for (i=0;i<2;i++){
           var q = T1[i], o = T2;
           games[q.p.id] = (games[q.p.id] || 0) + 1;
-          if (m.mode){
-            var mg = modeGames[m.mode] || (modeGames[m.mode] = {});
+          if (mk){
+            var mg = modeGames[mk] || (modeGames[mk] = {});
             mg[q.p.id] = (mg[q.p.id] || 0) + 1;
           }
           levelSum[q.p.id] = (levelSum[q.p.id] || 0) + (lvl(o[0].p) + lvl(o[1].p)) / 2;
@@ -6087,15 +6272,15 @@ function brkStats(slots, players, C, mode){
     if (p.intensity === '빡겜'){ hardS += d; hardN++; } else { easyS += d; easyN++; }
   });
   var modes = [];
-  ['same', 'mixed', 'mixhi'].forEach(function(mk){
-    if (!modeMatches[mk]) return;
+  modeOrder.forEach(function(mk){
+    var mkKey = modeKey[mk] || mk;
     var mg2 = modeGames[mk] || {}, mn = 999, mx = 0;
     Object.keys(mg2).forEach(function(id){
       var c = mg2[id];
       if (c < mn) mn = c;
       if (c > mx) mx = c;
     });
-    modes.push({ key: mk, name: (BRK_MODE_INFO[mk] || {}).name || mk,
+    modes.push({ pid: mk, key: mkKey, name: (BRK_MODE_INFO[mkKey] || {}).name || mkKey,
                  matches: modeMatches[mk], min: mn === 999 ? 0 : mn, max: mx });
   });
   /* 인원·코트 구성상 어쩔 수 없이 생기는 최소값 — 이만큼은 생길 수밖에 없다.
@@ -6132,6 +6317,7 @@ function brkStats(slots, players, C, mode){
   }
   return {
     slots: slots.length, total: total, gMin: gMin, gMax: gMax, modes: modes,
+    down2: down2, down2By: down2Names,
     consecMin: consecMin, partnerMin: partnerMin,
     players: ids.length, types: types, consec: consec, empty: empty,
     partnerRep: partnerRep, oppRepPct: oppMeet ? Math.round(oppRep / oppMeet * 100) : 0,
@@ -8834,7 +9020,7 @@ function openHelp(){
       '<ul><li><b>[수동 투입]</b>: 대기열 카드의 <b>[투입]</b>을 눌러야 코트로 올라갑니다.</li>' +
       '<li><b>[자동 투입]</b>: 코트에서 <b>[종료]</b>를 누르면 <b>대기열 1순위가 그 자리로 즉시 입장</b>합니다. 자동 모드(자동 투입·대기열 넓게)에서는 카드의 <b>[투입]·[취소]</b>가 숨겨져 이름이 넓게 보입니다 — 손으로 넣거나 뺄 때만 수동 투입으로 바꾸세요.</li>' +
       '<li><b>혼복 / 상·하위</b>를 누르면 자동 매칭 한 팀이 대기열에 추가됩니다.</li>' +
-      '<li>위쪽 <b>🤖 자동매칭</b>을 누르면 <b>자동 매칭 대진표</b> 창이 열립니다 — <b>동일급수</b>·<b>혼복</b>·<b>섞어서</b> 세 모드의 게임 수(기본 각 2게임)와 <b>↑ ↓ 진행 순서</b>를 정하면, 모든 사람이 모드마다 그 게임 수 이상 뛰도록 코트를 비우지 않고 짜집니다. 앞 모드에서 더 많이 뛴 사람은 다음 모드에서 덜 뛰게 보정하고, 같은 파트너·연속 출전·같은 상대는 3모드 통틀어 피합니다. <b>📥 대진표 이미지 다운로드</b>로 단톡방 공지용 PNG(경기마다 모드 배지)를 받고, <b>🚀 대진표대로 대기열 등록</b>을 누르면 코트는 비워 둔 채 <b>🏸 준비 완료!</b> 창이 뜹니다 — <b>[▶ 경기 시작하기]</b>를 누르면 <b>1코트씩 차례대로</b> 입장 안내와 함께 올라갑니다.</li>' +
+      '<li>위쪽 <b>🤖 자동매칭</b>을 누르면 <b>자동 매칭 대진표</b> 창이 열립니다 — <b>남복/여복</b>·<b>혼복</b> 두 모드를 단계별로 쌓아 게임 수(기본 각 2게임)와 <b>↑ ↓ 순서</b>를 정하면(같은 모드를 여러 단계로 넣어 <b>남복/여복 → 혼복 → 남복/여복</b>처럼 이어 붙이기, 최대 6단계 · 아래 <b>+ 남복/여복 추가</b>·<b>+ 혼복 추가</b>·<b>×</b> 삭제), 모든 사람이 단계마다 그 게임 수 이상 뛰도록 코트를 비우지 않고 짜집니다. 앞 단계에서 더 많이 뛴 사람은 다음 단계에서 덜 뛰게 보정하고, 같은 파트너·연속 출전·같은 상대는 모든 단계에 걸쳐 피합니다. 2급수↓로 내려 뛰는 경기는 <b>올해 누적 2급수↓가 적은 선수부터</b> 배정합니다. <b>📥 대진표 이미지 다운로드</b>로 단톡방 공지용 PNG(경기마다 모드 배지)를 받고, <b>🚀 대진표대로 대기열 등록</b>을 누르면 코트는 비워 둔 채 <b>🏸 준비 완료!</b> 창이 뜹니다 — <b>[▶ 경기 시작하기]</b>를 누르면 <b>1코트씩 차례대로</b> 입장 안내와 함께 올라갑니다.</li>' +
       '<li>대기열 카드의 <b>↑</b>로 순서를 올리고, <b>취소</b>로 빼면 4명이 명단으로 돌아옵니다.</li></ul>' +
       '<b>④ 매칭 기본 원칙 (항상 적용)</b>' +
       '<ul><li>게임 수가 적은 사람 우선 · 직전 파트너/상대 중복 회피 · 방금 뛴 사람 연속 경기 방지.</li></ul>' +
@@ -9182,7 +9368,9 @@ boot();
 try {
   window.BRK = { build: brkBuildSeq, stats: brkStats, plan: brkSeqPlan, times: brkSeqTimes,
                  modePlan: brkModePlan, set: BRK_SET, modeInfo: BRK_MODE_INFO,
-                 rewards: rewardTotals, rewardState: function(){ return state && state.rewards; } };
+                 rewards: rewardTotals, rewardState: function(){ return state && state.rewards; },
+                 d2: function(){ return BRK_D2; }, down2Who: brkDown2Who, down2Cost: brkDown2Cost,
+                 steps: function(){ return BRK_SET.steps; } };
 } catch(e){}
 
 })();
