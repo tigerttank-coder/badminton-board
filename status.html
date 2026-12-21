@@ -757,7 +757,7 @@ function rosterFromCsv(text){
       name: name,
       gender: /여|여자|여성|^f$/i.test(g) ? 'F' : 'M',
       level: normLevel(level),
-      intensity: /즐|슬렁|가볍/.test(String(iInt>=0 ? cells[iInt] : '')) ? '즐겜' : '빡겜',
+      intensity: /즐|슬렁|가볍|재미|힐링|FUN/i.test(String(iInt>=0 ? cells[iInt] : '')) ? '힐링' : '불끈',   /* v70 — 강도 표기 통일 (옛 응답도 불끈/힐링으로) */
       dues: String(iDues>=0 ? cells[iDues] : '')
     };
     map[name + '|' + phone] = item;                // 같은 사람이 여러 번 내면 마지막 응답으로

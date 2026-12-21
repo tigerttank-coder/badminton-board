@@ -299,7 +299,7 @@ h1,h2,h3,p{margin:0}
 .subq .sqwhy{flex:1 0 100%; text-align:right; font-size:13px; font-weight:900; letter-spacing:-.3px;
   color:#92400e; line-height:1.35; white-space:normal; word-break:keep-all}
 .subq.on .sqwhy{color:#92400e}
-/* 🔥 빡겜 대타 후보 전체 명단은 v50에서 뺐다 — 필요하면 .biglist 선택 목록처럼 다시 넣을 수 있게 스타일만 남겨 둔다 */
+/* 🔥 불끈 대타 후보 전체 명단은 v50에서 뺐다 — 필요하면 .biglist 선택 목록처럼 다시 넣을 수 있게 스타일만 남겨 둔다 */
 .subcand{margin:0 0 12px; padding:9px 11px 10px; border-radius:12px; background:var(--panel2); border:1.5px solid var(--line)}
 .subcand .subch{display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; margin-bottom:7px;
   font-size:14.5px; font-weight:900; color:var(--ink); letter-spacing:-.4px}
@@ -1250,8 +1250,8 @@ table.brk td.bc.x{background:var(--purpleL)}
         </div>
         <div class="fgrp" data-filter="intensity"><span>강도</span>
           <button class="chip on" data-v="all">전체</button>
-          <button class="chip" data-v="빡겜" title="빡겜 — 설문의 불끈. 빈 자리 대타는 불끈 신청자를 우선해요">빡겜</button>
-          <button class="chip" data-v="즐겜">즐겜</button>
+          <button class="chip" data-v="불끈" title="불끈 — 빈 자리 대타는 불끈 신청자를 우선해요">불끈</button>
+          <button class="chip" data-v="힐링" title="힐링 — 편하게 즐기고 싶은 친구">힐링</button>
         </div>
       </div>
     </div>
@@ -1490,7 +1490,7 @@ function makePlayer(o){
     phone4: normPhone4(o && o.phone4),
     gender: o.gender === 'F' ? 'F' : 'M',
     level: normLevel(o && o.level),
-    intensity: o.intensity === '즐겜' ? '즐겜' : '빡겜',
+    intensity: normIntensity(o && o.intensity),   /* v70 — '불끈' / '힐링' (옛 저장값도 변환) */
     games: o.games || 0,
     subCount: parseInt(o && o.subCount, 10) || 0,   // 오늘 대타로 들어간 횟수 (골고루 돌아가게 하는 기준)
     status: 'idle',
@@ -1507,18 +1507,18 @@ function sampleState(){
   var t = now();
   var raw = [
     // 이름, 성별, 급수, 강도, 누적게임
-    ['김도현','M','B','빡겜',3], ['서예린','F','B','빡겜',2],
-    ['박준영','M','A','빡겜',4], ['이수민','F','C','즐겜',1],
-    ['이강민','M','C','즐겜',2], ['정우성','M','B','빡겜',3],
-    ['최민석','M','D','즐겜',1], ['한상우','M','C','빡겜',2],
-    ['김나연','F','C','즐겜',3], ['박지혜','F','D','즐겜',1],
-    ['오하영','F','B','빡겜',2], ['최유진','F','C','빡겜',3],
-    ['정다은','F','D','즐겜',0], ['한소미','F','E','즐겜',1],
-    ['강미래','F','C','빡겜',2], ['윤서아','F','B','즐겜',3],
-    ['오세훈','M','C','즐겜',0], ['윤태호','M','B','빡겜',2],
-    ['서동현','M','D','즐겜',1], ['장민재','M','A','빡겜',3],
-    ['임재현','M','C','빡겜',0], ['강태윤','M','E','즐겜',1],
-    ['조은비','F','D','빡겜',0], ['신하늘','F','C','즐겜',2]
+    ['김도현','M','B','불끈',3], ['서예린','F','B','불끈',2],
+    ['박준영','M','A','불끈',4], ['이수민','F','C','힐링',1],
+    ['이강민','M','C','힐링',2], ['정우성','M','B','불끈',3],
+    ['최민석','M','D','힐링',1], ['한상우','M','C','불끈',2],
+    ['김나연','F','C','힐링',3], ['박지혜','F','D','힐링',1],
+    ['오하영','F','B','불끈',2], ['최유진','F','C','불끈',3],
+    ['정다은','F','D','힐링',0], ['한소미','F','E','힐링',1],
+    ['강미래','F','C','불끈',2], ['윤서아','F','B','힐링',3],
+    ['오세훈','M','C','힐링',0], ['윤태호','M','B','불끈',2],
+    ['서동현','M','D','힐링',1], ['장민재','M','A','불끈',3],
+    ['임재현','M','C','불끈',0], ['강태윤','M','E','힐링',1],
+    ['조은비','F','D','불끈',0], ['신하늘','F','C','힐링',2]
   ];
   var players = raw.map(function(r, i){
     var sp = makePlayer({
@@ -1895,10 +1895,11 @@ function normalize(s){
   s.ui.gender = s.ui.gender || 'all';
   s.ui.level = s.ui.level || 'all';
   s.ui.intensity = s.ui.intensity || 'all';
+  if (s.ui.intensity !== 'all') s.ui.intensity = normIntensity(s.ui.intensity);   /* v70 — 옛 필터값도 불끈/힐링으로 */
   s.players = s.players.map(function(p){
     p.gender = p.gender === 'F' ? 'F' : 'M';
     p.level = normLevel(p.level);
-    p.intensity = p.intensity === '즐겜' ? '즐겜' : '빡겜';
+    p.intensity = normIntensity(p.intensity);   /* v70 — 옛 저장값 호환 → 불끈/힐링 */
     p.games = parseInt(p.games,10) || 0;
     p.subCount = parseInt(p.subCount,10) || 0;
     p.phone4 = normPhone4(p.phone4);
@@ -2147,7 +2148,7 @@ function matchFilter(p){
   var u = state.ui;
   if (u.gender !== 'all' && p.gender !== u.gender) return false;
   if (u.level !== 'all' && p.level !== u.level) return false;
-  if (u.intensity !== 'all' && p.intensity !== u.intensity) return false;
+  if (u.intensity !== 'all' && normIntensity(p.intensity) !== u.intensity) return false;
   return true;
 }
 
@@ -2180,7 +2181,7 @@ function renderWaiting(){
       '<span class="info">' +
         '<span class="nm">' + esc(p.name) + '</span>' +
         '<span class="meta"><span class="lv ' + lvClass(p.level) + '">' + esc(p.level) + '</span>' +
-        '<span class="it' + (p.intensity === '빡겜' ? ' hard' : '') + '">' + esc(p.intensity) + '</span></span>' +
+        '<span class="it' + (normIntensity(p.intensity) === '불끈' ? ' hard' : '') + '">' + esc(normIntensity(p.intensity)) + '</span></span>' +
       '</span>' +
       '<span class="games' + (p.games === 0 ? ' zero' : '') + '">' + p.games + '<span style="font-size:8.5px;font-weight:700">게임</span></span>' +
       '<span class="more" data-more="' + p.id + '" title="휴식・퇴장・정보 수정">⋯</span>' +
@@ -3090,7 +3091,7 @@ function evaluateCombo(four, mode){
     // 희망 파트너 — 같은 팀일 때만 가점 (기본 원칙을 뒤집지 않을 만큼 작게)
     pen -= partnerBonus(A[0], A[1]) + partnerBonus(B[0], B[1]);
     var bal = Math.abs(sa - sb);
-    var hard = four.filter(function(p){ return p.intensity === '빡겜'; }).length;
+    var hard = four.filter(function(p){ return normIntensity(p.intensity) === '불끈'; }).length;
     var mix = (hard === 0 || hard === 4) ? 0 : Math.min(hard, 4-hard);
 
     if (mode === 'level'){
@@ -3156,6 +3157,14 @@ function runAutoMatch(mode){
 }
 
 /* =====================================================================
+   v70 — 🏷️ 강도 표기 예전 이름 → '불끈 · 힐링' (설문 '오늘의 각오'와 이름 통일)
+   ---------------------------------------------------------------------
+   · 대기 명단 카드 · 강도 필터 칩 · 선수 추가/수정 창 · 통계 막대 · 테스트 인원 안내 ·
+     붙여넣기 예시를 설문과 같은 '불끈' · '힐링'으로 바꿉니다.
+   · 저장된 옛 값과 시트의 옛 응답('슬렁슬렁 …' 등)은
+     normIntensity가 '불끈' · '힐링'으로 바꿔 읽으므로 필터 · 통계 · 매칭이 그대로 이어집니다.
+   · 대타 우선순위 · 매칭 기울기 · 저장 공간 등 규칙은 v69와 같습니다(이름만 바뀜).
+   ---------------------------------------------------------------------
    v69 — 🧪 테스트 인원 성별 구성을 2026 정모 8회 평균 성비(남 50.3% : 여 49.7%)로
    ---------------------------------------------------------------------
    · 2026 내멋대로78 정기모임 8회 운동 참석자(연인원 321명 · 성별 판별 310명) 평균은
@@ -3183,7 +3192,7 @@ function runAutoMatch(mode){
    ---------------------------------------------------------------------
    · 매칭 방식(실력별/상·하위) + 혼복 비율(%) + 인당 게임 수 하나로 짜던 것을,
      세 모드의 게임 수와 진행 순서를 정해 한 번에 짜도록 바꿨습니다.
-       ① 동일급수 — 급수 대등 + 빡겜/즐겜, 남복·여복만
+       ① 동일급수 — 급수 대등 + 불끈/힐링, 남복·여복만
        ② 혼복     — 남1여1 vs 남1여1, 매칭 기준은 실력별
        ③ 섞어서   — 고수+초보 균형, 남복·여복만   (v68에서 자동 매칭 창에서는 빠짐 — 엔진 호환만 남김)
      모드마다 게임 수(0~10, 기본 2)를 정하고 ↑ ↓ 로 순서를 바꿉니다(BRK_SET에 저장).
@@ -3200,7 +3209,7 @@ function runAutoMatch(mode){
      모든 타임이 C경기로 꽉 찹니다. (4코트 70경기 → 18타임: 1~17타임 4경기 + 18타임 2경기)
    · 그 위에서 우선순위대로 짭니다 —
      ① 같은 파트너 금지(0쌍) ② 연속 출전 금지(가능하면 0건) ③ 상대 재회 최소화
-     ④ 매칭 방식 — 실력별: 급수 대등 + 빡겜/즐겜 기울기,
+     ④ 매칭 방식 — 실력별: 급수 대등 + 불끈/힐링 기울기,
                   상·하위 섞기: 팀 안 고수+초보 균형 + 두 팀 전력 비슷
    · 혼복 비율은 실력별·상·하위 섞기 둘 다에 적용됩니다. 혼복 경기만큼 남복·여복을
      덜어내므로 인당 게임 수와 남복·여복 편성은 그대로 지켜집니다.
@@ -3441,7 +3450,7 @@ function brkAddTest(replace, mixMode, count){
       name: pk.name,
       gender: pk.gender,
       level: pk.level,
-      intensity: (i % 5 === 0 || i % 5 === 3) ? '즐겜' : '빡겜',
+      intensity: (i % 5 === 0 || i % 5 === 3) ? '힐링' : '불끈',
       jo: t - (picks.length - i) * 3000
     });
     p.test = true;
@@ -3504,7 +3513,7 @@ function brkTestBody(n, mixMode, exist){
   var m = brkMixM(n, mixMode);
   var need = (state.courtCount || 4) * 4;
   return '<p class="note">실제 정기모임 참석자 명단 <b>' + BRK_ROSTER.length + '명</b>에서 <b>' + n + '명</b>을 뽑아 넣습니다 — 남 <b>' + m + '명</b> · 여 <b>' + (n - m) + '명</b>, ' +
-    '이름과 급수는 명단에 적힌 그대로(A·B·C·D·E)이고 <b>빡겜·즐겜</b>만 골고루 섞어요.' +
+    '이름과 급수는 명단에 적힌 그대로(A·B·C·D·E)이고 <b>불끈·힐링</b>만 골고루 섞어요.' +
     (mixMode === 'mix' ? ' 남·여 혼합은 <b>2026 정모 8회 평균 성비(남 50.3% : 여 49.7%)</b> 기준으로 뽑아요.' : '') +
     (n < need ? '<br><span class="warnline">코트 ' + state.courtCount + '면을 다 쓰려면 ' + need + '명 이상이 좋아요.</span>' : '') +
     (exist ? '<br><br>지금 명단에 <b>' + exist + '명</b>이 있어요. 어떻게 할까요?' : '') + '</p>';
@@ -4679,12 +4688,12 @@ function brkMatchLocal(A, B, mode){
   c += brkDown2Cost(A, B);                    /* v68 — 내려 뛸 자리는 올해 누적 적은 선수부터 */
   return c;
 }
-/* 빡겜은 자기보다 센 상대 / 즐겜은 편한 상대 쪽으로 */
+/* 불끈은 자기보다 센 상대 / 힐링은 편한 상대 쪽으로 */
 function brkDesire(team, opp){
   var o = (lvl(opp[0].p) + lvl(opp[1].p)) / 2, s = 0;
   for (var i=0;i<2;i++){
     var own = lvl(team[i].p), mate = lvl(team[1-i].p);
-    var want = team[i].p.intensity === '빡겜' ? 1 : -1;
+    var want = normIntensity(team[i].p.intensity) === '불끈' ? 1 : -1;
     s += (want > 0 ? (own - o) : (o - own)) * 7;
     s += (want > 0 ? (own - mate) : (mate - own)) * 2.5;
   }
@@ -6282,7 +6291,7 @@ function brkStats(slots, players, C, mode){
   (players || []).forEach(function(p){
     if (!games[p.id]) return;
     var d = (levelSum[p.id] / (levelN[p.id] || 1)) - lvl(p);
-    if (p.intensity === '빡겜'){ hardS += d; hardN++; } else { easyS += d; easyN++; }
+    if (normIntensity(p.intensity) === '불끈'){ hardS += d; hardN++; } else { easyS += d; easyN++; }
   });
   var modes = [];
   modeOrder.forEach(function(mk){
@@ -6768,7 +6777,7 @@ function doAddPlayer(){
 
 function openPlayerForm(p){
   var isNew = !p;
-  var cur = p || { name:'', gender:'M', level:'C', intensity:'빡겜' };
+  var cur = p || { name:'', gender:'M', level:'C', intensity:'불끈' };
   var body = document.createElement('div');
   body.innerHTML =
     '<div class="frow">' +
@@ -6785,10 +6794,10 @@ function openPlayerForm(p){
         LEVELS.map(function(l){ return '<option value="' + l + '"' + (cur.level === l ? ' selected' : '') + '>' + l + '</option>'; }).join('') +
       '</select></div>' +
       '<div class="field"><label>희망 강도</label><select id="fInt">' +
-        '<option value="빡겜"' + (cur.intensity === '빡겜' ? ' selected' : '') + '>빡겜</option>' +
-        '<option value="즐겜"' + (cur.intensity === '즐겜' ? ' selected' : '') + '>즐겜</option></select></div>' +
+        '<option value="불끈"' + (normIntensity(cur.intensity) === '불끈' ? ' selected' : '') + '>불끈</option>' +
+        '<option value="힐링"' + (normIntensity(cur.intensity) === '힐링' ? ' selected' : '') + '>힐링</option></select></div>' +
     '</div>' +
-    '<p class="note" style="margin-top:-1px">🔥 <b>빡겜(불끈)</b> — 빈 자리 대타는 불끈 신청자를 우선으로 불러요.</p>' +
+    '<p class="note" style="margin-top:-1px">🔥 <b>불끈</b> — 빈 자리 대타는 불끈 신청자를 우선으로 불러요.</p>' +
     (isNew ? '<p class="note" style="margin-top:4px">현장 게스트도 이렇게 바로 넣을 수 있어요. 누적 게임 수는 0부터 시작합니다.</p>'
            : ((cur.after && cur.after !== '미정') || cur.dues ? '<p class="note" style="margin-top:4px">사전 설문에서 받은 내용 — ' +
                (cur.dues ? '회비 <b>' + esc(cur.dues) + '</b>' : '') +
@@ -7169,7 +7178,7 @@ function subPool(){
     if (na !== nb) return nb - na;
     var da = ra.down > 0 ? 1 : 0, db = rb.down > 0 ? 1 : 0;
     if (da !== db) return db - da;
-    var ha = a.intensity === '빡겜' ? 1 : 0, hb = b.intensity === '빡겜' ? 1 : 0;
+    var ha = normIntensity(a.intensity) === '불끈' ? 1 : 0, hb = normIntensity(b.intensity) === '불끈' ? 1 : 0;
     if (ha !== hb) return hb - ha;
     var sa = parseInt(a.subCount, 10) || 0, sb = parseInt(b.subCount, 10) || 0;
     if (sa !== sb) return sa - sb;
@@ -7294,7 +7303,7 @@ function subFitInfo(q, targetId, cand){
    ① 연속 출전 회피(지금 코트·앞뒤 경기) — 해당 경기에 이미 있는 3명은 후보에서 뺀다
    ② v67 — 올해 1년 누적 보상이 필요한 사람 최우선
       (보상 필요량 = 올해 누적 2급수↓ − 올해 누적 대타, 최소 0, 큰 순. 지난 모임 + 오늘 모임 합산)
-   ③ 내려 뛴 기록이 있는 사람 → 불끈(빡겜) 신청자 우선 → 오늘 대타 횟수 적은 순 → 총 게임 수 적은 순
+   ③ 내려 뛴 기록이 있는 사람 → 불끈 신청자 우선 → 오늘 대타 횟수 적은 순 → 총 게임 수 적은 순
    ④ 그 경기 3명과 파트너·상대로 겹친 횟수 적은 순 → ⑤ 성별 구성·급수 균형
    ⑥ 다음 자기 경기까지 먼 순 → 동률은 랜덤 */
 function subCandidateRows(qIdx, targetId, used){
@@ -7310,7 +7319,7 @@ function subCandidateRows(qIdx, targetId, used){
     if (p.id === targetId) return;             // 대상 선수 본인 제외
     if (inGame.indexOf(p.id) >= 0) return;      // 그 경기에 이미 들어 있는 3명 제외
     if (p.status === 'away' || p.status === 'rest' || p.status === 'pending') return;   // 퇴장·휴식·출석 대기 제외
-    /* v63 — 대타 후보는 출석한 친구 전체. 불끈(빡겜) 신청자를 우선하고, 2급수↓ 보상이 필요한 친구를 최우선 */
+    /* v63 — 대타 후보는 출석한 친구 전체. 불끈 신청자를 우선하고, 2급수↓ 보상이 필요한 친구를 최우선 */
     var adj = 0;
     if (prev && prev.teamA.concat(prev.teamB).indexOf(p.id) >= 0) adj = 1;
     if (next && next.teamA.concat(next.teamB).indexOf(p.id) >= 0) adj = 1;
@@ -7334,7 +7343,7 @@ function subCandidateRows(qIdx, targetId, used){
       sub: sub,
       d2: d2, need: need,
       reward: d2 > 0 ? 1 : 0,                    // 2급수↓ 내려 뛴 선수 최우선
-      hard: p.intensity === '빡겜' ? 1 : 0,      // 불끈 신청자 우선
+      hard: normIntensity(p.intensity) === '불끈' ? 1 : 0,      // 불끈 신청자 우선
       gap: gap,
       total: total,
       rep: subRepeatScore(p, q, targetId),
@@ -7880,7 +7889,7 @@ function openSheetModal(){
     '<div class="frow" style="margin:-2px 0 10px"><button class="btn" id="shLoad" type="button">시트에서 불러오기</button></div>' +
     '<p class="note" style="border-top:1px solid var(--line2);padding-top:10px"><b>지금 바로: 명단 붙여넣기</b><br>' +
       '시트에서 <b>이름 · 전화번호 뒤 4자리 · 성별 · 급수 · 강도</b> 순서로 복사해 붙여넣으세요. (탭·쉼표 구분, 머리글 줄은 자동으로 건너뜁니다.)</p>' +
-    '<div class="field" style="margin-top:6px"><textarea id="shText" placeholder="김도현&#9;1234&#9;남&#9;B&#9;빡시게 빡겜&#10;서예린&#9;5678&#9;여&#9;B&#9;슬렁슬렁 즐겜"></textarea></div>' +
+    '<div class="field" style="margin-top:6px"><textarea id="shText" placeholder="김도현&#9;1234&#9;남&#9;B&#9;불끈&#10;서예린&#9;5678&#9;여&#9;B&#9;힐링"></textarea></div>' +
     '<p class="note" id="shPreview" style="min-height:16px"></p>';
 
   var m = openModal({
@@ -7966,11 +7975,12 @@ function normLevel(v){
 }
 function normIntensity(v){
   var s = String(v||'').trim();
-  if (/즐|슬렁|가볍|재미|힐링|FUN/i.test(s)) return '즐겜';
-  return '빡겜';
+  /* v70 — 화면·저장소 값은 '불끈' / '힐링'. 옛 저장값·시트 값('슬렁슬렁 …' 등)도 함께 읽는다. */
+  if (/즐|슬렁|가볍|재미|힐링|FUN/i.test(s)) return '힐링';
+  return '불끈';
 }
 /* 운동 강도 — 새 '오늘의 각오' 값이 있으면 그걸, 비었으면 옛 '희망 운동 강도' 열을 쓴다.
-   설문을 바꾸기 전에 들어온 응답이 모두 빡겜으로 몰리는 것을 막는다. */
+   설문을 바꾸기 전에 들어온 응답이 모두 불끈으로 몰리는 것을 막는다. */
 function pickIntensityRaw(cells, map){
   /* v63 — 질문을 다시 만들면 같은 이름의 '오늘의 각오 (운동 강도)' 열이 뒤에 새로 붙는다.
      그래서 뒤(최신) 열부터 값이 있는 것을 찾아 쓴다. 다 비어 있으면 옛 '희망 운동 강도' 열을 쓴다. */
@@ -8510,8 +8520,8 @@ function openStats(){
     })) +
     '<p class="stath" style="margin-top:12px">운동 강도</p>' +
     statRows([
-      { label:'빡겜', count: cnt(function(p){ return p.intensity === '빡겜'; }), cls:'hard' },
-      { label:'즐겜', count: cnt(function(p){ return p.intensity === '즐겜'; }), cls:'fun' }
+      { label:'불끈', count: cnt(function(p){ return normIntensity(p.intensity) === '불끈'; }), cls:'hard' },
+      { label:'힐링', count: cnt(function(p){ return normIntensity(p.intensity) === '힐링'; }), cls:'fun' }
     ]) +
     '<p class="stath" style="margin-top:12px">상태</p>' +
     statRows([
