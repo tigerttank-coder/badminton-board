@@ -738,6 +738,11 @@ function rosterFromCsv(text){
   var iGender = find(/성별/);
   var iLevels = []; head.forEach(function(h, i){ if (/급수|실력/.test(h)) iLevels.push(i); });
   var iInt = find(/강도/);
+  /* v71 — '오늘의 각오'가 선택 항목이 되어 빈 값은 '불끈'이 아니라 미선택('')으로 둡니다.
+     같은 이름의 '오늘의 각오' 열이 여러 개면 뒤(최신) 열부터 값이 있는 것을 쓰고, 다 비면 옛 응답 기록 열을 봅니다. */
+  var iInts = []; head.forEach(function(h, i){ if (/강도|각오/.test(h) && !/옛\s*응답|예전|이전\s*강도|희망\s*운동\s*강도/.test(h)) iInts.push(i); });
+  var iIntLegacy = find(/옛\s*응답|예전|이전\s*강도|희망\s*운동\s*강도/);
+  if (!iInts.length && iInt >= 0) iInts.push(iInt);
   var iDues = find(/회비/);
   if (iName < 0) return [];
   var map = {};   // 이름+뒤4자리 → 최신 응답
@@ -753,11 +758,15 @@ function rosterFromCsv(text){
       if (v && /^(S|A|B|C|D|E|초심)$/i.test(v)){ level = v; break; }
     }
     var g = String(iGender>=0 ? cells[iGender] : '').trim();
+    var intRaw = '';
+    for (var k2=iInts.length-1;k2>=0;k2--){ var iv0 = String(cells[iInts[k2]]||'').trim(); if (iv0 && !/강도|각오/.test(iv0)){ intRaw = iv0; break; } }
+    if (!intRaw && iIntLegacy >= 0){ var iv1 = String(cells[iIntLegacy]||'').trim(); if (iv1 && !/강도|각오/.test(iv1)) intRaw = iv1; }
+    var intVal = !intRaw ? '' : (/즐|슬렁|가볍|재미|힐링|FUN/i.test(intRaw) ? '힐링' : '불끈');   /* v70 — 강도 표기 통일 · v71 미선택은 '' */
     var item = {
       name: name,
       gender: /여|여자|여성|^f$/i.test(g) ? 'F' : 'M',
       level: normLevel(level),
-      intensity: /즐|슬렁|가볍|재미|힐링|FUN/i.test(String(iInt>=0 ? cells[iInt] : '')) ? '힐링' : '불끈',   /* v70 — 강도 표기 통일 (옛 응답도 불끈/힐링으로) */
+      intensity: intVal,
       dues: String(iDues>=0 ? cells[iDues] : '')
     };
     map[name + '|' + phone] = item;                // 같은 사람이 여러 번 내면 마지막 응답으로

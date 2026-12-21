@@ -12,8 +12,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="사전 설문">
-<meta name="description" content="내멋대로78 배드민턴 정기모임 사전 설문 — 이름, 전화번호 뒷 4자리, 성별, 급수, 오늘의 각오">
-<meta name="page-version" content="v35">
+<meta name="description" content="내멋대로78 배드민턴 정기모임 사전 설문 — 이름, 전화번호 뒷 4자리, 성별, 급수(필수) · 오늘의 각오·회비·뒷풀이(선택)">
+<meta name="page-version" content="v36">
 <style>
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none !important}
@@ -426,16 +426,16 @@ h1,p{margin:0}
       </div>
     </div>
 
+    <div class="sep-pill"><span>⚙️ 추가 선택 항목</span></div>
+
     <div class="q">
-      <span class="ql" id="lbStrength">4. 오늘의 각오 <em>*필수</em></span>
+      <span class="ql" id="lbStrength">💪 오늘의 각오 <span class="opt-tag">(선택)</span></span>
       <div class="pick g2 strength" role="group" aria-labelledby="lbStrength">
         <button type="button" class="opt" data-group="intensity" data-val="불끈" aria-pressed="false"><span class="em" aria-hidden="true">💪</span>불끈</button>
         <button type="button" class="opt" data-group="intensity" data-val="힐링" aria-pressed="false"><span class="em" aria-hidden="true">😌</span>힐링</button>
       </div>
-      <p class="hint">※ 불끈은 센 상대와, 힐링은 편하게! 둘 중 하나를 골라요.</p>
+      <p class="hint">선택 안 하셔도 돼요! 고르시면 대진 짤 때 조금 참고할게요.</p>
     </div>
-
-    <div class="sep-pill"><span>⚙️ 추가 선택 항목</span></div>
 
     <div class="q">
       <span class="ql" id="lbDues">💰 회비 납부 여부 <span class="opt-tag">(선택)</span></span>
@@ -504,7 +504,9 @@ h1,p{margin:0}
 
 /* 구글 폼 — 내멋대로78 배드민턴 정기모임 사전 설문
    entry 번호는 viewform 의 FB_PUBLIC_LOAD_DATA_ 에서 추출 (질문 순서와 함께 확인):
-   0 이름 / 1 전화번호 뒷 4자리 / 2 성별 / 3 급수 / 4 오늘의 각오 (불끈·힐링 2지선다)
+   v71 — 4번 오늘의 각오(불끈·힐링)는 '추가 선택 항목'으로 내려 선택으로 바꿨습니다.
+     구글 폼 문항도 필수 해제(삭제 후 같은 자리에 선택 문항으로 다시 추가)해서 새 entry ID를 씁니다.
+   0 이름 / 1 전화번호 뒷 4자리 / 2 성별 / 3 급수 / 4 오늘의 각오 (불끈·힐링 2지선다 · 선택)
    / 5 희망 파트너(선택) / 6 회비 납부 여부(선택) / 7 뒷풀이 참석 여부(선택, 기본 미정)
    ※ 희망 파트너(5번)는 화면에서 빼 달라고 해서 더 이상 묻지도 보내지도 않습니다.
      폼에는 문항이 남아 있으니 응답 시트에는 빈 칸으로 쌓입니다. (index.html 파싱은 그대로) */
@@ -514,7 +516,7 @@ var ENTRY = {
   phone4:    'entry.1360101842',
   gender:    'entry.1040425022',
   level:     'entry.1544609472',
-  intensity: 'entry.368419429',
+  intensity: 'entry.1774744986',
   partner:   'entry.361339880',
   dues:      'entry.1344007753',
   after:     'entry.1561571016'
@@ -729,9 +731,18 @@ function loadLive(){
 }
 
 /* ---------- 선택 버튼 ---------- */
+/* v71 — 추가 선택 항목(오늘의 각오·회비)은 고른 버튼을 한 번 더 누르면 선택 해제됩니다. */
+var OPTIONAL_PICK = { intensity: 1, dues: 1 };
 $$('.opt').forEach(function(btn){
   btn.addEventListener('click', function(){
     var g = btn.dataset.group, v = btn.dataset.val;
+    if (OPTIONAL_PICK[g] && btn.getAttribute('aria-pressed') === 'true'){
+      pick[g] = '';
+      btn.setAttribute('aria-pressed', 'false');
+      btn.classList.remove('bad');
+      if (navigator.vibrate) { try { navigator.vibrate(8); } catch(e){} }
+      return;
+    }
     pick[g] = v;
     $$('[data-group="' + g + '"]').forEach(function(b){
       b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
@@ -771,10 +782,6 @@ function validate(){
     $$('[data-group="level"]').forEach(function(b){ b.classList.add('bad'); });
     toast('급수를 골라 주세요.', 'err'); return null;
   }
-  if (!pick.intensity){
-    $$('[data-group="intensity"]').forEach(function(b){ b.classList.add('bad'); });
-    toast('오늘의 각오를 골라 주세요.', 'err'); return null;
-  }
   return {
     name:name, phone4:phone4, gender:pick.gender, level:pick.level, intensity:pick.intensity,
     partner:'', dues:pick.dues || '', after:pick.after || '미정'
@@ -808,10 +815,10 @@ function showDone(rec){
   $('#ncName').textContent = display;
   $('#ncLevel').textContent = rec.level;
   var ni = $('#ncInt');
-  var iv = String(rec.intensity);
-  var intLabel = iv === '힐링' ? '😌 힐링' : '💪 불끈';
+  var iv = String(rec.intensity || '');
+  var intLabel = iv === '힐링' ? '😌 힐링' : (iv === '불끈' ? '💪 불끈' : '선택 안 함');
   ni.textContent = intLabel;
-  ni.className = 'tg ' + (iv === '불끈' ? 'hard' : 'fun');
+  ni.className = 'tg' + (iv === '불끈' ? ' hard' : (iv === '힐링' ? ' fun' : ''));
   $('#ncCard').className = 'namecard' + (rec.gender === '여' ? ' female' : '');
   var dn = $('#dupNote');
   if (dupMsg){ dn.innerHTML = dupMsg; dn.hidden = false; } else { dn.hidden = true; dn.innerHTML = ''; }
@@ -843,7 +850,7 @@ function submitForm(){
   body.append(ENTRY.phone4, rec.phone4);
   body.append(ENTRY.gender, rec.gender);
   body.append(ENTRY.level, rec.level);
-  body.append(ENTRY.intensity, rec.intensity);
+  if (rec.intensity) body.append(ENTRY.intensity, rec.intensity);   // 선택 — 고르지 않으면 문항을 비워 둔다 (v71)
   // 희망 파트너는 화면에서 빠졌으니 보내지 않는다 (폼의 선택 문항이라 빈 칸으로 들어감)
   if (rec.dues) body.append(ENTRY.dues, rec.dues);   // 선택 — 고르지 않으면 문항을 비워 둔다
   body.append(ENTRY.after, rec.after);
