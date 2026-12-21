@@ -3158,6 +3158,22 @@ function runAutoMatch(mode){
 }
 
 /* =====================================================================
+   v75 — ⚖️ 2급수↓ 누적 쏠림 방지: 한 모임(오늘) 중복 차단 + 올해 누적 가중치 대폭 강화
+   ---------------------------------------------------------------------
+   · 같은 날 중복 차단: 대진표 상태가 이 대진표 안에서 이미 2급수↓로 내려 뛴 횟수
+     (오늘 횟수 · st.d2cnt)를 선수별로 세어 비용에 넣습니다. 오늘 2회째부터는
+     BRK_D2_W_SAMEDAY = 50,000(3회째 10배 · 4회째 100배 …)의 큰 벌점을 더해,
+     불가피한 경우가 아니면 한 모임에서 같은 사람이 2번 이상 내려 뛰지 않습니다.
+   · 올해 누적(기존 + 오늘) 가중치 비선형 강화: 1회째는 4(+각오 보정) 그대로지만
+     2회째부터 BRK_D2_W_LOCK = 20,000 · 그다음 10배씩(200,000 · 2,000,000 …)으로
+     커져, 누적 0회인 대상자가 남아 있으면 누적이 있는 선수는 다시 내려 뛰지 않습니다(잠금).
+     (팀 실력 균형·상대 재회·각오 보정보다 훨씬 커서 다른 조건으로 뒤집히지 않음)
+   · v73 규칙 유지: 같은(비슷한) 누적 안에서는 😌 힐링(−3) → 각오 미선택(0) → 💪 불끈(+5)
+     순 — 각오 보정은 누적 1회 차이(20,000)보다 훨씬 작아 누적 비교를 뒤집지 못합니다.
+   · 짝·상대 묶기(brkMatchCostOf · brkD2StepCost)도 그때까지 이 대진표에서 내려 뛴 횟수를
+     함께 보고 경기를 묶고, 지역 탐색(brkOptimize)은 대진표 전체의 선수별 오늘 횟수 합계를
+     상태 비용(st.d2Cost)에 넣어 맞바꿉니다.
+   ---------------------------------------------------------------------
    v74 — 🔄 대타 자동 배정: 오늘 대타 적은 순 우선(한 사람에게 몰리지 않게)
    ---------------------------------------------------------------------
    · 문제: 대타 정렬이 ①연속 출전 → ②2급수↓ 보상 대상 → ③힐링 여부 → ④보상 필요량 → ⑤오늘 대타
@@ -3881,8 +3897,8 @@ function openBracketModal(){
     out.push('<span class="' + (st.oppMax > 2 ? 'bad' : 'k') + '">상대 최다 <b>' + st.oppMax + '회</b></span>');
     out.push('<span>남복 ' + st.types.M + ' · 여복 ' + st.types.F + ' · 혼복 ' + st.types.X + '</span>');
     out.push('<span>팀 전력차 <b>' + st.teamDiff.toFixed(2) + '</b>급</span>');
-    /* v68 — 2급수↓ 내려 뛰는 자리는 올해 누적이 적은 선수부터 배정한다 */
-    if (st.down2) out.push('<span title="올해 누적 2급수↓가 적은 선수부터 내려 뛰게 배정">2급수↓ 배정 <b>' + st.down2 + '</b>건</span>');
+    /* v68 · v75 — 2급수↓ 내려 뛰는 자리는 올해 누적이 적은 선수부터, 같은 날 한 번까지만 배정한다 */
+    if (st.down2) out.push('<span title="올해 누적 2급수↓가 적은 선수부터 · 같은 모임에서 한 번까지만 내려 뛰게 배정">2급수↓ 배정 <b>' + st.down2 + '</b>건</span>');
     return out.join('');
   }
 
@@ -3992,7 +4008,7 @@ function openBracketModal(){
         parts.push('<b>연속 출전 ' + st.consec + '건</b> — 인원(' + cur.pool + '명)에 비해 코트가 많아 생긴 최소한이에요. 코트를 줄이거나 인원을 늘리면 0건이 됩니다');
       }
     }
-    if (st.down2) parts.push('2급수↓ 내려 뛰는 경기 <b>' + st.down2 + '건</b>은 <b>올해 누적 적은 선수부터</b> 배정했어요');
+    if (st.down2) parts.push('2급수↓ 내려 뛰는 경기 <b>' + st.down2 + '건</b>은 <b>올해 누적 적은 선수부터</b>(같은 날 한 사람은 한 번까지) 배정했어요');
     parts.push('계산 ' + ms + 'ms');
     note.innerHTML = parts.join(' · ') + '.' +
       (cur.notes && cur.notes.length ? '<br><span class="warnline">' + esc(cur.notes.join(' · ')) + '</span>' : '') +
@@ -4666,13 +4682,25 @@ function brkMarkPairs(pairs, mate){
    · 대타 우선순위(subPool·subCandidateRows)는 그대로 '누적 보상 필요량 큰 순'이다.
    · v73 — 같은(비슷한) 누적이면 😌 힐링 → 각오 미선택 → 💪 불끈 순으로 내려 보내도록
      각오 가중치(brkD2Tone)를 더한다(힐링 −3 · 미선택 0 · 불끈 +5, 누적 1회 차이 12보다 작음).
+   · v75 — 누적 가중치를 비선형으로 대폭 키우고(BRK_D2_W_LOCK = 20,000 · 10배씩),
+     이 대진표 안에서 이미 내려 뛴 '오늘 횟수'를 합산해 같은 날 2회째부터 큰 벌점을 더한다.
    ================================================================ */
 var BRK_D2 = {};                          /* 선수 id → 올해 누적 2급수↓ 횟수 (대진표 엔진 작업용) */
-var BRK_D2_W_BASE = 4;                    /* 내려 뛴 경기 1건에 대한 기본 비용(굳이 필요 없는 2급수↓ 경기를 피하는 쪽) */
-var BRK_D2_W_COUNT = 12;                  /* 누적 1회마다 추가 — 누적이 적을수록 내려 뛰는 자리가 싸다 */
+var BRK_D2_TODAY = {};                    /* v75 — 선수 id → 이 대진표 안에서 이미 2급수↓로 내려 뛴 횟수 */
+var BRK_D2_W_BASE = 4;                    /* 내려 뛴 경기 1건의 기본 비용(굳이 필요 없는 2급수↓ 경기를 피하는 쪽) — 누적 1회째 */
+/* v75 — 누적(기존 + 오늘)이 1회 늘 때마다의 추가 비용(brkD2Marginal).
+   1회째(BRK_D2_W_BASE = 4)는 그대로, 2회째부터는 BRK_D2_W_LOCK = 20,000 → 그다음 10배씩
+   (200,000 · 2,000,000 …)으로 커져, 누적 0회인 대상자가 남아 있으면 누적이 있는 선수는
+   다른 조건(팀 균형·상대 재회·각오 보정)을 희생해서라도 다시 내려 뛰지 않는다. */
+var BRK_D2_W_LOCK = 20000;                /* 누적 2회째(1→2회) 비용 — v73의 12를 대신 */
+var BRK_D2_W_GROW = 10;                   /* 3회째부터 회마다 ×10 */
+/* v75 — 한 모임(오늘) 안에서 2급수↓가 2회째일 때 추가 벌점(3회째 ×10 · 4회째 ×100 …).
+   누적와 별개로 '같은 날 두 번 내려 뛰기' 자체를 사실상 차단한다. */
+var BRK_D2_W_SAMEDAY = 50000;
+var BRK_D2_W_SAMEDAY_GROW = 10;
 /* v73 — 같은(비슷한) 누적이면 😌 힐링 → 각오 미선택 → 💪 불끈 순으로 내려 보낸다.
    힐링은 소폭 비용 감소, 불끈은 비용 가산, 미선택은 0(중간).
-   둘 다 누적 1회 차이(BRK_D2_W_COUNT = 12)보다 작아서, 누적이 많은 선수가 힐링이라는
+   둘 다 누적 1회 차이(BRK_D2_W_LOCK = 20,000)보다 훨씬 작아서, 누적이 많은 선수가 힐링이라는
    이유만으로 누적이 적은 선수보다 계속 내려가지는 않는다. */
 var BRK_D2_W_HEAL = 3;                    /* 😌 힐링 — 내려 뛰는 자리 비용 감소(우선) */
 var BRK_D2_W_HARD = 5;                    /* 💪 불끈 — 내려 뛰는 자리 비용 가산(가능하면 아낌) */
@@ -4684,6 +4712,7 @@ function brkD2Tone(p){
 }
 function brkD2Load(players){
   BRK_D2 = {};
+  BRK_D2_TODAY = {};
   var totals = {};
   try { totals = rewardTotals() || {}; } catch(e){ totals = {}; }
   (players || []).forEach(function(p){
@@ -4694,6 +4723,24 @@ function brkD2Load(players){
   });
 }
 function brkD2Of(p){ return (p && BRK_D2[p.id]) || 0; }
+/* v75 — 누적 k번째(1부터) 2급수↓ 의 추가 비용. 1회째 4, 2회째 20,000, 3회째 200,000 … */
+function brkD2Marginal(k){
+  if (k <= 1) return BRK_D2_W_BASE;
+  return BRK_D2_W_LOCK * Math.pow(BRK_D2_W_GROW, k - 2);
+}
+/* v75 — 지난 누적 base · 오늘 today(이 대진표 안에서 내려 뛴 횟수)일 때의 2급수↓ 비용(각오 보정 제외) */
+function brkD2Pen(base, today){
+  if (today <= 0) return 0;
+  var c = 0;
+  for (var k = base + 1; k <= base + today; k++) c += brkD2Marginal(k);
+  if (today >= 2) c += BRK_D2_W_SAMEDAY * Math.pow(BRK_D2_W_SAMEDAY_GROW, today - 2);
+  return c;
+}
+/* v75 — 선수 한 명이 오늘 today회 내려 뛸 때의 비용(각오 보정 포함) */
+function brkD2PlayerCost(p, today){
+  if (today <= 0) return 0;
+  return brkD2Pen(brkD2Of(p), today) + brkD2Tone(p) * today;
+}
 /* 이 경기에서 2급수↓로 내려 뛰는 선수(q) 목록 — isDown2Match와 같은 급수 서열 기준 */
 function brkDown2Who(m){
   if (!m || !m.teamA || !m.teamB) return [];
@@ -4716,15 +4763,40 @@ function brkDown2Who(m){
   }
   return out;
 }
+/* 한 경기만 따로 볼 때의 2급수↓ 비용(오늘 첫 회 · v75 비선형 가중치).
+   대진표 엔진은 대신 상태 비용(st.d2Cost)과 짝·상대 묶기(brkD2StepCost)에서 오늘 횟수를 합산한다. */
 function brkDown2Cost(teamA, teamB){
   var who = brkDown2Who({ teamA: teamA, teamB: teamB });
   if (!who.length) return 0;
   var c = 0;
-  for (var i=0;i<who.length;i++) c += BRK_D2_W_BASE + BRK_D2_W_COUNT * brkD2Of(who[i].p) + brkD2Tone(who[i].p);
+  for (var i=0;i<who.length;i++) c += brkD2PlayerCost(who[i].p, 1);
   return c;
 }
+/* v75 — 짝·상대 묶기 중에 '이 경기를 오늘 (지금까지 + 1)회째로 넣을 때'의 2급수↓ 추가 비용 */
+function brkD2StepCost(teamA, teamB){
+  var who = brkDown2Who({ teamA: teamA, teamB: teamB });
+  if (!who.length) return 0;
+  var c = 0;
+  for (var i=0;i<who.length;i++){
+    var p = who[i].p, was = BRK_D2_TODAY[p.id] || 0, base = brkD2Of(p);
+    c += brkD2Pen(base, was + 1) - brkD2Pen(base, was) + brkD2Tone(p);
+  }
+  return c;
+}
+/* v75 — 대진표에 확정된 경기들의 2급수↓ 선수를 오늘 횟수에 더한다(묶기 단계에서 다음 타임·단계가 본다) */
+function brkD2TodayAdd(matches){
+  for (var z=0;z<(matches || []).length;z++){
+    var who = brkDown2Who(matches[z]);
+    for (var i=0;i<who.length;i++){
+      var id = who[i].p.id;
+      BRK_D2_TODAY[id] = (BRK_D2_TODAY[id] || 0) + 1;
+    }
+  }
+}
 
-/* 한 경기의 지역 비용 — 두 팀 전력·팀 안 급수·강도 기울기 (+ v68 2급수↓ 우선배정) */
+/* 한 경기의 지역 비용 — 두 팀 전력·팀 안 급수·강도 기울기
+   (v75 — 2급수↓ 비용은 대진표 전체의 오늘 횟수를 합산해야 해서 brkStateAdd의 st.d2Cost와
+    brkMatchCostOf의 brkD2StepCost로 옮겼다. 여기서는 빼서 이중 계산을 막는다.) */
 function brkMatchLocal(A, B, mode){
   var sa = lvl(A[0].p) + lvl(A[1].p), sb = lvl(B[0].p) + lvl(B[1].p);
   var c = Math.abs(sa - sb) * 6;
@@ -4735,7 +4807,6 @@ function brkMatchLocal(A, B, mode){
     c += (dA + dB) * 1.6;                     /* 실력별은 비슷한 급수끼리 */
     c += (brkDesire(A, B) + brkDesire(B, A)) * 0.5;
   }
-  c += brkDown2Cost(A, B);                    /* v68 — 내려 뛸 자리는 올해 누적 적은 선수부터 */
   return c;
 }
 /* 불끈은 자기보다 센 상대 / 힐링은 편한 상대 쪽으로 */
@@ -4759,6 +4830,7 @@ function brkMatchCostOf(ctx, A, B, mode){
   }
   var qk = brkQuadKey([A[0].p.id, A[1].p.id, B[0].p.id, B[1].p.id]);
   c += brkQuadPen((ctx.quad[qk] || 0) + 1) - brkQuadPen(ctx.quad[qk] || 0);
+  c += brkD2StepCost(A, B);                    /* v75 — 오늘 이미 내려 뛴 횟수까지 합산한 2급수↓ 비용 */
   return c + brkMatchLocal(A, B, mode);
 }
 /* 짝 목록을 둘씩 묶어 경기로 — 작으면 전수, 크면 탐욕 + 2-opt */
@@ -4996,7 +5068,8 @@ function brkAssembleTime(t, types, part, pairsM, pairsF, pairsX, mate, ctx, mode
 /* ------------------------------ ⑤ 지역 탐색 ------------------------------ */
 function brkNewState(T){
   return { T: T, opp: {}, quad: {}, mate: {}, play: {}, adj: {}, adjSum: 0,
-           oppCost: 0, quadCost: 0, local: 0, mateBad: 0 };
+           oppCost: 0, quadCost: 0, local: 0, mateBad: 0,
+           d2cnt: {}, d2Cost: 0, d2Tone: 0 };   /* v75 — 오늘 2급수↓ 횟수·비용 */
 }
 function brkStateAdd(st, m, dir){
   var A = m.teamA, B = m.teamB, i, j, kk, v, qk;
@@ -5031,6 +5104,18 @@ function brkStateAdd(st, m, dir){
   var md = m.mode ? (m.mode === 'mixhi' ? 'mixhi' : 'level') : brkMode;
   if (dir > 0) st.local += brkMatchLocal(A, B, md);
   else st.local -= brkMatchLocal(A, B, md);
+  /* v75 — 이 대진표 안에서 2급수↓로 내려 뛴 오늘 횟수(d2cnt)를 세고,
+     누적(기존 + 오늘) · 오늘 중복에 따른 비선형 벌점(d2Cost)과 각오 보정(d2Tone)을 다시 매긴다. */
+  var who = brkDown2Who(m);
+  for (i=0;i<who.length;i++){
+    var qp = who[i].p, qid = qp.id, qb = brkD2Of(qp);
+    var was = st.d2cnt[qid] || 0;
+    st.d2Cost -= brkD2Pen(qb, was);
+    var nw = was + dir;
+    if (nw <= 0){ delete st.d2cnt[qid]; nw = 0; } else st.d2cnt[qid] = nw;
+    st.d2Cost += brkD2Pen(qb, nw);
+    st.d2Tone += dir * brkD2Tone(qp);
+  }
 }
 function brkStateInit(slots, T, mode){
   brkMode = mode;
@@ -5058,7 +5143,8 @@ function brkUpdAdj(st, ids, T){
   });
 }
 function brkStateCost(st){
-  return st.oppCost + st.quadCost + st.local + st.adjSum * BRK_W_CONSEC + st.mateBad * BRK_W_MATE;
+  return st.oppCost + st.quadCost + st.local + st.d2Cost + st.d2Tone +
+         st.adjSum * BRK_W_CONSEC + st.mateBad * BRK_W_MATE;
 }
 var brkMode = 'level';
 
@@ -6227,6 +6313,7 @@ function brkBuildSeq(players, cfg){
           if (ph.ff) addMatches(brkPairsFor(listsF[k], pairsF ? pairsF[k] : null, mate), 'F', false);
         }
         for (var q2=0;q2<got.length;q2++) slots[tt].push(got[q2]);
+        brkD2TodayAdd(got);                 /* v75 — 이 타임에서 내려 뛴 선수를 오늘 횟수에 더해 다음 타임·단계가 본다 */
       });
     });
 
@@ -9466,6 +9553,8 @@ try {
                  modePlan: brkModePlan, set: BRK_SET, modeInfo: BRK_MODE_INFO,
                  rewards: rewardTotals, rewardState: function(){ return state && state.rewards; },
                  d2: function(){ return BRK_D2; }, down2Who: brkDown2Who, down2Cost: brkDown2Cost,
+                 d2Today: function(){ return BRK_D2_TODAY; }, d2Pen: brkD2Pen, d2Marginal: brkD2Marginal,
+                 d2StepCost: brkD2StepCost,
                  steps: function(){ return BRK_SET.steps; }, mixM: brkMixM,
                  subRows: subCandidateRows, subPool: subPool, normIntensity: normIntensity,
                  rosterGender: function(){ var o = { M:0, F:0 }; BRK_ROSTER.forEach(function(r){ o[r[1] === 'F' ? 'F' : 'M']++; }); return o; } };
