@@ -3156,6 +3156,16 @@ function runAutoMatch(mode){
 }
 
 /* =====================================================================
+   v69 — 🧪 테스트 인원 성별 구성을 2026 정모 8회 평균 성비(남 50.3% : 여 49.7%)로
+   ---------------------------------------------------------------------
+   · 2026 내멋대로78 정기모임 8회 운동 참석자(연인원 321명 · 성별 판별 310명) 평균은
+     남 156명(50.3%) : 여 154명(49.7%) — 사실상 1:1입니다.
+   · 테스트 인원의 '남·여 혼합'을 예전 6:4(4명 단위 올림 · 24명 → 남 16·여 8)에서
+     남 = Math.round(n × 0.503), 여 = n − 남(24명 → 남 12·여 12)로 바꿉니다.
+     혼복 6코트면 남 12·여 12가 꼭 맞아 빈 코트 없이 꽉 차고, 남복/여복도 3코트씩 됩니다.
+   · 실제 명단(BRK_ROSTER 남 59·여 70)의 성별 인원을 넘지 않게 자릅니다.
+   · 남자만·여자만 선택, 인원수 직접 설정(4~80명), 실제 이름·급수 그대로는 같습니다.
+   ---------------------------------------------------------------------
    v68 — 자동 매칭 두 모드(동일급수 · 혼복) + 단계 추가 · 2급수↓ 본 대진 우선배정
    ---------------------------------------------------------------------
    · 섞어서 모드를 빼고 동일급수·혼복 두 모드만 남깁니다(옛 저장값의 mixhi는 버림).
@@ -3473,19 +3483,21 @@ function brkClearTest(){
   });
 }
 
-/* 테스트 인원 성별 구성 — 6:4 혼합(기본)·남자만·여자만 */
+/* 테스트 인원 성별 구성 — 남·여 혼합(기본)·남자만·여자만
+   v69 — 남·여 혼합은 2026 내멋대로78 정모 8회 평균 성비(판별 310명 기준 남 50.3% : 여 49.7%)에 맞춘다.
+   · 예전(v68)에는 6:4(4명 단위 올림)라 24명이면 남 16·여 8이었는데, 이제 남 = Math.round(n × 0.503)이라
+     24명이면 남 12·여 12다. 인원에 관계없이 남 50.3% · 여 49.7% 비율(예: 12명 → 6·6, 60명 → 30·30).
+   · 남·여 혼합일 때는 실제 명단(BRK_ROSTER 남 59·여 70)의 성별 인원을 넘지 않게 자른다.
+   · 남자만·여자만은 그대로다(모자라면 brkNames가 이름 뒤에 번호를 붙여 채운다). */
+var BRK_TEST_MALE_RATIO = 0.503;     /* 2026 정모 8회 평균 성비 — 남 156명(50.3%) : 여 154명(49.7%) */
 function brkMixM(n, mixMode){
-  var m;
-  if (mixMode === 'M') m = n;
-  else if (mixMode === 'F') m = 0;
-  else {
-    if (n < 8){ m = Math.max(1, Math.round(n / 2)); }   /* v57 — 적은 인원은 반씩 나눠 한쪽 성별만 되지 않게 */
-    else {
-      m = Math.round(n * 0.6 / 4) * 4;
-      if (m < 4) m = 4;
-      if (m > n - 4) m = n - 4;
-    }
-  }
+  if (mixMode === 'M') return n;
+  if (mixMode === 'F') return 0;
+  var haveM = 0, haveF = 0;
+  BRK_ROSTER.forEach(function(r){ if (r[1] === 'F') haveF++; else haveM++; });
+  var m = Math.round(n * BRK_TEST_MALE_RATIO);
+  if (m > haveM) m = haveM;                          /* 남 명단 인원(59명)을 넘지 않게 */
+  if (n - m > haveF) m = Math.max(0, n - haveF);     /* 여 명단 인원(70명)을 넘지 않게 */
   return m;
 }
 function brkTestBody(n, mixMode, exist){
@@ -3493,13 +3505,14 @@ function brkTestBody(n, mixMode, exist){
   var need = (state.courtCount || 4) * 4;
   return '<p class="note">실제 정기모임 참석자 명단 <b>' + BRK_ROSTER.length + '명</b>에서 <b>' + n + '명</b>을 뽑아 넣습니다 — 남 <b>' + m + '명</b> · 여 <b>' + (n - m) + '명</b>, ' +
     '이름과 급수는 명단에 적힌 그대로(A·B·C·D·E)이고 <b>빡겜·즐겜</b>만 골고루 섞어요.' +
+    (mixMode === 'mix' ? ' 남·여 혼합은 <b>2026 정모 8회 평균 성비(남 50.3% : 여 49.7%)</b> 기준으로 뽑아요.' : '') +
     (n < need ? '<br><span class="warnline">코트 ' + state.courtCount + '면을 다 쓰려면 ' + need + '명 이상이 좋아요.</span>' : '') +
     (exist ? '<br><br>지금 명단에 <b>' + exist + '명</b>이 있어요. 어떻게 할까요?' : '') + '</p>';
 }
 function brkTestPicker(cur){
   return '<div class="brkmix" id="brkMix">' +
     '<span class="brkmixt">성별 구성</span>' +
-    '<button type="button" class="brkmixb' + (cur === 'mix' ? ' on' : '') + '" data-mix="mix">남·여 혼합 <small>6:4</small></button>' +
+    '<button type="button" class="brkmixb' + (cur === 'mix' ? ' on' : '') + '" data-mix="mix">남·여 혼합 <small>정모 평균 50.3:49.7</small></button>' +
     '<button type="button" class="brkmixb' + (cur === 'M' ? ' on' : '') + '" data-mix="M">남자만</button>' +
     '<button type="button" class="brkmixb' + (cur === 'F' ? ' on' : '') + '" data-mix="F">여자만</button>' +
     '</div>';
@@ -9370,7 +9383,8 @@ try {
                  modePlan: brkModePlan, set: BRK_SET, modeInfo: BRK_MODE_INFO,
                  rewards: rewardTotals, rewardState: function(){ return state && state.rewards; },
                  d2: function(){ return BRK_D2; }, down2Who: brkDown2Who, down2Cost: brkDown2Cost,
-                 steps: function(){ return BRK_SET.steps; } };
+                 steps: function(){ return BRK_SET.steps; }, mixM: brkMixM,
+                 rosterGender: function(){ var o = { M:0, F:0 }; BRK_ROSTER.forEach(function(r){ o[r[1] === 'F' ? 'F' : 'M']++; }); return o; } };
 } catch(e){}
 
 })();
