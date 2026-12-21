@@ -3158,6 +3158,19 @@ function runAutoMatch(mode){
 }
 
 /* =====================================================================
+   v73 — 2급수↓ 힐링 우선 배정 · 대타 보상은 힐링을 고르지 않은 친구 먼저
+   ---------------------------------------------------------------------
+   · 본 대진 2급수↓ 내려갈 자리(brkDown2Cost): 올해 누적 2급수↓ 횟수가 적은 선수가 먼저(그대로) —
+     같은(비슷한) 누적이면 😌 힐링 → 각오 미선택 → 💪 불끈 순으로 내려 보냅니다.
+     힐링은 비용 −3, 불끈은 비용 +5, 미선택은 0 — 둘 다 누적 1회 차이(12)보다 작아
+     누적이 많은 사람이 힐링이라는 이유만으로 계속 내려가지는 않습니다.
+   · 대타 자동 배정(subPool · subCandidateRows): 올해 2급수↓ 보상을 받을 차례인
+     (보상 필요량 > 0 또는 내려 뛴 기록 > 0) 선수 중에서는 힐링을 고르지 않은 친구
+     (미선택 · 불끈)를 힐링을 고른 친구보다 먼저 뽑습니다(그 안에서 보상 필요량 큰 순).
+     그 그룹 안에서만이고, 2급수↓를 안 뛴 일반 선수끼리는 힐링/불끈/미선택 차별이 없습니다.
+   · 대타 이유 라벨: 비힐링 보상 대상 '🎁 2급수↓ 누적 N회 · 보상 최우선',
+     힐링 보상 대상 '🎁 2급수↓ 누적 N회 · 보상 대기(힐링 선택)', 보상 완료 '· 보상 완료'.
+   ---------------------------------------------------------------------
    v71 — 설문 '오늘의 각오'가 추가 선택 항목이 되어 미선택('')을 더 이상 '불끈'으로 바꾸지 않습니다.
    ---------------------------------------------------------------------
    · normIntensity('') = '' ('각오 미선택'). 절대 '불끈'이 아닙니다.
@@ -4636,10 +4649,24 @@ function brkMarkPairs(pairs, mate){
        → 내려 뛰는 자리가 꼭 필요한 자리라면 누적 0회(안 내려 뛴) 선수가 먼저 가고,
          누적이 많은 선수는 그 경기에서 빠질 수 있게 맞바꿔 가며 아낸다.
    · 대타 우선순위(subPool·subCandidateRows)는 그대로 '누적 보상 필요량 큰 순'이다.
+   · v73 — 같은(비슷한) 누적이면 😌 힐링 → 각오 미선택 → 💪 불끈 순으로 내려 보내도록
+     각오 가중치(brkD2Tone)를 더한다(힐링 −3 · 미선택 0 · 불끈 +5, 누적 1회 차이 12보다 작음).
    ================================================================ */
 var BRK_D2 = {};                          /* 선수 id → 올해 누적 2급수↓ 횟수 (대진표 엔진 작업용) */
 var BRK_D2_W_BASE = 4;                    /* 내려 뛴 경기 1건에 대한 기본 비용(굳이 필요 없는 2급수↓ 경기를 피하는 쪽) */
 var BRK_D2_W_COUNT = 12;                  /* 누적 1회마다 추가 — 누적이 적을수록 내려 뛰는 자리가 싸다 */
+/* v73 — 같은(비슷한) 누적이면 😌 힐링 → 각오 미선택 → 💪 불끈 순으로 내려 보낸다.
+   힐링은 소폭 비용 감소, 불끈은 비용 가산, 미선택은 0(중간).
+   둘 다 누적 1회 차이(BRK_D2_W_COUNT = 12)보다 작아서, 누적이 많은 선수가 힐링이라는
+   이유만으로 누적이 적은 선수보다 계속 내려가지는 않는다. */
+var BRK_D2_W_HEAL = 3;                    /* 😌 힐링 — 내려 뛰는 자리 비용 감소(우선) */
+var BRK_D2_W_HARD = 5;                    /* 💪 불끈 — 내려 뛰는 자리 비용 가산(가능하면 아낌) */
+function brkD2Tone(p){
+  var iv = normIntensity(p && p.intensity);
+  if (iv === '힐링') return -BRK_D2_W_HEAL;
+  if (iv === '불끈') return BRK_D2_W_HARD;
+  return 0;                               /* 각오 미선택 — 중간(0) */
+}
 function brkD2Load(players){
   BRK_D2 = {};
   var totals = {};
@@ -4678,7 +4705,7 @@ function brkDown2Cost(teamA, teamB){
   var who = brkDown2Who({ teamA: teamA, teamB: teamB });
   if (!who.length) return 0;
   var c = 0;
-  for (var i=0;i<who.length;i++) c += BRK_D2_W_BASE + BRK_D2_W_COUNT * brkD2Of(who[i].p);
+  for (var i=0;i<who.length;i++) c += BRK_D2_W_BASE + BRK_D2_W_COUNT * brkD2Of(who[i].p) + brkD2Tone(who[i].p);
   return c;
 }
 
@@ -6951,9 +6978,11 @@ function bindLongPress(container, selector, onLong){
      이름만 다르게 둔 것은 운영자가 '잠깐 쉬는 사람'으로 기억하기 쉽게 하기 위해서다.
    · 조퇴: 남은 경기 전부를 대타로 바꾸고 본인은 퇴장(away) 처리한다.
    · 대타 후보 = 출석한 친구 전체 (그 경기에 이미 있는 3명 · 퇴장 · 휴식 · 출석 대기는 제외)
-     고르는 순서(v63 · v71): ① 연속 출전(앞·뒤 대기열 경기, 첫 경기면 지금 코트) 아닌 사람
-     ② 🎁 2급수↓ 내려 뛴 보상이 필요한 사람(보상 필요량 높은 순) ③ 오늘 대타 횟수 적은 사람
-     ④ 총 게임 수(누적+대기열+이번 대타) 적은 사람 (v71 — 불끈 신청자 우선 조건 삭제)
+     고르는 순서(v63 · v71 · v73): ① 연속 출전(앞·뒤 대기열 경기, 첫 경기면 지금 코트) 아닌 사람
+     ② 🎁 2급수↓ 내려 뛴 보상 대상(올해 보상 필요량 > 0 또는 내려 뛴 기록 > 0) —
+        그중 힐링을 고르지 않은 사람(미선택 · 불끈) 먼저 → 힐링 고른 사람 → 보상 필요량 높은 순
+     ③ 오늘 대타 횟수 적은 사람 ④ 총 게임 수(누적+대기열+이번 대타) 적은 사람
+        (v71 — 불끈 신청자 우선 조건 삭제 · v73 — 2급수↓를 안 뛴 일반 선수끼리는 각오 차별 없음)
      ⑥ 파트너·상대 중복 최소 → 성별 구성·급수 균형·다음 경기 거리 → 동률은 랜덤.
    ===================================================================== */
 /* ===== v63 🎁 2급수↓ 내려 뛴 보상 =====
@@ -7180,17 +7209,24 @@ function subTargets(){
 /* 지금 기용 가능한 대타 후보(v63 — 출석한 친구 전체, 휴식·퇴장·출석 대기 제외)
    v67 — 올해 누적 보상이 필요한 사람(누적 2급수↓ − 누적 대타) → 내려 뛴 기록이 있는 사람
    → 오늘 대타 적은 순 → 게임 적은 순
-   v71 — '불끈 신청자 우선' 조건을 없앴다(대타 우선권은 내려 뛴 친구 위주로만) */
+   v71 — '불끈 신청자 우선' 조건을 없앴다(대타 우선권은 내려 뛴 친구 위주로만)
+   v73 — 2급수↓ 보상을 받을 차례인(내려 뛴 기록 > 0) 친구 중에서는 힐링을 고르지 않은
+         친구(미선택 · 불끈)를 힐링을 고른 친구보다 먼저. 안 내려 뛴 일반 선수끼리는 각오 차별 없음 */
 function subPool(){
   var totals = rewardTotals();
   return state.players.filter(function(p){
     return p.status !== 'away' && p.status !== 'rest' && p.status !== 'pending';
   }).sort(function(a,b){
     var ra = rewardOf(totals, a), rb = rewardOf(totals, b);
+    var rwa = ra.down > 0 ? 1 : 0, rwb = rb.down > 0 ? 1 : 0;
+    if (rwa !== rwb) return rwb - rwa;                       // v73 — 2급수↓ 내려 뛴(보상 대상) 친구 먼저
+    if (rwa && rwa === rwb){                                 //      그 안에서만 힐링 여부 구분
+      var ha = normIntensity(a.intensity) === '힐링' ? 1 : 0;
+      var hb = normIntensity(b.intensity) === '힐링' ? 1 : 0;
+      if (ha !== hb) return ha - hb;                         //      힐링 미선택(0) → 힐링 선택(1)
+    }
     var na = Math.max(0, ra.down - ra.sub), nb = Math.max(0, rb.down - rb.sub);
     if (na !== nb) return nb - na;
-    var da = ra.down > 0 ? 1 : 0, db = rb.down > 0 ? 1 : 0;
-    if (da !== db) return db - da;
     var sa = parseInt(a.subCount, 10) || 0, sb = parseInt(b.subCount, 10) || 0;
     if (sa !== sb) return sa - sb;
     return (parseInt(a.games, 10) || 0) - (parseInt(b.games, 10) || 0);
@@ -7225,7 +7261,7 @@ function subPoolHTML(){
   var pool = subPool();
   var totals = rewardTotals();
   var html = '<div class="subcand"><div class="subch">🎁 대타 후보 <b>' + pool.length + '</b>명 ' +
-    '<small>1년 누적 2급수↓ 보상 필요 → 대타 적은 순</small></div><div class="subcb">';
+    '<small>1년 누적 2급수↓ 보상 필요(힐링 미선택 먼저) → 대타 적은 순</small></div><div class="subcb">';
   if (!pool.length){
     html += '<span class="scempty">출석한 대타 후보가 없어요 — 출석한 친구가 있어야 대타가 들어갑니다.</span>';
   } else {
@@ -7261,10 +7297,13 @@ function subRewardTally(){
   if (list.length > 5) html += '<span class="tchip">외 ' + (list.length - 5) + '명</span>';
   return html + '</div>';
 }
-/* 배정된 대타가 왜 뽑혔는지 한 줄 설명(v63 · v67 누적) */
+/* 배정된 대타가 왜 뽑혔는지 한 줄 설명(v63 · v67 누적 · v73 힐링 여부) */
 function subWhyLabel(row){
   if (!row) return '';
-  if (row.d2 > 0) return '🎁 2급수↓ 누적 ' + row.d2 + '회' + (row.need > 0 ? ' · 보상 1순위' : ' · 보상 완료');
+  if (row.d2 > 0){
+    if (row.need > 0) return '🎁 2급수↓ 누적 ' + row.d2 + '회 · ' + (row.heal ? '보상 대기(힐링 선택)' : '보상 최우선');
+    return '🎁 2급수↓ 누적 ' + row.d2 + '회 · 보상 완료';
+  }
   return '🔄 오늘 대타 ' + row.sub + '회 · 게임 ' + row.total + '경기';
 }
 
@@ -7355,6 +7394,7 @@ function subCandidateRows(qIdx, targetId, used){
       sub: sub,
       d2: d2, need: need,
       reward: d2 > 0 ? 1 : 0,                    // 2급수↓ 내려 뛴 선수 최우선
+      heal: normIntensity(p.intensity) === '힐링' ? 1 : 0,   // v73 — 힐링 선택 여부(보상 그룹 안에서만 비교)
       gap: gap,
       total: total,
       rep: subRepeatScore(p, q, targetId),
@@ -7365,8 +7405,10 @@ function subCandidateRows(qIdx, targetId, used){
   });
   rows.sort(function(a,b){
     if (a.adj !== b.adj) return a.adj - b.adj;              // ① 연속 출전·해당 경기 중복 회피
-    if (a.need !== b.need) return b.need - a.need;          // ② v67 — 올해 누적 보상 필요량(누적 2급수↓ − 누적 대타) 큰 순
-    if (a.reward !== b.reward) return b.reward - a.reward;  //    내려 뛴 기록이 있는 친구 최우선
+    if (a.reward !== b.reward) return b.reward - a.reward;  // ② v67/v73 — 2급수↓ 내려 뛴(보상 대상) 친구 먼저
+    if (a.reward && a.reward === b.reward && a.heal !== b.heal) return a.heal - b.heal;
+                                                            //    v73 — 그 안에서만: 힐링 안 고른(미선택·불끈) → 힐링 고른 친구
+    if (a.need !== b.need) return b.need - a.need;          //    올해 누적 보상 필요량(누적 2급수↓ − 누적 대타) 큰 순
     if (a.sub !== b.sub) return a.sub - b.sub;              //    총 대타 횟수 적은 순
     if (a.total !== b.total) return a.total - b.total;      //    총 게임 수 적은 순
     if (a.rep !== b.rep) return a.rep - b.rep;              // ④ 파트너·상대 중복 최소
@@ -7402,7 +7444,7 @@ function openSubModal(pid){
   var body = document.createElement('div');
   var m = openModal({
     title:'🔄 대타 처리',
-    sub:'지각·휴식·조퇴로 빈 대진을 <b>1년 누적 2급수↓ 보상 · 대타 적은 순</b> 우선으로 <b>알아서</b> 메웁니다.',
+    sub:'지각·휴식·조퇴로 빈 대진을 <b>1년 누적 2급수↓ 보상</b>(힐링 미선택 먼저) · <b>대타 적은 순</b> 우선으로 <b>알아서</b> 메웁니다.',
     wide:true, body:body,
     actions:[
       { label:'🎲 다시 뽑기', kind:'', onClick:function(){ redraw(true); paint(); } },
@@ -7515,7 +7557,7 @@ function openSubModal(pid){
     }
 
     html += '<div class="subqh"><b>대타 넣을 경기</b><small>체크한 경기의 ' + esc(p.name) + ' 님 자리에 대타를 <b>자동 배정</b>했습니다</small></div>';
-    html += '<p class="subnote">연속 출전을 피하고 <b>1년 누적 2급수↓ 보상</b>이 필요한 친구 → 오늘 대타·게임 수 적은 순으로 알아서 골랐어요 — 다른 사람으로 바꾸려면 <b>[🎲 다시 뽑기]</b>.</p>';
+    html += '<p class="subnote">연속 출전을 피하고 <b>1년 누적 2급수↓ 보상</b>이 필요한 친구(그중 <b>힐링을 고르지 않은 친구 먼저</b>) → 오늘 대타·게임 수 적은 순으로 알아서 골랐어요 — 다른 사람으로 바꾸려면 <b>[🎲 다시 뽑기]</b>.</p>';
     gs.forEach(function(qi){
       var q = state.queue[qi];
       var others = q.teamA.concat(q.teamB).filter(function(id){ return id !== targetId; })
