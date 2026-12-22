@@ -938,27 +938,96 @@ body.autoq .qcard .qact{display:none}
 .switchrow .swl{font-size:12.5px; font-weight:700}
 .switchrow .swl small{display:block; font-size:10.5px; color:var(--ink3); font-weight:600}
 
-/* 이벤트 선택 */
-.evtabs{display:flex; gap:5px; margin-bottom:9px}
-.evtabs button{font-family:inherit; font-size:11.5px; font-weight:800; padding:5px 9px; border-radius:8px; border:1px solid var(--line); background:var(--panel2); color:var(--ink2); cursor:pointer}
-.evtabs button.on{background:var(--purple); border-color:var(--purple); color:#fff}
-.evgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:5px; max-height:230px; overflow:auto; padding:2px}
-.evchip{
-  font-family:inherit; text-align:left; font-size:12px; font-weight:800; letter-spacing:-.3px;
-  padding:6px 7px; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--ink);
-  cursor:pointer; display:flex; align-items:center; gap:4px; overflow:hidden;
+/* 이벤트 선택 — v77: 큰 탭(대기 명단 / 전체(당일 참석)) · 상태 배지 · ▲▼ 위치 스테퍼 */
+.evtabs{display:flex; flex-direction:column; gap:6px; margin-bottom:9px}
+.evtabrow{display:flex; gap:6px}
+.evtabrow button{
+  flex:1 1 0; min-width:0; min-height:52px; padding:7px 6px; border-radius:12px;
+  border:1.5px solid var(--line); background:var(--panel2); color:var(--ink2); cursor:pointer;
+  font-family:inherit; font-size:14px; font-weight:900; letter-spacing:-.4px; line-height:1.22;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
 }
-.evchip .g{width:5px; height:14px; border-radius:3px; flex:0 0 auto; background:var(--blue)}
+.evtabrow button small{font-size:11px; font-weight:800; color:var(--ink3); letter-spacing:-.3px; line-height:1.3}
+.evtabrow button small b{color:inherit; font-weight:900; font-variant-numeric:tabular-nums}
+.evtabrow button.on{background:var(--purple); border-color:var(--purple); color:#fff}
+.evtabrow button.on small{color:#eadffc}
+.evtabrow button.on small b{color:#fff}
+.evtabrow button:active{transform:scale(.985)}
+.evrow{display:flex; gap:6px}
+.evrow .mini{
+  flex:1 1 0; min-width:0; font-size:13px; font-weight:800; padding:7px 6px; min-height:42px; border-radius:10px;
+  display:inline-flex; align-items:center; justify-content:center; letter-spacing:-.2px;
+}
+.evgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:6px; max-height:min(36dvh,360px); overflow:auto; padding:2px; -webkit-overflow-scrolling:touch}
+.evchip{
+  font-family:inherit; text-align:left; font-size:13px; font-weight:800; letter-spacing:-.3px;
+  padding:6px 8px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--ink);
+  cursor:pointer; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:5px;
+  min-height:46px; overflow:hidden;
+}
+.evchip .g{width:5px; height:28px; border-radius:3px; flex:0 0 auto; background:var(--blue)}
 .evchip.f .g{background:var(--pink)}
-.evchip .n{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.evcm{display:flex; flex-direction:column; gap:2px; min-width:0}
+.evchip .n{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.25}
+.evst{align-self:flex-start; font-size:9.5px; font-weight:900; line-height:1.35; padding:1px 5px; border-radius:5px; white-space:nowrap; letter-spacing:-.2px}
+.evst.court{background:var(--greenL); color:var(--greenD)}
+.evst.queue{background:var(--blueL); color:var(--blue)}
+.evst.rest{background:var(--amberL); color:var(--amber)}
+.evst.idle{background:var(--panel2); color:var(--ink3)}
+.evchip .lv{font-size:9.5px; font-weight:900; color:var(--ink3); align-self:flex-start; margin-top:2px}
 .evchip.pick{border-color:var(--purple); background:var(--purpleL)}
-.evchip .k{font-size:9px; font-weight:900; color:#fff; background:var(--purple); border-radius:4px; padding:1px 3px}
+.evchip .k{font-size:10px; font-weight:900; color:#fff; background:var(--purple); border-radius:5px; padding:2px 4px; align-self:flex-start; margin-top:1px}
+.evempty{grid-column:1/-1; padding:18px 12px; text-align:center; font-size:13px; font-weight:700; color:var(--ink2); line-height:1.7}
+.evempty .evtoall{margin-top:8px; font-family:inherit; font-size:14px; font-weight:900; color:#fff; background:var(--purple); border:0; border-radius:10px; padding:11px 18px; min-height:46px; cursor:pointer}
 .evsum{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:10px 0 4px; padding:8px; background:var(--panel2); border-radius:10px; border:1px dashed var(--line)}
 .evsum .s{font-size:12px; font-weight:800; letter-spacing:-.3px; color:var(--ink)}
 .evsum .s.empty{color:var(--ink3); font-weight:600}
 .evsum .vs3{font-size:10px; font-weight:900; color:var(--ink3)}
-.evrow{display:flex; gap:5px; margin-left:auto}
-.evrow .mini{font-size:10px; padding:4px 7px}
+.evwarn{margin:6px 0 2px; padding:8px 10px; border-radius:10px; background:var(--amberL); font-size:11.5px; font-weight:800; color:var(--amber); line-height:1.55; word-break:keep-all}
+.evwarn div+div{margin-top:3px}
+.evwarn b{color:var(--ink)}
+.evpos{margin:2px 0 6px; padding:10px 11px 11px; border-radius:13px; background:var(--panel2); border:1.5px solid var(--line)}
+.evposh{display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; margin-bottom:8px}
+.evposh b{font-size:14px; font-weight:900; color:var(--ink); letter-spacing:-.3px}
+.evposh small{font-size:11.5px; font-weight:800; color:var(--ink3); letter-spacing:-.2px}
+.evposctl{display:grid; grid-template-columns:minmax(0,1fr) minmax(102px,1.15fr) minmax(0,1fr); gap:7px; align-items:stretch}
+.evstep{
+  font-family:inherit; font-size:16px; font-weight:900; letter-spacing:-.4px; color:var(--ink);
+  background:var(--panel); border:1.5px solid var(--line); border-radius:12px; min-height:58px; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center; gap:3px; white-space:nowrap;
+}
+.evstep:active{transform:scale(.97)}
+.evstep:disabled{opacity:.38; cursor:not-allowed}
+.evstep:disabled:active{transform:none}
+.evposval{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+  background:var(--purpleL); border:1.5px solid var(--purpleB); border-radius:12px; padding:4px 6px; min-height:58px}
+.evposval b{font-size:24px; font-weight:900; letter-spacing:-.8px; color:var(--purple); line-height:1.1; font-variant-numeric:tabular-nums}
+.evposval span{font-size:11.5px; font-weight:800; color:var(--ink2); white-space:nowrap}
+@media (max-width:640px){
+  .evgrid{max-height:min(24dvh,200px)}
+  .evtabrow button{font-size:13.5px; min-height:50px}
+  .evposctl{grid-template-columns:minmax(0,1fr) minmax(92px,1.1fr) minmax(0,1fr)}
+  .evstep{font-size:15px; min-height:54px}
+  .evposval{min-height:54px}
+  .evposval b{font-size:22px}
+  .switchrow{padding:6px 0}
+  .evpos{padding:8px 10px 9px}
+  .evposh{margin-bottom:6px}
+}
+/* 이벤트 모달 자체(v77) — 제목·닫기·하단 버튼도 태블릿/폰에서 누르기 좋게 큼직하게 */
+.modal.evmodal .mhead h2{font-size:20px; letter-spacing:-.6px}
+.modal.evmodal .mhead p{font-size:13px; line-height:1.5}
+.modal.evmodal .mx{width:36px; height:36px; font-size:16px; right:12px; top:12px}
+.modal.evmodal .mfoot .btn{font-size:15px; font-weight:900; padding:12px 18px; min-height:50px; border-radius:12px}
+.modal.evmodal .mfoot .btn.ghost{font-weight:800}
+@media (max-width:640px){
+  .modal.evmodal .mhead{padding:13px 14px 10px}
+  .modal.evmodal .mbody{padding:12px 13px}
+  .modal.evmodal .mfoot{padding:10px 13px calc(12px + env(safe-area-inset-bottom)); gap:7px}
+  .modal.evmodal .mfoot .btn{flex:1 1 auto; justify-content:center; font-size:14px; padding:10px 8px; min-height:50px}
+  .modal.evmodal .mfoot .btn.ghost{flex:0 1 auto}
+  .modal.evmodal .mfoot .btn.primary{flex:1.3 1 auto}
+}
 
 /* 선수 팝업 메뉴 */
 .pmenu{
@@ -3157,6 +3226,20 @@ function runAutoMatch(mode){
   reconcile();
 }
 
+/* =====================================================================
+   v77 — ⚡ 이벤트 모드 개선 (2026-12-22)
+   ---------------------------------------------------------------------
+   · 이벤트 모드 창: `대기 명단` / `전체 (당일 참석)` 두 탭 — 자동매칭으로 코트·대기열이
+     가득 차 있어도(hidden 또는 대진표 진행 중) 기본으로 `전체` 탭이 열려 귀가(`away`)·
+     미체크인(`pending`)을 뺀 당일 참석자 전원을 고를 수 있습니다.
+   · 선수 칩에 현재 상태 배지(`경기중` / `대기열` / `휴식` / `대기`), 대기 명단이 0명이면
+     `전체 (당일 참석) N명 보기` 안내 버튼 — `🎲 랜덤 4명` · `✨ 추천`도 현재 탭 기준.
+   · 대기열 넣을 자리: 숫자 입력 → `▲ 위` / `N번` / `▼ 아래` 스테퍼(1 ~ 대기열+1,
+     맨 앞·맨 뒤에서 해당 버튼 비활성). 폰·태블릿에서 큰 버튼·큰 글씨.
+   · 이미 코트·대기열에 있는 선수를 고르면 경고문 표시 — 기존 경기·대기열 항목은 그대로 둡니다.
+   · v76 매칭 규칙(가중치·성비 0.526)·명단·설문·동기화 주소·저장 공간은 그대로입니다.
+   =====================================================================
+*/
 /* =====================================================================
    v76 — ⚖️ A안(균형형) 전력차·상대중복 가중치 + 2026 정모 평균 성비 정정(남 52.6% : 여 47.4%)
    ---------------------------------------------------------------------
@@ -7814,53 +7897,125 @@ function openSubModal(pid){
   paint();
 }
 
-/* ------------------------------ 이벤트 모드 ------------------------------ */
+/* ------------------------------ 이벤트 모드 (v77) ------------------------------
+   · 자동매칭(대진표)으로 코트·대기열에 전원이 배정돼 availablePlayers()가 0명이어도
+     '전체 (당일 참석)' 탭에서 당일 참석자 전원(귀가 away · 출석 대기 pending 제외)을 고를 수 있다.
+   · 각 선수 칩에 현재 위치(경기중 · 휴식 · 대기열 · 대기)를 작게 표시한다.
+   · 대기열 삽입 위치는 숫자 입력 대신 [▲ 위] [N번 · 맨 앞] [▼ 아래] 스테퍼로 1 ~ (대기열 수+1) 범위를 오간다.
+   · 바로 고를 수 있는 대기자가 없거나 자동매칭(대진표)이 도는 중이고 당일 참석자가 있으면 모달을 열 때 '전체' 탭이 기본.
+   ------------------------------------------------------------------------------ */
 function openEventModal(){
   var pick = {A:[], B:[]};
-  var tab = 'wait';
   var countGame = true;
   var pos = 1;
+
+  /* 당일 참석 = 출석(idle) + 휴식(rest). 귀가·퇴장(away)과 아직 체크인 전(pending)은 뺀다 */
+  function attendees(){
+    return state.players.filter(function(p){ return p.status !== 'away' && p.status !== 'pending'; });
+  }
+  function waitPool(){
+    return availablePlayers().concat(state.players.filter(function(p){ return p.status === 'rest'; }));
+  }
+  /* 자동매칭(대진표)이 도는 중인지 — 대기열·코트에 대진표 경기가 남아 있는지 */
+  function bracketRunning(){
+    return state.queue.some(function(q){ return q.mode === 'bracket'; })
+        || state.courts.some(function(m){ return m && m.mode === 'bracket'; });
+  }
+  var allList = attendees();
+  var waitList = waitPool();
+  /* 대진표(자동매칭)로 코트·대기열에 전원이 배정됐거나 바로 고를 대기자가 없으면 '전체' 탭부터 */
+  var tab = ((availablePlayers().length === 0 || bracketRunning()) && allList.length) ? 'all' : 'wait';
 
   var body = document.createElement('div');
   body.innerHTML =
     '<div class="evtabs">' +
-      '<button data-tab="wait" class="on">대기 명단에서</button>' +
-      '<button data-tab="all">전체 (휴식 포함)</button>' +
-      '<span class="evrow"><button class="mini" data-ev="random">🎲 랜덤 4명</button>' +
-      '<button class="mini" data-ev="recommend">✨ 추천</button>' +
-      '<button class="mini" data-ev="clear">비우기</button></span>' +
+      '<div class="evtabrow" role="tablist">' +
+        '<button type="button" role="tab" data-tab="wait"' + (tab === 'wait' ? ' class="on" aria-selected="true"' : ' aria-selected="false"') + '>' +
+          '대기 명단<small>바로 고를 수 있는 <b>' + waitList.length + '</b>명</small></button>' +
+        '<button type="button" role="tab" data-tab="all"' + (tab === 'all' ? ' class="on" aria-selected="true"' : ' aria-selected="false"') + '>' +
+          '전체 (당일 참석)<small>코트·대기열·휴식 <b>' + allList.length + '</b>명</small></button>' +
+      '</div>' +
+      '<div class="evrow">' +
+        '<button type="button" class="mini" data-ev="random">🎲 랜덤 4명</button>' +
+        '<button type="button" class="mini" data-ev="recommend">✨ 추천</button>' +
+        '<button type="button" class="mini" data-ev="clear">비우기</button>' +
+      '</div>' +
     '</div>' +
     '<div class="evgrid" id="evGrid"></div>' +
     '<div class="evsum" id="evSum"></div>' +
+    '<div class="evwarn" id="evWarn" hidden></div>' +
     '<div class="switchrow"><button class="sw on" id="evSwitch" aria-label="게임 수 카운트"></button>' +
       '<span class="swl">게임 수 카운트(+1) 포함<small>끄면 이 경기는 누적 게임 수에 넣지 않아요</small></span></div>' +
-    '<div class="field" style="margin-top:2px"><label>대기열 삽입 위치 (1 = 맨 앞)</label>' +
-      '<input id="evPos" type="number" min="1" step="1" value="1"></div>' +
+    '<div class="evpos">' +
+      '<div class="evposh"><b>대기열 삽입 위치</b><small id="evPosSub"></small></div>' +
+      '<div class="evposctl">' +
+        '<button type="button" class="evstep" id="evUp" aria-label="한 칸 위로 (맨 앞쪽)">▲ 위</button>' +
+        '<div class="evposval" aria-live="polite"><b id="evPosNum">1번</b><span id="evPosTxt">맨 앞</span></div>' +
+        '<button type="button" class="evstep" id="evDown" aria-label="한 칸 아래로 (맨 뒤쪽)">▼ 아래</button>' +
+      '</div>' +
+      '<input type="hidden" id="evPos" value="1">' +
+    '</div>' +
     '<p class="note" style="margin-top:2px">이벤트 경기는 대기열에서 <b>보라색 ⚡ 배지</b>로 표시됩니다.</p>';
 
+  function maxPos(){ return state.queue.length + 1; }
+  function posWord(p){
+    if (p <= 1) return '맨 앞';
+    if (p >= maxPos()) return '맨 뒤';
+    return '대기열 ' + p + '번째';
+  }
+  function paintPos(){
+    pos = clamp(pos, 1, maxPos());
+    $('#evPos', body).value = String(pos);
+    $('#evPosNum', body).textContent = pos + '번';
+    $('#evPosTxt', body).textContent = posWord(pos);
+    $('#evPosSub', body).textContent = state.queue.length
+      ? ('지금 대기열 ' + state.queue.length + '경기 · 맨 앞 1번 ~ 맨 뒤 ' + maxPos() + '번')
+      : '지금 대기열이 비어 있어요';
+    $('#evUp', body).disabled = pos <= 1;
+    $('#evDown', body).disabled = pos >= maxPos();
+  }
   function pool(){
-    var base = availablePlayers();
-    if (tab === 'all'){
-      base = base.concat(state.players.filter(function(p){ return p.status === 'rest'; }));
-    }
-    return base;
+    return tab === 'all' ? attendees() : waitPool();
+  }
+  function placeMaps(){
+    var court = {}, queue = {};
+    state.courts.forEach(function(m){ if (m) m.teamA.concat(m.teamB).forEach(function(id){ court[id] = 1; }); });
+    state.queue.forEach(function(q){ q.teamA.concat(q.teamB).forEach(function(id){ queue[id] = 1; }); });
+    return { court:court, queue:queue };
+  }
+  /* 지금 이 선수가 어디에 있는지 — 코트 → 휴식 → 대기열 → 대기 순 */
+  function whereOf(p, pm){
+    if (pm.court[p.id]) return { key:'court', label:'경기중' };
+    if (p.status === 'rest') return { key:'rest', label:'휴식' };
+    if (pm.queue[p.id]) return { key:'queue', label:'대기열' };
+    return { key:'idle', label:'대기' };
   }
   function drawGrid(){
     var list = pool();
+    var pm = placeMaps();
     var grid = $('#evGrid', body);
     if (!list.length){
-      grid.innerHTML = '<div class="empty-note" style="grid-column:1/-1;padding:18px">고를 수 있는 선수가 없어요.</div>';
+      grid.innerHTML = tab === 'wait'
+        ? '<div class="evempty">지금 바로 고를 수 있는 대기 선수가 없어요.' +
+            (allList.length ? '<br><button type="button" class="evtoall" data-tab="all">전체 (당일 참석) ' + allList.length + '명 보기</button>' : '') +
+          '</div>'
+        : '<div class="evempty">당일 참석한 친구가 없어요.<br>[👥 출석]으로 참석자를 체크인해 주세요.</div>';
     } else {
       grid.innerHTML = list.map(function(p){
         var at = pick.A.indexOf(p.id) >= 0 ? 'A' + (pick.A.indexOf(p.id)+1)
                : pick.B.indexOf(p.id) >= 0 ? 'B' + (pick.B.indexOf(p.id)+1) : '';
-        return '<button class="evchip' + (p.gender === 'F' ? ' f' : '') + (at ? ' pick' : '') + '" data-evpid="' + p.id + '">' +
-          '<span class="g"></span><span class="n">' + esc(p.name) + '</span>' +
-          (at ? '<span class="k">' + at + '</span>' : '<span style="margin-left:auto;font-size:9px;color:var(--ink3);font-weight:800">' + esc(p.level) + '</span>') +
+        var st = whereOf(p, pm);
+        return '<button type="button" class="evchip' + (p.gender === 'F' ? ' f' : '') + (at ? ' pick' : '') + '" data-evpid="' + p.id + '"' +
+            ' title="' + esc(p.name + ' · ' + st.label + ' · ' + p.level) + '">' +
+          '<span class="g"></span>' +
+          '<span class="evcm"><span class="n">' + esc(p.name) + '</span>' +
+            '<span class="evst ' + st.key + '">' + st.label + '</span></span>' +
+          (at ? '<span class="k">' + at + '</span>' : '<span class="lv">' + esc(p.level) + '</span>') +
         '</button>';
       }).join('');
     }
     drawSum();
+    paintPos();
   }
   function drawSum(){
     var sum = $('#evSum', body);
@@ -7870,15 +8025,25 @@ function openEventModal(){
     };
     sum.innerHTML = '<span style="font-size:10px;font-weight:900;color:#93b4ff">A</span>' + nm(pick.A) +
       '<span class="vs3">vs</span><span style="font-size:10px;font-weight:900;color:#ffa3cd">B</span>' + nm(pick.B);
+    /* 이미 코트·대기열에 있는 선수를 고르면 — 기존 경기에는 그대로 남는다(자동으로 빠지지 않음) */
+    var warn = $('#evWarn', body);
+    var pm = placeMaps();
+    var ids = pick.A.concat(pick.B);
+    var nmOf = function(id){ return P(id) ? P(id).name : '?'; };
+    var onCourt = ids.filter(function(id){ return pm.court[id]; }).map(nmOf);
+    var inQueue = ids.filter(function(id){ return pm.queue[id] && !pm.court[id]; }).map(nmOf);
+    var lines = [];
+    if (onCourt.length) lines.push('⚠️ <b>' + esc(onCourt.join(' · ')) + '</b> 님은 지금 코트에서 경기 중이에요 — 기존 경기는 그대로 두고 이벤트 경기가 따로 추가돼요.');
+    if (inQueue.length) lines.push('⚠️ <b>' + esc(inQueue.join(' · ')) + '</b> 님은 대기열에 이미 있어요 — 기존 대기 경기에도 이름이 그대로 남아요.');
+    warn.hidden = !lines.length;
+    warn.innerHTML = lines.map(function(l){ return '<div>' + l + '</div>'; }).join('');
   }
   function toggle(id){
-    var at;
-    if (pick.A.indexOf(id) >= 0){ at = pick.A.splice(pick.A.indexOf(id),1); }
-    else if (pick.B.indexOf(id) >= 0){ at = pick.B.splice(pick.B.indexOf(id),1); }
+    if (pick.A.indexOf(id) >= 0){ pick.A.splice(pick.A.indexOf(id),1); }
+    else if (pick.B.indexOf(id) >= 0){ pick.B.splice(pick.B.indexOf(id),1); }
     else if (pick.A.length < 2) pick.A.push(id);
     else if (pick.B.length < 2) pick.B.push(id);
     else { toast('4명을 다 골랐어요. 한 명을 눌러 빼 주세요.', {kind:'warn'}); return; }
-    void at;
     drawGrid();
   }
   function clear(){ pick = {A:[], B:[]}; drawGrid(); }
@@ -7890,6 +8055,26 @@ function openEventModal(){
       mode:'event', event:true, countGame:countGame
     };
   }
+  /* 현재 탭의 pool()으로 4명 추천 — 게임 수 적은 순 12명 안에서 급수·중복 균형(evaluateCombo 'level')이 좋은 조합 */
+  function recommendFromPool(){
+    var list = pool().slice().sort(function(a,b){
+      if ((a.games||0) !== (b.games||0)) return (a.games||0) - (b.games||0);
+      return (a.lastEndAt || a.jo || 0) - (b.lastEndAt || b.jo || 0);
+    });
+    if (list.length < 4){ toast('4명 이상 있어야 추천으로 뽑을 수 있어요.', {kind:'err'}); return null; }
+    var win = list.slice(0, 12), best = null;
+    for (var a=0;a<win.length-3;a++)
+      for (var b=a+1;b<win.length-2;b++)
+        for (var c=b+1;c<win.length-1;c++)
+          for (var d=c+1;d<win.length;d++){
+            var four = [win[a], win[b], win[c], win[d]];
+            var r = evaluateCombo(four, 'level');
+            if (!r) continue;
+            if (!best || r.score < best.score) best = { score:r.score, A:r.A, B:r.B };
+          }
+    if (!best){ toast('조건에 맞는 조합을 찾지 못했어요.', {kind:'err'}); return null; }
+    return best;
+  }
 
   body.addEventListener('click', function(e){
     var t = e.target.closest('[data-evpid],[data-tab],[data-ev]');
@@ -7897,7 +8082,11 @@ function openEventModal(){
     if (t.dataset.evpid){ toggle(t.dataset.evpid); return; }
     if (t.dataset.tab){
       tab = t.dataset.tab;
-      $$('.evtabs button[data-tab]', body).forEach(function(b){ b.classList.toggle('on', b.dataset.tab === tab); });
+      $$('.evtabrow button[data-tab]', body).forEach(function(b){
+        var on = b.dataset.tab === tab;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
       drawGrid(); return;
     }
     var act = t.dataset.ev;
@@ -7910,9 +8099,9 @@ function openEventModal(){
       drawGrid(); return;
     }
     if (act === 'recommend'){
-      var r = generateMatch('level');
-      if (r.error){ toast(r.error, {kind:'err'}); return; }
-      pick = { A: r.A.map(function(p){ return p.id; }), B: r.B.map(function(p){ return p.id; }) };
+      var best = recommendFromPool();
+      if (!best) return;
+      pick = { A: best.A.map(function(p){ return p.id; }), B: best.B.map(function(p){ return p.id; }) };
       drawGrid(); return;
     }
   });
@@ -7920,12 +8109,14 @@ function openEventModal(){
     countGame = !countGame;
     this.classList.toggle('on', countGame);
   });
+  $('#evUp', body).addEventListener('click', function(){ pos = clamp(pos - 1, 1, maxPos()); paintPos(); });
+  $('#evDown', body).addEventListener('click', function(){ pos = clamp(pos + 1, 1, maxPos()); paintPos(); });
 
   drawGrid();
 
-  openModal({
+  var mm = openModal({
     title:'⚡ 이벤트 모드',
-    sub:'4명을 골라 <b>보라색 이벤트 경기</b>를 만들어요. 대기열 맨 앞 등 원하는 순서로 넣을 수 있습니다.',
+    sub:'4명을 골라 <b>보라색 이벤트 경기</b>를 만들어요. ▲▼로 대기열 위치를 정할 수 있습니다.',
     wide:true,
     body: body,
     actions: [
@@ -7941,13 +8132,14 @@ function openEventModal(){
         } },
       { label:'대기열에 넣기', kind:'primary', onClick:function(c){
           var m = makeItem(); if (!m) return;
-          pos = parseInt($('#evPos', body).value, 10) || 1;
+          pos = clamp(parseInt($('#evPos', body).value, 10) || 1, 1, maxPos());
           addMatchToQueue(m, { pos: pos });
           reconcile();
           c();
         } }
     ]
   });
+  try { mm.box.classList.add('evmodal'); } catch(e){}
 }
 
 /* ------------------------------ 구글 시트 연동(준비) ------------------------------ */
