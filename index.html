@@ -1134,6 +1134,17 @@ table.brk td.tm small.tmev{color:var(--purple); font-size:8.5px}
 .evmodeb.evmodefull{grid-column:1/-1}
 .modal.evmodal.courtmode .mfoot .btn.primary,
 .modal.evmodal.premode .mfoot .btn.primary{background:var(--purple); border-color:var(--purple)}
+/* ===== v79.1 — 이벤트 모달 연속 등록: 상단 추가 배너 · 사전 이벤트 개수 배지 ===== */
+.evdone{margin:0 0 9px; padding:10px 12px 11px; border-radius:13px; background:var(--greenL); border:1.5px solid var(--greenB); color:var(--ink); font-size:12.5px; font-weight:800; line-height:1.55; letter-spacing:-.2px; word-break:keep-all; text-align:left}
+.evdone[hidden]{display:none}
+.evdone .evdmain{font-size:14px; font-weight:900; color:var(--greenD); letter-spacing:-.4px}
+.evdone .evdmain b{color:var(--ink)}
+.evdone .evdnext{display:block; margin-top:2px; font-size:12.5px; font-weight:900; color:var(--greenD)}
+.evdone .evdnext b{color:var(--ink)}
+.evdone .evdlog{display:block; margin-top:6px; padding-top:6px; border-top:1px dashed var(--greenB); font-size:11.5px; font-weight:800; color:var(--ink2)}
+.evdone .evdlog b{color:var(--ink)}
+.evdone .evdlog i{font-style:normal; color:var(--ink3); margin:0 3px}
+.evprecount{margin-left:auto; font-size:11.5px; font-weight:900; color:var(--purple); background:var(--purpleL); border:1px solid var(--purpleB); border-radius:999px; padding:2px 9px; white-space:nowrap; letter-spacing:-.2px}
 @media (max-width:640px){
   .evmodeb b{font-size:14px}
   .evmodeb small{font-size:10.5px}
@@ -3594,6 +3605,23 @@ function runAutoMatch(mode){
 }
 
 /* =====================================================================
+   v79.1 — ✏️ 김영선B·C 남(M) 정정 + ⚡ 이벤트 모달 연속 등록(창 유지) (2026-12-22)
+   ---------------------------------------------------------------------
+   · 사전 명단(BRK_ROSTER) 성별 정정 — 김영선B(용인 B) · 김영선C(시흥 C)를 'F' → 'M'으로 바로잡았습니다
+     (사용자 확인: 둘 다 남자). 명단 성별 인원 남 60·여 69 → **남 62·여 67**.
+   · ⚡ 이벤트 모달 연속 등록 — `대기열에 넣기` · `사전 이벤트 등록` · `코트 지정 · 끝나면 바로`로
+     추가/등록해도 창을 닫지 않고 그대로 유지합니다. 방금 고른 4명(pick)만 비워 바로 다음 4명을
+     이어서 고를 수 있고, 상단 초록 배너에 `✅ N경기 추가됐어요 (방금 등록: A·B vs C·D) — 다음 4명을
+     이어서 골라 보세요!` 와 누적 목록을 띄웁니다. 하단 왼쪽 버튼은 1건 이상 추가하면 `완료 · 닫기`.
+   · 동적 갱신 — 대기열 길이 문구·스테퍼 범위(1 ~ N+1, pos clamp), 탭 인원수, 선수 칩 상태 배지
+     (`대기열`·`예약`·`경기중`·`사전`), 코트 버튼 상태(`예약있음`/`경기중`/`빈 코트`), 사전 이벤트
+     개수 배지(`사전 이벤트 N경기`)가 추가 직후 바로 새로 그려집니다.
+   · `수정` 모드로 연 사전 이벤트만 기존처럼 저장 후 모달을 닫고 자동매칭 창으로 복귀합니다.
+   · 유지: v79 사전 이벤트·세트 배치 · v78 코트 예약·2줄 배지(82px) · v77 ▲▼ 스테퍼·전체 탭 ·
+     v76 A안 가중치 · v75 2급수↓ 잠금. BRK_TEST_MALE_RATIO(0.526)는 이번에는 그대로 둡니다.
+   =====================================================================
+*/
+/* =====================================================================
    v79 — ⚡ 사전 이벤트 등록 & 세트 배치(자동매칭 게임 수 합산) (2026-12-22)
    ---------------------------------------------------------------------
    · ⚡ 이벤트 모달 `투입 방식`에 세 번째 탭 **자동매칭 전 미리 등록** 추가 — 4명을 고르고
@@ -3891,7 +3919,8 @@ function brkTestN(count){
    · 2026 내멋대로78 정기모임 참석자 129명(downloads/naemeotdaero78_2026_participants.csv)의
      실제 이름·실제 급수를 그대로 씁니다 — 박용혁·이월연·김한송 3명 제외, 급수가 없던 3명(김은애·김정수·지연)은 뺐습니다.
    · '초심'은 보드 급수 체계에 맞춰 E로 넣었고, 동명이인은 김수연B·김수연D · 김영선B·김영선C로 구분합니다.
-   · 성별은 CSV에 없어 이름으로 매핑했습니다 — 남 60 · 여 69 (v75.1에서 김명진을 'F' → 'M'으로 정정: 남 59·여 70 → 남 60·여 69).
+   · 성별은 CSV에 없어 이름으로 매핑했습니다 — 남 62 · 여 67 (v75.1에서 김명진을 'F' → 'M'으로 정정: 남 59·여 70 → 남 60·여 69,
+     v79.1에서 김영선B·김영선C를 'F' → 'M'으로 정정: 남 60·여 69 → 남 62·여 67).
    · 뽑는 순서는 매번 섞고, 이미 명단에 있는 사람은 뒤로 미룹니다(그 성별이 모자라면 이름 뒤에 2·3을 붙임). */
 var BRK_ROSTER = [
   ['강자빈','F','D'], ['강혜영','F','A'],
@@ -3906,7 +3935,7 @@ var BRK_ROSTER = [
   ['김수연B','F','B'], ['김수연D','F','D'],
   ['김승환','M','C'], ['김시원','F','C'],
   ['김여은','F','A'], ['김영근','M','A'],
-  ['김영선B','F','B'], ['김영선C','F','C'],
+  ['김영선B','M','B'], ['김영선C','M','C'],
   ['김영아','F','C'], ['김영애','F','A'],
   ['김영은','F','D'], ['김영진','M','B'],
   ['김용한','M','A'], ['김원복','M','B'],
@@ -3969,7 +3998,7 @@ function brkShuffle(a){
 function brkBaseName(n){ return String(n || '').replace(/[0-9]+$/, ''); }
 
 /* 고른 인원수(n)와 성별 구성(mixMode)에 맞춰 실제 참석자 명단에서 뽑는다.
-   남자만·여자만인데 그 성별 인원이 모자라면(남 60·여 69명) 같은 사람이 번호를 달고 다시 들어간다. */
+   남자만·여자만인데 그 성별 인원이 모자라면(남 62·여 67명) 같은 사람이 번호를 달고 다시 들어간다. */
 function brkNames(n, mixMode, taken){
   var used = {};
   (taken || []).forEach(function(x){ used[brkBaseName(x)] = 1; });
@@ -4077,7 +4106,7 @@ function brkClearTest(){
      (예: 12명 → 6·6, 16명 → 8·8, 60명 → 32·28).
    v69 — 남·여 혼합은 2026 내멋대로78 정모 8회 평균 성비에 맞춘다(처음엔 50.3 : 49.7 · 남 156 · 여 154,
      v76에서 52.6 : 47.4로 정정). 예전(v68)에는 6:4(4명 단위 올림)라 24명이면 남 16·여 8이었다.
-   · 남·여 혼합일 때는 실제 명단(BRK_ROSTER 남 60·여 69 — v75.1 김명진 'M' 정정 반영)의 성별 인원을 넘지 않게 자른다.
+   · 남·여 혼합일 때는 실제 명단(BRK_ROSTER 남 62·여 67 — v79.1 김영선B·김영선C 'M' 정정 반영)의 성별 인원을 넘지 않게 자른다.
    · 남자만·여자만은 그대로다(모자라면 brkNames가 이름 뒤에 번호를 붙여 채운다). */
 var BRK_TEST_MALE_RATIO = 0.526;     /* v76 — 2026 정모 8회 평균 성비(김명진 F→M 반영) 남 163명(52.6%) : 여 147명(47.4%) */
 function brkMixM(n, mixMode){
@@ -4086,8 +4115,8 @@ function brkMixM(n, mixMode){
   var haveM = 0, haveF = 0;
   BRK_ROSTER.forEach(function(r){ if (r[1] === 'F') haveF++; else haveM++; });
   var m = Math.round(n * BRK_TEST_MALE_RATIO);
-  if (m > haveM) m = haveM;                          /* 남 명단 인원(60명)을 넘지 않게 */
-  if (n - m > haveF) m = Math.max(0, n - haveF);     /* 여 명단 인원(69명)을 넘지 않게 */
+  if (m > haveM) m = haveM;                          /* 남 명단 인원(62명)을 넘지 않게 */
+  if (n - m > haveF) m = Math.max(0, n - haveF);     /* 여 명단 인원(67명)을 넘지 않게 */
   return m;
 }
 function brkTestBody(n, mixMode, exist){
@@ -8651,8 +8680,8 @@ function openEventModal(opt){
     afterSet = Math.max(0, parseInt(editPe.afterSet, 10) || 0);
   }
   var mm = null;
-
-  /* 당일 참석 = 출석(idle) + 휴식(rest). 귀가·퇴장(away)과 아직 체크인 전(pending)은 뺀다 */
+  var addedCount = 0;    /* v79.1 — 이 창에서 연속으로 추가/등록한 경기 수 */
+  var addedLog = [];     /* v79.1 — 추가한 경기 목록(배너의 누적 안내) */
   function attendees(){
     return state.players.filter(function(p){ return p.status !== 'away' && p.status !== 'pending'; });
   }
@@ -8672,12 +8701,14 @@ function openEventModal(opt){
 
   var body = document.createElement('div');
   body.innerHTML =
+    /* v79.1 — 연속 등록 안내 배너(추가할 때마다 갱신) */
+    '<div class="evdone" id="evDone" role="status" aria-live="polite" hidden></div>' +
     '<div class="evtabs">' +
       '<div class="evtabrow" role="tablist">' +
         '<button type="button" role="tab" data-tab="wait"' + (tab === 'wait' ? ' class="on" aria-selected="true"' : ' aria-selected="false"') + '>' +
-          '대기 명단<small>바로 고를 수 있는 <b>' + waitList.length + '</b>명</small></button>' +
+          '대기 명단<small>바로 고를 수 있는 <b id="evWaitN">' + waitList.length + '</b>명</small></button>' +
         '<button type="button" role="tab" data-tab="all"' + (tab === 'all' ? ' class="on" aria-selected="true"' : ' aria-selected="false"') + '>' +
-          '전체 (당일 참석)<small>코트·대기열·휴식' + (resvCount ? '·예약' : '') + ' <b>' + allList.length + '</b>명</small></button>' +
+          '전체 (당일 참석)<small><span id="evAllSubTxt">코트·대기열·휴식' + (resvCount ? '·예약' : '') + '</span> <b id="evAllN">' + allList.length + '</b>명</small></button>' +
       '</div>' +
       '<div class="evrow">' +
         '<button type="button" class="mini" data-ev="random">🎲 랜덤 4명</button>' +
@@ -8716,7 +8747,7 @@ function openEventModal(opt){
     '</div>' +
     /* v79 — 사전 이벤트: 투입 세트(▲ 위 / N세트 후 / ▼ 아래) */
     '<div class="evpos" id="evPreBox" hidden>' +
-      '<div class="evposh"><b>투입 세트</b><small id="evPreSub"></small></div>' +
+      '<div class="evposh"><b>투입 세트</b><small id="evPreSub"></small><span class="evprecount" id="evPreCount">사전 이벤트 0경기</span></div>' +
       '<div class="evposctl">' +
         '<button type="button" class="evstep" id="evPreUp" aria-label="한 세트 앞으로">▲ 위</button>' +
         '<div class="evposval" aria-live="polite"><b id="evPreNum">맨 앞</b><span id="evPreTxt">1세트 전</span></div>' +
@@ -8746,6 +8777,73 @@ function openEventModal(opt){
   function pool(){
     return tab === 'all' ? attendees() : waitPool();
   }
+  /* v79.1 — 연속 등록 뒤 달라진 인원·상태를 모달 안에서 바로 새로 그린다 */
+  function paintTabs(){
+    var w = $('#evWaitN', body), a = $('#evAllN', body), sub = $('#evAllSubTxt', body);
+    if (w) w.textContent = String(waitList.length);
+    if (a) a.textContent = String(allList.length);
+    if (sub) sub.textContent = '코트·대기열·휴식' + (resvCount ? '·예약' : '');
+  }
+  function paintPreCount(){
+    var el = $('#evPreCount', body);
+    if (el) el.textContent = '사전 이벤트 ' + (state.preEvents || []).length + '경기';
+  }
+  function updateCloseLabel(){
+    if (!mm) return;
+    var g = $('.mfoot .btn.ghost', mm.box);
+    if (g) g.textContent = addedCount > 0 ? '완료 · 닫기' : '취소';
+  }
+  /* v79.1 — 추가 직후 상단 초록 배너: 방금 추가한 경기 + 누적 목록 + 다음 행동 안내 */
+  function paintDone(){
+    var el = $('#evDone', body);
+    if (!el) return;
+    if (!addedCount){ el.hidden = true; el.innerHTML = ''; return; }
+    var last = addedLog[addedLog.length - 1];
+    var team = esc(last.a.join('·')) + ' vs ' + esc(last.b.join('·'));
+    var verb = last.kind === 'pre' ? '등록' : '추가';
+    var next = '';
+    if (last.kind === 'court' && last.extra){
+      next = last.extra.entered
+        ? ' — 코트 ' + (last.extra.idx + 1) + '에 바로 투입했어요.'
+        : ' — 코트 ' + (last.extra.idx + 1) + '가 끝나면 바로 들어가요.';
+    } else if (last.kind === 'pre' && last.extra){
+      next = ' — 사전 이벤트 ' + (state.preEvents || []).length + '경기 (' +
+        (last.extra.afterSet > 0 ? (last.extra.afterSet + '세트 후') : '맨 앞') +
+        (last.extra.countGame === false ? ' · 게임수 제외' : ' · 게임수 +1') + ')';
+    }
+    var log = addedLog.map(function(x, i){
+      return '<i>·</i>' + (i + 1) + ' <b>' + esc(x.a.join('·')) + '</b> vs <b>' + esc(x.b.join('·')) + '</b>';
+    }).join(' ');
+    el.hidden = false;
+    el.innerHTML =
+      '<div class="evdmain">✅ ' + addedCount + '경기 ' + verb + '됐어요 (방금 등록: ' + team + ')</div>' +
+      '<span class="evdnext">👉 다음 4명을 이어서 골라 보세요!' + esc(next) + '</span>' +
+      (addedCount > 1 ? '<span class="evdlog"><b>지금까지 ' + addedCount + '경기</b> ' + log + '</span>' : '');
+  }
+  function refreshAfterAdd(){
+    allList = attendees();
+    waitList = waitPool();
+    resvCount = (state.courtReserved || []).filter(Boolean).length;
+    paintTabs();
+    drawGrid();
+    paintCourts();
+    paintPreSet();
+    paintPreCount();
+    syncFoot();
+  }
+  /* v79.1 — 추가/등록 완료: 경기 수·기록 누적 → 고른 4명만 비우고 → 모달은 그대로 둔 채 새로 그린다 */
+  function afterAdded(kind, aIds, bIds, extra){
+    var nm = function(ids){ return ids.map(function(id){ return P(id) ? P(id).name : '?'; }); };
+    addedCount++;
+    addedLog.push({ kind:kind, a:nm(aIds), b:nm(bIds), extra: extra || null });
+    pick = { A:[], B:[] };
+    refreshAfterAdd();
+    paintDone();
+    updateCloseLabel();
+    var last = addedLog[addedLog.length - 1];
+    toast('✅ ' + addedCount + '경기 ' + (kind === 'pre' ? '등록' : '추가') + '됐어요 (방금 등록: ' +
+          last.a.join('·') + ' vs ' + last.b.join('·') + ') — 다음 4명을 이어서 골라 보세요!', {kind:'ok', ms:2600});
+  }
   /* v78 — 투입 방식·코트 선택 값에 맞춰 오른쪽 아래 버튼 글씨와 안내 문구 바꾸기 */
   function syncFoot(){
     if (!mm) return;
@@ -8764,11 +8862,13 @@ function openEventModal(opt){
     if (qb) qb.hidden = mode !== 'queue';
     if (cb) cb.hidden = mode !== 'court';
     if (pb) pb.hidden = mode !== 'pre';
-    if (nt) nt.innerHTML = mode === 'court'
+    if (nt) nt.innerHTML = (mode === 'court'
       ? '코트에 예약된 이벤트는 그 코트 카드에 <b>보라색 ⚡ 이벤트 예약</b> 배지로 보이고, 그 코트가 끝나면 대기열보다 먼저 바로 들어가요.'
       : (mode === 'pre'
         ? '사전 이벤트는 <b>🤖 자동매칭 창의 ⚡ 사전 이벤트 목록</b>에 쌓이고, [대진표 만들기] 때 지정한 세트 위치에 보라색 <b>⚡ 이벤트</b> 경기로 들어가요.'
-        : '이벤트 경기는 대기열에서 <b>보라색 ⚡ 배지</b>로 표시됩니다.');
+        : '이벤트 경기는 대기열에서 <b>보라색 ⚡ 배지</b>로 표시됩니다.'))
+      + (editId ? '' : '<br><b>연속 등록</b> — 넣어도 창은 그대로 열려 있고 방금 고른 4명만 비워져요. 다음 4명을 이어서 골라 보세요.');
+    updateCloseLabel();
     $$('.evmodeb', body).forEach(function(b){
       var on = b.dataset.evmod === mode;
       b.classList.toggle('on', on);
@@ -8980,7 +9080,9 @@ function openEventModal(opt){
     actions: [
       { label:'취소', kind:'ghost', onClick:function(c){ c(); } },
       { label:'대기열에 넣기', kind:'primary', onClick:function(c){
-          /* v79 — 사전 이벤트(자동매칭 전 미리 등록): state.preEvents에 넣고 자동매칭 창 목록으로 돌아간다 */
+          /* v79 — 사전 이벤트(자동매칭 전 미리 등록): state.preEvents에 넣는다
+             v79.1 — 수정 모드만 저장 후 창을 닫고 자동매칭 창으로 복귀. 신규 등록·대기열·코트 지정은
+                     창을 그대로 둔 채 방금 고른 4명만 비우고 다음 4명을 이어서 고르게 한다 */
           if (mode === 'pre'){
             if (pick.A.length + pick.B.length !== 4){ toast('4명을 골라 주세요.', {kind:'err'}); return; }
             var pids = pick.A.concat(pick.B);
@@ -8994,25 +9096,30 @@ function openEventModal(opt){
                 return { id: e.id, players: pids.slice(), countGame: countGame, afterSet: afterSet };
               });
               if (!found) state.preEvents.push({ id: uid('pe'), players: pids.slice(), countGame: countGame, afterSet: afterSet });
-            } else {
-              state.preEvents.push({ id: uid('pe'), players: pids.slice(), countGame: countGame, afterSet: afterSet });
+              save(); render(); c();
+              toast('사전 이벤트로 수정했어요 — 자동매칭 대진표의 ' +
+                    (afterSet <= 0 ? '맨 앞' : (afterSet + '세트 후')) + '에 들어가요', {kind:'ok', ms:3200});
+              if (opt.onDone){ try { opt.onDone(); } catch(e){} }
+              return;
             }
-            save(); render(); c();
-            toast('사전 이벤트로 ' + (editId ? '수정' : '등록') + '했어요 — 자동매칭 대진표의 ' +
-                  (afterSet <= 0 ? '맨 앞' : (afterSet + '세트 후')) + '에 들어가요', {kind:'ok', ms:3200});
+            state.preEvents.push({ id: uid('pe'), players: pids.slice(), countGame: countGame, afterSet: afterSet });
+            save(); render();
+            afterAdded('pre', pick.A.slice(), pick.B.slice(), { afterSet: afterSet, countGame: countGame });
             if (opt.onDone){ try { opt.onDone(); } catch(e){} }
             return;
           }
           var m = makeItem(); if (!m) return;
           if (mode === 'court'){
             if (courtPick == null){ toast('들어갈 코트를 먼저 눌러 주세요.', {kind:'err'}); return; }
-            placeEventOnCourt(c, courtPick, m);
+            placeEventOnCourt(c, courtPick, m, { keepOpen:true, onPlaced:function(res){
+              afterAdded('court', pick.A.slice(), pick.B.slice(), res);
+            }});
             return;
           }
           pos = clamp(parseInt($('#evPos', body).value, 10) || 1, 1, maxPos());
           addMatchToQueue(m, { pos: pos });
           reconcile();
-          c();
+          afterAdded('queue', pick.A.slice(), pick.B.slice());
         } }
     ]
   });
@@ -9020,30 +9127,41 @@ function openEventModal(opt){
   syncFoot();
   paintCourts();
   paintPreSet();
+  paintPreCount();
+  paintDone();
+  updateCloseLabel();
 }
 
 /* v78 — 코트 지정: 빈 코트면 바로 투입, 경기 중인 코트면 state.courtReserved[코트]에 예약해 두었다가
    그 코트가 [종료]되는 순간 일반 대기열보다 먼저 투입한다. 일반 대기열(state.queue)에는 넣지 않는다.
-   이미 예약이 있는 코트를 고르면 바꿀지 먼저 물어본다. */
-function placeEventOnCourt(closeFn, idx, m){
+   이미 예약이 있는 코트를 고르면 바꿀지 먼저 물어본다.
+   v79.1 — opt.keepOpen이면 성공해도 창을 닫지 않고 opt.onPlaced(res)로 결과를 알려 준다(연속 코트 지정). */
+function placeEventOnCourt(closeFn, idx, m, opt){
+  opt = opt || {};
   var item = { id: uid('r'), teamA: m.teamA.map(function(p){ return p.id; }), teamB: m.teamB.map(function(p){ return p.id; }),
                event: true, countGame: m.countGame !== false, mode:'event', reservedAt: now() };
   var apply = function(){
     pushUndo();
     if (!state.courtReserved) state.courtReserved = new Array(state.courts.length).fill(null);
+    var res;
     if (state.courts[idx]){
       state.courtReserved[idx] = item;
-      toast('코트 ' + (idx+1) + '가 끝나면 이벤트 경기가 바로 들어가요 — 대기열에는 넣지 않았어요.', {kind:'ok', ms:3400});
+      res = { kind:'reserved', idx: idx, entered: false };
+      if (!opt.keepOpen) toast('코트 ' + (idx+1) + '가 끝나면 이벤트 경기가 바로 들어가요 — 대기열에는 넣지 않았어요.', {kind:'ok', ms:3400});
     } else if (!pauseOn() && !readyOn()){
       state.courtReserved[idx] = null;
       state.courts[idx] = courtFromQueueItem(item);
       courtEntered(idx, state.courts[idx]);
-      toast('빈 코트 ' + (idx+1) + '에 바로 투입했어요.', {kind:'ok', ms:2800});
+      res = { kind:'entered', idx: idx, entered: true };
+      if (!opt.keepOpen) toast('빈 코트 ' + (idx+1) + '에 바로 투입했어요.', {kind:'ok', ms:2800});
     } else {
       state.courtReserved[idx] = item;
-      toast('코트 ' + (idx+1) + '에 예약해 두었어요 — 다시 진행하면 바로 투입돼요.', {kind:'ok', ms:3200});
+      res = { kind:'reserved', idx: idx, entered: false };
+      if (!opt.keepOpen) toast('코트 ' + (idx+1) + '에 예약해 두었어요 — 다시 진행하면 바로 투입돼요.', {kind:'ok', ms:3200});
     }
-    save(); render(); closeFn();
+    save(); render();
+    if (opt.keepOpen){ if (opt.onPlaced){ try { opt.onPlaced(res); } catch(e){} } }
+    else closeFn();
   };
   var old = courtReservationAt(idx);
   if (old){
