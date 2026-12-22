@@ -914,6 +914,57 @@ body.autoq .qcard .qact{display:none}
 .bcell .bmode.md-same{background:#2b4c8c}
 .bcell .bmode.md-mixed{background:#8256c9}
 .bcell .bmode.md-mixhi{background:#0f7d6a}
+.bcell .bmode.md-event{background:#7c3aed}
+/* ===== v79 — 대진표 표의 ⚡ 사전 이벤트 칸: 보라 배경 + `⚡ / 이벤트` 두 줄 알약 배지 ===== */
+table.brk td.bc.ev{background:var(--purpleL)}
+table.brk tr.evtr td.tm{background:#efe7ff; color:var(--purple)}
+table.brk td.tm small.tmev{color:var(--purple); font-size:8.5px}
+.bcell .bevb{display:inline-flex; flex-direction:column; align-items:center; justify-content:center;
+  font-size:10px; font-weight:900; color:#fff; background:var(--purple); border-radius:8px;
+  padding:2px 7px 3px; line-height:1.12; letter-spacing:-.2px; margin-bottom:3px;
+  box-shadow:0 1px 3px rgba(124,58,237,.35)}
+.bcell .bevb .beb-ic{display:block; font-size:11px; line-height:1.05; font-style:normal; color:#fff; letter-spacing:0}
+.bcell .bevb .beb-tx{display:block; font-style:normal; color:#fff; letter-spacing:-.2px; font-size:10px}
+.bcell .bevnc{display:inline-block; font-style:normal; font-size:8.5px; font-weight:900; color:var(--amber);
+  background:var(--amberL); border:1px solid #f3d3a5; border-radius:5px; padding:0 4px; margin:0 0 3px;
+  letter-spacing:-.2px; line-height:1.35}
+/* ===== v79 — 🤖 자동매칭 창: ⚡ 사전 이벤트 섹션 ===== */
+.brkprebox{margin:4px 0 12px; padding:11px 12px 10px; border:1.5px solid var(--purpleB); border-radius:15px; background:var(--purpleL)}
+.brkprebox .brkordh{margin:0 0 8px}
+.brkprebox .brkordh b{color:var(--purple); font-size:16px}
+.brkprebox .brkordh small{color:var(--ink2)}
+.brkprebox .brkordh small b{color:var(--ink)}
+.brkpempty{font-size:12.5px; font-weight:700; color:var(--ink2); line-height:1.65; padding:8px 10px; margin-bottom:8px; background:var(--panel); border:1px dashed var(--purpleB); border-radius:11px; word-break:keep-all}
+.brkpempty b{color:var(--ink); font-weight:900}
+.brkprow{display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:9px 11px; margin-bottom:8px; background:var(--panel); border:1.5px solid var(--purpleB); border-radius:13px}
+.brkpno{flex:0 0 auto; width:30px; height:30px; border-radius:9px; background:var(--purple); color:#fff; font-size:15px; font-weight:900; display:flex; align-items:center; justify-content:center}
+.brkpnames{flex:1 1 220px; min-width:0; font-size:15px; font-weight:800; letter-spacing:-.4px; color:var(--ink); line-height:1.35; word-break:keep-all}
+.brkpnames b{font-weight:900}
+.brkpnames i{font-style:normal; font-size:10px; font-weight:900; color:var(--ink3); margin:0 3px}
+.brkpset{flex:0 0 auto; display:flex; align-items:center; gap:5px}
+.brkpset button{width:42px; height:42px; border-radius:11px; border:1.5px solid var(--purpleB); background:var(--purpleL); color:var(--purple); font-family:inherit; font-size:17px; font-weight:900; cursor:pointer; line-height:1}
+.brkpset button:active{background:#e4d8ff}
+.brkpset button:disabled{opacity:.3; cursor:default}
+.brkpsetl{min-width:92px; text-align:center; font-size:13.5px; font-weight:900; color:var(--purple); letter-spacing:-.3px; white-space:nowrap}
+.brkpg{flex:0 0 auto; font-family:inherit; font-size:12.5px; font-weight:900; letter-spacing:-.3px; min-height:42px; padding:0 11px; border-radius:10px;
+  border:1.5px solid var(--greenB); background:var(--greenL); color:var(--greenD); cursor:pointer; white-space:nowrap}
+.brkpg.off{border-color:#f3d3a5; background:var(--amberL); color:var(--amber)}
+.brkpbtn{flex:0 0 auto; font-family:inherit; font-size:12.5px; font-weight:900; min-height:42px; padding:0 11px; border-radius:10px;
+  border:1.5px solid var(--line); background:var(--panel2); color:var(--ink); cursor:pointer; white-space:nowrap}
+.brkprow .brkdel{width:42px; height:42px; font-size:21px; border-radius:11px}
+.brkpwarn{flex:1 1 100%; font-size:11.5px; font-weight:800; color:var(--amber); line-height:1.5}
+.brkpreacts{display:flex; gap:9px; flex-wrap:wrap}
+.brkpreacts .brkaddb{border-color:var(--purpleB); background:var(--panel); color:var(--purple); min-height:46px; font-size:14.5px; flex:0 1 auto; padding:0 18px}
+.brkpreacts .brkaddb:active{background:var(--purpleL)}
+@media (max-width:900px){
+  .brkpnames{flex:1 1 100%; order:2; margin-left:0; font-size:14.5px}
+  .brkpno{order:1}
+  .brkpset{order:3}
+  .brkpg{order:4}
+  .brkpbtn{order:5}
+  .brkprow .brkdel{order:6; margin-left:auto}
+  .brkpsetl{min-width:84px; font-size:13px}
+}
 @media (max-width:900px){
   .modal.brkx .mhead{padding:14px 15px 11px}
   .modal.brkx .mhead h2{font-size:19px}
@@ -1078,7 +1129,11 @@ body.autoq .qcard .qact{display:none}
 .evcnote{margin:8px 0 0; font-size:11.5px; font-weight:700; color:var(--ink2); line-height:1.55; word-break:keep-all}
 .evcnote b{color:var(--ink); font-weight:900}
 .evst.resv{background:#ede9fe; color:var(--purple)}
-.modal.evmodal.courtmode .mfoot .btn.primary{background:var(--purple); border-color:var(--purple)}
+/* v79 — 사전 이벤트 상태 배지 · 세 번째 투입 방식 탭(자동매칭 전 미리 등록) */
+.evst.pre{background:#ede9fe; color:var(--purple)}
+.evmodeb.evmodefull{grid-column:1/-1}
+.modal.evmodal.courtmode .mfoot .btn.primary,
+.modal.evmodal.premode .mfoot .btn.primary{background:var(--purple); border-color:var(--purple)}
 @media (max-width:640px){
   .evmodeb b{font-size:14px}
   .evmodeb small{font-size:10.5px}
@@ -1724,8 +1779,10 @@ function sampleState(){
     schema: SCHEMA,
     courtCount: 6,
     courts: courts,
+    courtReserved: new Array(6).fill(null),
     queue: queue,
     players: players,
+    preEvents: [],   /* v79 — 자동매칭 전 미리 등록한 사전 이벤트 */
     feedMode: 'auto',
     lastMode: 'level',
     meeting: '',
@@ -1831,8 +1888,12 @@ function liveSnapshot(){
     if (!r) return null;
     return { teamA:(r.teamA||[]).map(pk), teamB:(r.teamB||[]).map(pk), event:true, countGame:r.countGame !== false, mode:'event' };
   });
+  /* v79 — 사전 이벤트 등록(자동매칭 전 미리 등록한 이벤트 경기·세트 위치)도 다른 기기 현황에 함께 싣는다 */
+  var preEvents = (state.preEvents || []).map(function(e){
+    return { id:e.id, players:(e.players||[]).slice(), countGame:e.countGame !== false, afterSet:parseInt(e.afterSet,10) || 0 };
+  });
   return { v:1, at:localUpdatedAt || now(), pushedAt:now(), club:CLUB_NAME, meeting:state.meeting || '', courtCount:courts.length,
-           courts:courts, courtReserved:reserved, queue:queue, players:players, rw:rewardForSync() };   /* v67 — 1년 누적 보상 원장도 함께 */
+           courts:courts, courtReserved:reserved, queue:queue, players:players, rw:rewardForSync(), preEvents:preEvents };   /* v67 — 1년 누적 보상 원장도 함께 */
 }
 /* 이 기기 보드가 비어 있는지 — 빈 보드로 서버를 덮어쓰지 않을 때 씁니다 */
 function isEmptyBoard(){
@@ -1915,6 +1976,10 @@ function applyServerState(data, opt){
   state.courtCount = courts.length || state.courtCount;
   state.courtReserved = reserved;
   state.queue = queue;
+  /* v79 — 사전 이벤트 등록도 함께 이어받는다(옛 현황에 없으면 이 기기 값을 유지하고 normalize가 정리) */
+  var validIds = {};
+  players.forEach(function(pp){ validIds[pp.id] = 1; });
+  if (Array.isArray(data.preEvents)) state.preEvents = normPreEvents(data.preEvents, validIds);
   state.meeting = (typeof data.meeting === 'string') ? data.meeting : (state.meeting || '');
   state = normalize(state);
   applyRewardsFromServer(data.rw);   /* v67 — 다른 기기의 1년 누적 보상 원장도 함께 이어받는다 */
@@ -2056,6 +2121,27 @@ function normCourtReserved(list, courtCount, valid){
   }
   return out;
 }
+/* v79 — 사전 이벤트 등록(자동매칭 전 미리 잡아 둔 이벤트 경기) 정리.
+   각 항목 { id, players:[a1,a2,b1,b2], countGame:true|false, afterSet:0|1|2… } — 선수 4명이 모두 유효한 것만 남긴다.
+   afterSet: 0 = 맨 앞(1세트 전), 1 = 1세트 후, 2 = 2세트 후 … N = N세트 후(마지막). */
+function normPreEvents(list, valid){
+  var out = [], seen = {};
+  if (!Array.isArray(list)) return out;
+  list.forEach(function(e){
+    if (!e || typeof e !== 'object' || !Array.isArray(e.players) || e.players.length !== 4) return;
+    var ids = e.players.slice(0, 4);
+    for (var i=0;i<4;i++){
+      if (typeof ids[i] !== 'string' || !valid[ids[i]]) return;
+      for (var j=0;j<i;j++) if (ids[j] === ids[i]) return;   /* 같은 선수가 두 자리에 */
+    }
+    var id = (typeof e.id === 'string' && e.id) ? e.id : uid('pe');
+    if (seen[id]) id = uid('pe');
+    seen[id] = 1;
+    out.push({ id:id, players:ids, countGame:e.countGame !== false,
+               afterSet:clamp(parseInt(e.afterSet, 10) || 0, 0, 30) });
+  });
+  return out.slice(0, 30);
+}
 function normalize(s){
   s.schema = SCHEMA;
   s.courtCount = clamp(parseInt(s.courtCount,10) || 6, 1, 12);
@@ -2106,6 +2192,8 @@ function normalize(s){
   });
   /* v78 — 코트 이벤트 예약(courtReserved[코트번호]) 정리 — 코트 수에 맞추고 사라진 선수 예약은 버린다 */
   s.courtReserved = normCourtReserved(s.courtReserved, s.courtCount, valid);
+  /* v79 — 사전 이벤트 등록 정리 — 선수 4명이 모두 유효한 것만 남긴다(옛 저장값에는 없으면 []) */
+  s.preEvents = normPreEvents(s.preEvents, valid);
   /* v59 — 대타 3색 표시용 자리별 대타 유형은 정해진 값만 남긴다 */
   s.queue.forEach(function(q){ q.subKinds = normSubKinds(q.subKinds); });
   return s;
@@ -2481,6 +2569,28 @@ function fitQueueNames(){
         f = fitOneFont(names, cap);
       }
       names.style.fontSize = f + 'px';
+      /* v79 — '게임수 제외' 칩까지 붙어 배지가 넓어진 카드에서 가운데 정렬된 이름이 배지에 살짝 닿으면
+         글씨를 한 단계씩 줄여 겹침을 없앤다(패딩을 푼 뒤 실제 이름 칸과 배지 칸으로 잰다). */
+      if (!card.classList.contains('evbelow')){
+        if (pad || padR){ qmain.style.paddingLeft = ''; qmain.style.paddingRight = ''; }
+        var guard = 0;
+        var evOverlap = function(){
+          var er = evc.getBoundingClientRect(), worst = 0, ns = names.getElementsByClassName('nm');
+          for (var k=0;k<ns.length;k++){
+            var b = ns[k].getBoundingClientRect();
+            var w = Math.min(er.right, b.right) - Math.max(er.left, b.left);
+            var h = Math.min(er.bottom, b.bottom) - Math.max(er.top, b.top);
+            if (w > 0 && h > 0 && w * h > worst) worst = w * h;
+          }
+          return worst;
+        };
+        while (f > 13 && guard++ < 12 && evOverlap() > 0){
+          var nf = 13;
+          for (var si=0; si<FIT_STEPS.length; si++){ if (FIT_STEPS[si] < f){ nf = FIT_STEPS[si]; break; } }
+          if (nf >= f) break;
+          f = nf; names.style.fontSize = f + 'px';
+        }
+      }
     } else {
       names.style.fontSize = fitOneFont(names, cap) + 'px';
     }
@@ -3484,6 +3594,27 @@ function runAutoMatch(mode){
 }
 
 /* =====================================================================
+   v79 — ⚡ 사전 이벤트 등록 & 세트 배치(자동매칭 게임 수 합산) (2026-12-22)
+   ---------------------------------------------------------------------
+   · ⚡ 이벤트 모달 `투입 방식`에 세 번째 탭 **자동매칭 전 미리 등록** 추가 — 4명을 고르고
+     게임 수 포함(+1) 토글 · 투입 세트(▲ 위 / 맨 앞~N세트 후 / ▼ 아래)를 정해 state.preEvents에 쌓습니다.
+     기존 v77/v78 실시간 이벤트(대기열에 넣기 ▲▼ · 코트 지정 · 끝나면 바로)는 그대로 유지됩니다.
+   · 🤖 자동매칭 창에 **⚡ 사전 이벤트 (N경기)** 섹션 — 선수(A·B vs C·D) · 게임수 +1/제외 토글 ·
+     투입 세트 ▲▼ · 수정 · 삭제, + 사전 이벤트 추가. 게임 수 미리보기와 결과 안내에도 사전 이벤트를 반영합니다.
+   · 대진표 엔진(brkBuildSeq): 사전 이벤트를 지정한 세트(afterSet) 위치에 보라색 ⚡ 이벤트 경기로 끼워 넣고
+     (afterSet 0 = 맨 앞, k = k번째 세트 뒤, T 이상 = 마지막), 그 선수들은 그 세트를 이미 뛴 것으로 하여
+     앞·뒤 세트 연속 출전을 피합니다. 게임 수 포함(+1) 선수는 시작 load에 +1을 미리 넣고
+     brkPhaseQuota가 '물 채우기'로 좌석을 나눠 일반 대진에서 한 게임 덜 뛰어 총 게임 수가 맞춰집니다
+     (게임수 제외 이벤트는 load·집계에서 번외). 짝·상대도 이력에 미리 반영해 같은 모임 안 중복을 줄입니다.
+   · 대진표 표·공지용 PNG·대기열 등록(brkApply) 모두 사전 이벤트를 `⚡ / 이벤트` 두 줄 알약 배지
+     (게임수 제외면 배지 아래 작게 `게임수 제외`)로 보여 주고, 대기열에서도 v78 배지 그대로 표시됩니다.
+   · state.preEvents는 localStorage · liveSnapshot · applyServerState · normalize(옛 저장값 호환 [])에 저장/복원되고,
+     🧹 모임 종료 · 테스트 인원 바꾸기/비우기 · 선수 삭제 시 깔끔하게 정리됩니다.
+   · 유지: v76 A안 가중치(차²×15 · brkOppPen 4/25/100) · BRK_TEST_MALE_RATIO = 0.526 · 김명진 M / 심명진 F ·
+     v75 2급수↓ 잠금(20000/50000) · 파트너 중복 0쌍 · v78 코트 예약 투입 · 대기열 2줄 배지(82px).
+   =====================================================================
+*/
+/* =====================================================================
    v78 — ⚡ 이벤트 경기: 대기열 배지(가운데·크게·카드 높이 유지) + 코트 지정 예약 투입 (2026-12-22)
    ---------------------------------------------------------------------
    · 대기열 카드의 `⚡ 이벤트` 배지를 아래 별도 줄에서 이름 블록 가운데(VS 자리)로 옮기고 크게(9.5px → 14px) 키웠습니다.
@@ -3666,7 +3797,8 @@ var BRK_STEP_MAX = 6;                        /* 단계 수 상한 */
 var BRK_MODE_INFO = {
   same:  { name:'남복/여복', sub:'급수 대등 · 비슷한 급수끼리' },
   mixed: { name:'혼복',     sub:'남1·여1 대 남1·여1 · 실력별' },
-  mixhi: { name:'섞어서',   sub:'고수+초보 균형 · 남복·여복' }   /* 옛 배포본 호환용 — v68 화면에는 나오지 않음 */
+  mixhi: { name:'섞어서',   sub:'고수+초보 균형 · 남복·여복' },  /* 옛 배포본 호환용 — v68 화면에는 나오지 않음 */
+  event: { name:'이벤트',   sub:'사전 이벤트 경기' }             /* v79 — 대진표 표·PNG의 ⚡ 이벤트 배지 */
 };
 var BRK_MODE_SHORT = { same:'남복/여복', mixed:'혼복', mixhi:'섞어' };
 function brkStepDefault(){ return [{ mode:'same', games:2 }, { mode:'mixed', games:2 }]; }
@@ -3695,7 +3827,7 @@ var BRK_PAL = {
   ink:'#0d1a2b', ink2:'#475569', ink3:'#7a8a9d', line:'#d5dfea', line2:'#edf2f8',
   accent:'#1e3a8a', accentL:'#e8f0ff', head:'#ffffff',
   mBg:'#e8f2ff', mBd:'#b9d2f2', fBg:'#fde8f2', fBd:'#f2b6d2', xBg:'#f2ecff', xBd:'#cfc0f0',
-  same:'#2b4c8c', mixed:'#8256c9', mixhi:'#0f7d6a'
+  same:'#2b4c8c', mixed:'#8256c9', mixhi:'#0f7d6a', event:'#7c3aed'
 };
 var BRK_SPLITS = [[[0,1],[2,3]], [[0,2],[1,3]], [[0,3],[1,2]]];
 
@@ -3878,6 +4010,7 @@ function brkAddTest(replace, mixMode, count){
     state.history = [];
     state.courts = new Array(state.courtCount).fill(null);
     state.courtReserved = new Array(state.courtCount).fill(null);
+    state.preEvents = [];   /* v79 — 명단을 바꾸면 사전 이벤트도 함께 비운다 */
   }
   var t = now(), m = 0;
   for (var i=0; i<picks.length; i++){
@@ -3925,6 +4058,10 @@ function brkClearTest(){
     state.courtReserved = (state.courtReserved || []).map(function(r){
       if (!r) return null;
       return r.teamA.concat(r.teamB).every(function(id){ return alive[id]; }) ? r : null;
+    });
+    /* v79 — 테스트 인원이 들어 있던 사전 이벤트도 버린다 */
+    state.preEvents = (state.preEvents || []).filter(function(e){
+      return e && e.players.every(function(id){ return alive[id]; });
     });
     state.history = (state.history || []).filter(function(h){
       return h.teamA.concat(h.teamB).every(function(id){ return alive[id]; });
@@ -4141,6 +4278,13 @@ function openBracketModal(){
     '<div id="brkModeList"></div>' +
     '<div id="brkAddWrap"></div>' +
     '<div class="brkplan" id="brkPlanNote"></div>' +
+    /* v79 — ⚡ 사전 이벤트 (자동매칭 전 미리 등록 · 세트 배치 · 게임 수 합산) */
+    '<div class="brkprebox" id="brkPreWrap">' +
+      '<div class="brkordh"><b>⚡ 사전 이벤트 <span id="brkPreN">0</span>경기</b>' +
+        '<small>미리 등록한 이벤트 경기 — 지정한 세트 위치에 끼워 넣어요. <b>게임수 +1</b>이면 그 선수는 일반 대진에서 한 게임 덜 뛰어 총 게임 수가 맞춰져요.</small></div>' +
+      '<div id="brkPreList"></div>' +
+      '<div class="brkpreacts"><button type="button" class="brkaddb" id="brkPreAdd">+ 사전 이벤트 추가</button></div>' +
+    '</div>' +
     '<div class="brkacts" id="brkActs">' +
       '<button class="btn primary" id="brkMake" type="button">대진표 만들기</button>' +
       '<button class="btn" id="brkReroll" type="button">🔄 다시 짜기</button>' +
@@ -4165,9 +4309,70 @@ function openBracketModal(){
   var note = $('#brkNote', body);
   var listBox = $('#brkModeList', body);
   var addWrap = $('#brkAddWrap', body);
+  var preListBox = $('#brkPreList', body);
 
   function paintRows(){ listBox.innerHTML = brkStepRows(); addWrap.innerHTML = brkAddStepsHTML(); }
   paintRows();
+
+  /* ===== v79 — ⚡ 사전 이벤트 목록: 선수 · 세트 위치(▲▼) · 게임수 포함/제외 · 수정 · 삭제 ===== */
+  function paintPre(){
+    var list = state.preEvents || [];
+    var maxT = brkPreMaxSet();
+    var inPool = {};
+    availablePlayers().forEach(function(p){ inPool[p.id] = 1; });
+    var cntEl = $('#brkPreN', body);
+    if (cntEl) cntEl.textContent = String(list.length);
+    if (!list.length){
+      preListBox.innerHTML = '<div class="brkpempty">아직 등록한 사전 이벤트가 없어요.<br>' +
+        '<b>+ 사전 이벤트 추가</b>로 4명 · 게임 수 포함 여부 · 투입 세트를 미리 정해 두면, [대진표 만들기] 때 지정한 세트 위치에 <b>보라색 ⚡ 이벤트</b> 경기로 들어가요.<br>' +
+        '⚡ 이벤트 창의 <b>자동매칭 전 미리 등록</b>에서도 추가할 수 있어요.</div>';
+      return;
+    }
+    preListBox.innerHTML = list.map(function(e, idx){
+      var nm = function(id){ return P(id) ? esc(P(id).name) : '?'; };
+      var miss = (e.players || []).filter(function(id){ return !inPool[id]; }).map(nm);
+      var lbl = e.afterSet <= 0 ? '맨 앞 (1세트 전)' : (e.afterSet >= maxT ? e.afterSet + '세트 후 (마지막)' : e.afterSet + '세트 후');
+      return '<div class="brkprow" data-pei="' + idx + '">' +
+        '<span class="brkpno">' + (idx + 1) + '</span>' +
+        '<span class="brkpnames"><b>' + nm(e.players[0]) + ' · ' + nm(e.players[1]) + '</b> <i>vs</i> <b>' + nm(e.players[2]) + ' · ' + nm(e.players[3]) + '</b></span>' +
+        '<span class="brkpset">' +
+          '<button type="button" data-peact="up" aria-label="' + (idx+1) + '번 사전 이벤트 한 세트 앞으로"' + (e.afterSet <= 0 ? ' disabled' : '') + '>▲</button>' +
+          '<b class="brkpsetl">' + esc(lbl) + '</b>' +
+          '<button type="button" data-peact="down" aria-label="' + (idx+1) + '번 사전 이벤트 한 세트 뒤로"' + (e.afterSet >= maxT ? ' disabled' : '') + '>▼</button>' +
+        '</span>' +
+        '<button type="button" class="brkpg' + (e.countGame ? '' : ' off') + '" data-peact="count" aria-pressed="' + (e.countGame ? 'true' : 'false') + '" title="게임 수 포함(+1) / 제외 바꾸기">' + (e.countGame ? '게임수 +1' : '게임수 제외') + '</button>' +
+        '<button type="button" class="brkpbtn" data-peact="edit">수정</button>' +
+        '<button type="button" class="brkdel" data-peact="del" aria-label="' + (idx+1) + '번 사전 이벤트 삭제">×</button>' +
+        (miss.length ? '<span class="brkpwarn">⚠ ' + miss.join(' · ') + ' 님은 지금 대진표 대상(대기 선수)이 아니어서 이 이벤트는 이번 대진에서 빠져요.</span>' : '') +
+      '</div>';
+    }).join('');
+  }
+  preListBox.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('button[data-peact]') : null;
+    if (!b || b.disabled) return;
+    var row = b.closest('.brkprow');
+    if (!row) return;
+    var idx = parseInt(row.getAttribute('data-pei'), 10);
+    var list = state.preEvents || [];
+    if (!(idx >= 0 && idx < list.length)) return;
+    var pe = list[idx], act = b.getAttribute('data-peact');
+    if (act === 'up' || act === 'down'){
+      var maxT = brkPreMaxSet();
+      var nv = clamp((parseInt(pe.afterSet, 10) || 0) + (act === 'up' ? -1 : 1), 0, maxT);
+      if (nv === pe.afterSet) return;
+      pushUndo(); pe.afterSet = nv; save(); paintPre(); planNote();
+    } else if (act === 'count'){
+      pushUndo(); pe.countGame = !pe.countGame; save(); paintPre(); planNote();
+    } else if (act === 'del'){
+      pushUndo(); list.splice(idx, 1); save(); paintPre(); planNote();
+      toast('사전 이벤트 1경기를 뺐어요', {kind:'warn'});
+    } else if (act === 'edit'){
+      openEventModal({ mode:'pre', edit: pe, onDone: function(){ paintPre(); planNote(); } });
+    }
+  });
+  $('#brkPreAdd', body).addEventListener('click', function(){
+    openEventModal({ mode:'pre', onDone: function(){ paintPre(); planNote(); } });
+  });
 
   listBox.addEventListener('click', function(e){
     var b = e.target.closest ? e.target.closest('button[data-act]') : null;
@@ -4262,22 +4467,29 @@ function openBracketModal(){
       return '<b>' + (ph.no || 1) + '. ' + BRK_MODE_INFO[ph.key].name + ' ' + n + '경기</b> <small>(' + what + ' · 인당 ' + ph.G + '게임 이상)</small>';
     }).join(' → ');
     var avg = Math.round(pv.total * 4 / Math.max(1, pool.length) * 10) / 10;
+    var peN = (state.preEvents || []).length;
     box.innerHTML = seq +
       '<br>총 <b>' + pv.total + '경기</b> · <b>' + pv.times + '타임</b> · 인당 <b>' + pv.minG + '게임 이상</b> (평균 ' + avg + '게임)' +
+      (peN ? ' · ⚡ 사전 이벤트 <b>' + peN + '경기</b>' : '') +
       (pv.notes.length ? '<br><span class="warnline">' + esc(pv.notes.join(' · ')) + '</span>' : '');
   }
 
   function chips(c){
     var st = c.stats, out = [];
     out.push('<span class="k">총 <b>' + st.total + '</b>경기 · <b>' + st.slots + '</b>타임</span>');
+    if (st.events) out.push('<span class="k">⚡ 사전 이벤트 <b>' + st.events + '</b>경기' +
+      (st.eventsCounted < st.events ? ' <small>(게임수 제외 ' + (st.events - st.eventsCounted) + ')</small>' : '') + '</span>');
     out.push('<span class="' + (st.empty ? 'bad' : 'k') + '">빈 코트 <b>' + st.empty + '</b></span>');
     out.push('<span class="' + (st.gMin === st.gMax ? 'k' : '') + '">인당 <b>' +
       (st.gMin === st.gMax ? st.gMax : st.gMin + '~' + st.gMax) + '</b>게임</span>');
+    /* v79 — 사전 이벤트로 게임 수를 미리 채운 선수는 그 단계에서 G보다 적게 뛸 수 있다(전체 총 게임 수로 맞춤) —
+       사전 이벤트가 있을 때는 단계별 '미달' 대신 전체 인당 게임 수(위 칩)를 본다. */
+    var evAdj = st.eventsCounted > 0;
     (c.phases || []).forEach(function(ph){
       var md = (st.modes || []).filter(function(x){ return (x.pid || x.key) === (ph.pid || ph.key); })[0];
       var mc = md ? md.matches : (ph.mm + ph.ff + ph.x);
       var mn = md ? md.min : 0, mx = md ? md.max : 0;
-      var miss = mn < ph.G;
+      var miss = mn < ph.G && !evAdj;
       out.push('<span class="' + (miss ? 'bad' : 'k') + '">' + (ph.no ? ph.no + '. ' : '') + BRK_MODE_INFO[ph.key].name + ' <b>' + mc + '</b>경기 · 인당 ' +
         (mn === mx ? mn : mn + '~' + mx) + (miss ? ' (설정 ' + ph.G + ' 미달)' : '') + '</span>');
     });
@@ -4300,12 +4512,24 @@ function openBracketModal(){
     for (var i=0;i<C;i++) head += '<th>코트 ' + (i+1) + '</th>';
     head += '</tr>';
     var rows = slots.map(function(slot, si){
-      var tds = '<td class="tm">' + (si+1) + '<small>' + slot.length + '경기</small></td>';
+      var evRow = slot.length > 0 && slot.every(function(m){ return m.event; });
+      var tds = '<td class="tm">' + (si+1) + (evRow ? '<small class="tmev">⚡ 이벤트</small>' : '<small>' + slot.length + '경기</small>') + '</td>';
       for (var c=0;c<C;c++){
         var mt = slot[c];
         if (!mt){ tds += '<td><span class="bempty">—</span></td>'; continue; }
         var cls = mt.gender === 'M' ? 'm' : (mt.gender === 'F' ? 'f' : 'x');
         var nm = function(q){ return esc(q.p.name) + '<em>' + esc(q.p.level) + '</em>'; };
+        /* v79 — 사전 이벤트 경기: 보라색 ⚡ / 이벤트 2줄 알약 배지 (게임수 제외면 배지 아래 작게) */
+        if (mt.event){
+          tds += '<td class="bc ev"><div class="bcell bevent">' +
+            '<span class="bevb"><span class="beb-ic">⚡</span><span class="beb-tx">이벤트</span></span>' +
+            (mt.countGame === false ? '<i class="bevnc">게임수 제외</i>' : '') +
+            '<b>' + nm(mt.teamA[0]) + ' · ' + nm(mt.teamA[1]) + '</b>' +
+            '<i>VS</i>' +
+            '<b>' + nm(mt.teamB[0]) + ' · ' + nm(mt.teamB[1]) + '</b>' +
+          '</div></td>';
+          continue;
+        }
         var badge = mt.mode && BRK_MODE_INFO[mt.mode]
           ? '<i class="bmode md-' + mt.mode + '">' + BRK_MODE_INFO[mt.mode].name + '</i>' : '';
         tds += '<td class="bc ' + cls + '"><div class="bcell">' + badge +
@@ -4314,7 +4538,7 @@ function openBracketModal(){
           '<b>' + nm(mt.teamB[0]) + ' · ' + nm(mt.teamB[1]) + '</b>' +
         '</div></td>';
       }
-      return '<tr>' + tds + '</tr>';
+      return '<tr' + (evRow ? ' class="evtr"' : '') + '>' + tds + '</tr>';
     }).join('');
     return '<table class="brk" style="min-width:' + Math.max(600, 64 + C * 140) + 'px"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table>';
   }
@@ -4324,6 +4548,7 @@ function openBracketModal(){
   function idle(){
     var pool = info();
     planNote();
+    paintPre();   /* v79 — 사전 이벤트 목록도 함께 그린다 */
     statBox.innerHTML = '';
     note.innerHTML = '';
     cur = null;
@@ -4348,7 +4573,9 @@ function openBracketModal(){
       return;
     }
     var t0 = now();
-    cur = brkBuildSeq(pool, { steps: brkStepsCopy(BRK_SET.steps), courts: state.courtCount });
+    /* v79 — 사전 이벤트(자동매칭 전 미리 등록)도 함께 넘겨 지정한 세트 위치에 넣는다 */
+    cur = brkBuildSeq(pool, { steps: brkStepsCopy(BRK_SET.steps), courts: state.courtCount,
+                              preEvents: (state.preEvents || []).map(function(e){ return { id:e.id, players:e.players.slice(), countGame:e.countGame !== false, afterSet:e.afterSet }; }) });
     cur.pool = pool.length;
     var ms = now() - t0;
     if (!cur.slots.length || !cur.stats.total){
@@ -4401,6 +4628,15 @@ function openBracketModal(){
       }
     }
     if (st.down2) parts.push('2급수↓ 내려 뛰는 경기 <b>' + st.down2 + '건</b>은 <b>올해 누적 적은 선수부터</b>(같은 날 한 사람은 한 번까지) 배정했어요');
+    if (st.events){
+      var peSkipped = (state.preEvents || []).length - st.events;
+      var peWhere = (cur.preEvents || []).map(function(pe){
+        return pe.afterSet <= 0 ? '맨 앞' : (pe.afterSet + '세트 후');
+      }).filter(function(v, i, a){ return a.indexOf(v) === i; }).join(' · ');
+      parts.push('⚡ <b>사전 이벤트 ' + st.events + '경기</b>를 ' + peWhere + '에 넣었어요' +
+        (st.eventsCounted < st.events ? ' (게임수 제외 ' + (st.events - st.eventsCounted) + '경기는 번외)' : ''));
+      if (peSkipped > 0) parts.push('<span class="warnline">사전 이벤트 ' + peSkipped + '경기는 대진표 대상 선수가 아니어서 빠졌어요</span>');
+    }
     parts.push('계산 ' + ms + 'ms');
     note.innerHTML = parts.join(' · ') + '.' +
       (cur.notes && cur.notes.length ? '<br><span class="warnline">' + esc(cur.notes.join(' · ')) + '</span>' : '') +
@@ -5502,7 +5738,8 @@ function brkStateAdd(st, m, dir){
   else st.local -= brkMatchLocal(A, B, md);
   /* v75 — 이 대진표 안에서 2급수↓로 내려 뛴 오늘 횟수(d2cnt)를 세고,
      누적(기존 + 오늘) · 오늘 중복에 따른 비선형 벌점(d2Cost)과 각오 보정(d2Tone)을 다시 매긴다. */
-  var who = brkDown2Who(m);
+  /* v79 — 사전 이벤트 경기는 편성·짝을 그대로 둔다(2급수↓ 오늘 횟수에도 넣지 않는다) */
+  var who = m.event ? [] : brkDown2Who(m);
   for (i=0;i<who.length;i++){
     var qp = who[i].p, qid = qp.id, qb = brkD2Of(qp);
     var was = st.d2cnt[qid] || 0;
@@ -5609,7 +5846,8 @@ function brkResplit(st, m, mode){
 
 function brkOptimize(slots, T, C, mode, deadline){
   var flat = [];
-  slots.forEach(function(slot){ slot.forEach(function(m){ flat.push(m); }); });
+  /* v79 — 사전 이벤트 경기(m.event)는 탐색에서 빼고 그대로 둔다 — 편·짝·상대가 이미 정해져 있다 */
+  slots.forEach(function(slot){ slot.forEach(function(m){ if (!m.event) flat.push(m); }); });
   if (flat.length < 2) return;
   var st = brkStateInit(slots, T, mode);
   var mateBad0 = st.mateBad;
@@ -5789,6 +6027,7 @@ function brkMateFix(st, flat, T, mateBad0, deadline){
 
 /* 같은 타임의 같은 종류 두 경기를 8명으로 다시 나눠 본다 */
 function brkBigSwap(st, m1, m2, T, mode, mateBad0, tries){
+  if (m1.event || m2.event) return false;   /* v79 — 사전 이벤트 경기는 다시 나누지 않는다 */
   if (m1.t !== m2.t || m1.gender !== m2.gender) return false;
   if (BRK_LOCK_MODE && (m1.pid || m1.mode) !== (m2.pid || m2.mode)) return false;
   var pool = m1.teamA.concat(m1.teamB, m2.teamA, m2.teamB);
@@ -5829,7 +6068,7 @@ function brkBigSwap(st, m1, m2, T, mode, mateBad0, tries){
 /* 상대가 가장 많이 겹친 쌍을 집중적으로 흔든다 */
 function brkOppPolish(st, slots, T, mode, mateBad0, deadline){
   var flat = [];
-  slots.forEach(function(slot){ slot.forEach(function(m){ flat.push(m); }); });
+  slots.forEach(function(slot){ slot.forEach(function(m){ if (!m.event) flat.push(m); }); });
   var guard = 0, fixed = 0, skip = {};
   while (now() < deadline && guard++ < 200){
     var worstK = null, worstC = 1, k;
@@ -5898,7 +6137,7 @@ function brkOppPolish(st, slots, T, mode, mateBad0, deadline){
 
 function brkPolish(slots, T, C, mode, deadline){
   var flat = [];
-  slots.forEach(function(slot){ slot.forEach(function(m){ flat.push(m); }); });
+  slots.forEach(function(slot){ slot.forEach(function(m){ if (!m.event) flat.push(m); }); });
   if (flat.length < 2) return;
   var st = brkStateInit(slots, T, mode);
   var mateBad0 = st.mateBad;
@@ -6287,21 +6526,32 @@ function brkSeqFix(times, nM, nF){
   }
   return times;
 }
-/* 모드 하나에서 그 성별 좌석을 나눠 갖는 목표 — 누적 게임 수가 적은 선수가 여분(+1)을 받는다 */
-function brkPhaseQuota(pool, seats, load){
+/* 모드 하나에서 그 성별 좌석을 나눠 갖는 목표 — 누적 게임 수가 적은 선수가 여분(+1)을 받는다
+   v79 — 물 채우기 방식: load(이미 뛴 게임 수 + 사전 이벤트로 미리 반영한 횟수)가 가장 적은 선수부터
+   좌석을 한 자리씩 나눠 줘, 최종 누적(load + 이번 단계 좌석)이 최대한 고르게 맞는다.
+   cap[i] 이으면 그 선수가 이번 단계에서 받을 수 있는 좌석 수(단계 타임 수)를 넘기지 않는다. */
+function brkPhaseQuota(pool, seats, load, cap){
   var n = pool.length, out = [], i;
   for (i=0;i<n;i++) out.push(0);
   if (!n || seats <= 0) return out;
-  var base = Math.floor(seats / n), rem = seats % n;
-  var idx = [];
-  for (i=0;i<n;i++) idx.push(i);
-  idx.sort(function(a, b){
-    var la = load[pool[a].id] || 0, lb = load[pool[b].id] || 0;
-    if (la !== lb) return la - lb;
-    return Math.random() - 0.5;
-  });
-  for (i=0;i<n;i++) out[i] = base;
-  for (i=0;i<rem;i++) out[idx[i]] += 1;
+  var lim = [];
+  for (i=0;i<n;i++) lim.push(cap && cap[i] != null ? cap[i] : seats);
+  var placed = 0;
+  function fill(useCap){
+    while (placed < seats){
+      var bi = -1, bv = Infinity, ties = 0;
+      for (i=0;i<n;i++){
+        if (useCap && out[i] >= lim[i]) continue;
+        var v = (load[pool[i].id] || 0) + out[i];
+        if (v < bv){ bv = v; bi = i; ties = 1; }
+        else if (v === bv && bi >= 0){ ties++; if (Math.random() < 1 / ties) bi = i; }
+      }
+      if (bi < 0) break;
+      out[bi]++; placed++;
+    }
+  }
+  fill(true);
+  if (placed < seats) fill(false);   /* 상한 안에서 다 못 채우면 상한을 풀어서 나머지를 채운다 */
   return out;
 }
 /* 한 모드의 좌석 배정 — 타임을 앞에서부터 채우되 연속 출전·최소 게임을 함께 본다 */
@@ -6350,8 +6600,10 @@ function brkSeatsPhase(pool, quota, need, at, times){
     }
     if (got < want) return null;
   }
-  /* 여분 좌석 되돌리기 — quota보다 많이 받은 사람과 적게 받은 사람을 맞바꾼다 */
-  for (var round=0; round<60; round++){
+  /* 여분 좌석 되돌리기 — quota보다 많이 받은 사람과 적게 받은 사람을 맞바꾼다.
+     v79 — 먼저 연속 출전을 피해 옮겨 보고(strict), 그래도 못 맞추면(사전 이벤트로 막힌 타임 등)
+     연속을 감수하고라도 quota를 맞춘다 — 바로 뒤 '연속 출전 없애기' 맞바꾸기가 다시 다듬는다. */
+  for (var round=0; round<80; round++){
     var over = -1, under = -1;
     for (i=0;i<n;i++){
       if (over < 0 && cnt[i] > quota[i]) over = i;
@@ -6359,16 +6611,19 @@ function brkSeatsPhase(pool, quota, need, at, times){
     }
     if (over < 0 || under < 0) break;
     var moved = false;
-    for (k=0;k<times.length && !moved;k++){
-      var t3 = times[k];
-      if (!at[over][t3] || at[under][t3]) continue;
-      if (at[under][t3-1] || at[under][t3+1]) continue;
-      at[over][t3] = 0; at[under][t3] = 1;
-      cnt[over]--; cnt[under]++;
-      var arr = byTime[t3] || [];
-      var pos = arr.indexOf(over);
-      if (pos >= 0) arr[pos] = under;
-      moved = true;
+    for (var relax=0; relax<2 && !moved; relax++){
+      for (k=0;k<times.length && !moved;k++){
+        var t3 = times[k];
+        /* v79 — 자리 차지 여부는 이 단계의 byTime으로 본다(경계 타임은 앞/뒤 단계가 쓸 수도 있다) */
+        var arr = byTime[t3] || [];
+        var pos = arr.indexOf(over);
+        if (pos < 0 || at[under][t3]) continue;
+        if (!relax && (at[under][t3-1] || at[under][t3+1])) continue;
+        at[over][t3] = 0; at[under][t3] = 1;
+        arr[pos] = under;
+        cnt[over]--; cnt[under]++;
+        moved = true;
+      }
     }
     if (!moved) break;
   }
@@ -6388,7 +6643,9 @@ function brkSeatsPhase(pool, quota, need, at, times){
       var done = false;
       for (k=0;k<times.length && !done;k++){
         var tA = times[k];
-        if (!at[i][tA]) continue;
+        var arrA = byTime[tA] || [];
+        var posA = arrA.indexOf(i);          /* v79 — 이 단계가 실제로 앉힌 자리만 옮긴다(경계 타임은 앞뒤 단계의 자리일 수 있음) */
+        if (posA < 0) continue;
         if (!(at[i][tA+1] || at[i][tA-1])) continue;      /* 이 좌석이 연속의 원인 */
         for (var u=0;u<times.length && !done;u++){
           var tB = times[u];
@@ -6402,9 +6659,8 @@ function brkSeatsPhase(pool, quota, need, at, times){
             at[i][tB] = 1; at[jj][tB] = 0;
             var after = consecCount(i) + consecCount(jj);
             if (after < before){
-              var pa = byTime[tA].indexOf(i), pb = byTime[tB].indexOf(jj);
-              if (pa >= 0) byTime[tA][pa] = jj;
-              if (pb >= 0) byTime[tB][pb] = i;
+              arrA[posA] = jj;
+              byTime[tB][z] = i;
               moved2 = true; done = true;
             } else {
               at[i][tA] = 1; at[jj][tA] = 0;
@@ -6433,7 +6689,8 @@ function brkSeatsBest(pool, quota, need, at, times, minG){
     var bad = 0, dev = 0, i;
     for (i=0;i<pool.length;i++){
       dev += Math.abs(res.cnt[i] - quota[i]);
-      if (res.cnt[i] < minG) dev += 200;
+      /* v79 — 사전 이벤트로 게임을 미리 채운 선수는 quota가 G보다 작을 수 있다 — 그 경우엔 quota가 최소 */
+      if (res.cnt[i] < Math.min(minG, quota[i])) dev += 200;
     }
     for (var q=0;q<times.length;q++){
       var t = times[q];
@@ -6446,6 +6703,61 @@ function brkSeatsBest(pool, quota, need, at, times, minG){
   }
   if (best) for (var r2=0;r2<best.placed.length;r2++) at[best.placed[r2][0]][best.placed[r2][1]] = 1;
   return best || { cnt: [], byTime: {}, placed: [] };
+}
+/* v79 — 좌석 배정이 끝난 뒤 총 게임 수(사전 이벤트 포함)를 고르게 맞추는 맞바꾸기.
+   많이 뛴 선수의 좌석 하나를 적게 뛴 선수에게 넘긴다 — 같은 단계·같은 타임의 좌석을 통째로 넘기는 것이라
+   타임별 인원·단계별 경기 수·성별은 그대로다. 연속 출전이 생기지 않는 자리를 먼저 찾고, 없으면 연속을 감수한다. */
+function brkBalanceSeats(pool, at, phases, preCnt, seatKey){
+  var n = pool.length, i, swaps = 0;
+  if (n < 2) return 0;
+  /* 단계 경계 타임은 두 단계에 함께 들어 있어(한 타임에 앞·뒤 단계 경기가 섮임) 한 번만 센다 */
+  var allTimes = {}, tl = [], pp0, qq0;
+  for (pp0=0; pp0<phases.length; pp0++){
+    var ts0 = phases[pp0].times || [];
+    for (qq0=0; qq0<ts0.length; qq0++) if (!allTimes[ts0[qq0]]){ allTimes[ts0[qq0]] = 1; tl.push(ts0[qq0]); }
+  }
+  function totalOf(idx){
+    var c = preCnt ? (preCnt[idx] || 0) : 0;
+    for (var k=0; k<tl.length; k++) if (at[idx][tl[k]]) c++;
+    return c;
+  }
+  function tryMove(oi, ui, strict){
+    for (var pp=0; pp<phases.length; pp++){
+      var ph = phases[pp], seat = ph[seatKey];
+      if (!seat || !seat.byTime) continue;
+      var ts = ph.times || [];
+      for (var qq=0; qq<ts.length; qq++){
+        var t = ts[qq], arr = seat.byTime[t];
+        if (!arr) continue;
+        var pos = arr.indexOf(oi);
+        if (pos < 0) continue;
+        if (at[ui][t]) continue;
+        if (strict && (at[ui][t-1] || at[ui][t+1])) continue;
+        at[oi][t] = 0; at[ui][t] = 1;
+        arr[pos] = ui;
+        if (seat.cnt && seat.cnt.length){ seat.cnt[oi]--; seat.cnt[ui]++; }
+        return true;
+      }
+    }
+    return false;
+  }
+  for (var round=0; round<60; round++){
+    var vals = [], mx = -Infinity, mn = Infinity;
+    for (i=0;i<n;i++){ var v = totalOf(i); vals.push(v); if (v > mx) mx = v; if (v < mn) mn = v; }
+    if (mx - mn <= 1) break;
+    var done = false;
+    for (var strict=1; strict>=0 && !done; strict--){
+      for (var oi=0; oi<n && !done; oi++){
+        if (vals[oi] !== mx) continue;
+        for (var ui=0; ui<n && !done; ui++){
+          if (vals[ui] > mn) continue;
+          if (tryMove(oi, ui, !!strict)){ swaps++; done = true; }
+        }
+      }
+    }
+    if (!done) break;
+  }
+  return swaps;
 }
 /* 한 타임의 좌석에 앉은 선수들 */
 function brkSeatPlayers(pool, seat, t){
@@ -6600,7 +6912,41 @@ function brkPairBest(list, mate, budget){
   return { pairs: best || [], bad: best ? bestBad : 1e6 };
 }
 
-/* ------------------------------ 대진표 만들기 (v68 — 단계 목록) ------------------------------ */
+/* ------------------------------ 대진표 만들기 (v68 — 단계 목록 · v79 사전 이벤트) ------------------------------ */
+/* v79 — 사전 이벤트(자동매칭 전 미리 등록) 정리 — 이번 대진표 대상(players) 안의 선수 4명으로 된 것만 쓴다.
+   돌려주는 항목: { id, ids:[a1,a2,b1,b2], ps:[p0,p1,p2,p3], countGame, afterSet } */
+function brkPreNorm(list, players){
+  var byId = {}, out = [];
+  (players || []).forEach(function(p){ byId[p.id] = p; });
+  (Array.isArray(list) ? list : []).forEach(function(e){
+    if (!e || !Array.isArray(e.players) || e.players.length !== 4) return;
+    var ids = e.players.slice(0, 4), ps = [], ok = true;
+    for (var i=0;i<4;i++){
+      if (!byId[ids[i]]){ ok = false; break; }
+      for (var j=0;j<i;j++) if (ids[j] === ids[i]) ok = false;
+      ps.push(byId[ids[i]]);
+    }
+    if (!ok) return;
+    out.push({ id: (typeof e.id === 'string' && e.id) ? e.id : ('pe' + out.length),
+               ids: ids, ps: ps, countGame: e.countGame !== false,
+               afterSet: Math.max(0, parseInt(e.afterSet, 10) || 0) });
+  });
+  return out;
+}
+/* v79 — 사전 이벤트를 넣은 대진표의 세트(타임) 수 미리보기 — 이벤트 모달·자동매칭 창의 '투입 세트' 최대값 */
+function brkPreMaxSet(){
+  try {
+    brkSetLoad();
+    var pool = availablePlayers();
+    if (pool.length < 4) pool = state.players.filter(function(p){ return p.status !== 'away' && p.status !== 'pending'; });
+    if (pool.length < 4) return 8;
+    var men = 0;
+    pool.forEach(function(p){ if (p.gender !== 'F') men++; });
+    var pv = brkSeqPreview(men, pool.length - men, state.courtCount || 4);
+    if (pv && pv.times > 0) return pv.times;
+  } catch(e){}
+  return 8;
+}
 function brkBuildSeq(players, cfg){
   BRK_LOCK_MODE = true;
   cfg = cfg || {};
@@ -6621,7 +6967,26 @@ function brkBuildSeq(players, cfg){
     var T = times.length;
     if (!T) return res;
 
-    /* 단계별 타임과 성별 좌석 수 — 같은 모드가 여러 단계여도 pid로 구분해 따로 센다 */
+    /* ===== v79 — 사전 이벤트를 지정한 세트(afterSet) 위치에 끼워 넣는다 =====
+       afterSet 0 = 맨 앞(1세트 전), k = 일반 k번째 세트가 끝난 뒤, T 이상 = 마지막(맨 뒤).
+       같은 위치의 이벤트는 한 행에 묶고(코트 수 C개까지), 정상 타임의 새 위치는 rowMap[원래 t] 에 담는다. */
+    var preList = brkPreNorm(cfg.preEvents, players);
+    var rowMap = [], slotRows = [];
+    (function(){
+      var groups = {};
+      preList.forEach(function(pe){
+        var k = clamp(pe.afterSet, 0, T);
+        (groups[k] || (groups[k] = [])).push(pe);
+      });
+      for (var k=0;k<=T;k++){
+        if (k > 0){ rowMap[k-1] = slotRows.length; slotRows.push({ normal:true, t:k-1 }); }
+        var g = groups[k] || [];
+        for (var ci=0; ci<g.length; ci+=C) slotRows.push({ ev:true, list:g.slice(ci, ci+C) });
+      }
+    })();
+    var T2 = slotRows.length;
+
+    /* 단계별 타임과 성별 좌석 수 — 같은 모드가 여러 단계여도 pid로 구분해 따로 센다 (v79 — 위치는 rowMap) */
     phases.forEach(function(ph){
       var ppk = ph.pid || ph.key;
       ph.times = []; ph.mNeed = {}; ph.fNeed = {};
@@ -6636,34 +7001,100 @@ function brkBuildSeq(players, cfg){
           else x++;
         }
         if (!mine) continue;
-        ph.times.push(t);
-        ph.mNeed[t] = 4 * mm + 2 * x;
-        ph.fNeed[t] = 4 * ff + 2 * x;
+        var tp = rowMap[t];
+        ph.times.push(tp);
+        ph.mNeed[tp] = 4 * mm + 2 * x;
+        ph.fNeed[tp] = 4 * ff + 2 * x;
       }
       ph.mSeats = 0; ph.fSeats = 0;
       ph.times.forEach(function(tt){ ph.mSeats += ph.mNeed[tt]; ph.fSeats += ph.fNeed[tt]; });
     });
 
-    /* 좌석 목표 — 누적 게임 수가 적은 선수가 여분(+1)을 가져간다 */
-    var load = {};
-    (players || []).forEach(function(p){ load[p.id] = 0; });
+    /* 좌석 목표 — 누적 게임 수가 적은 선수가 여분(+1)을 가져간다.
+       v79 — '게임수 포함' 사전 이벤트에 들어간 선수는 시작 load에 +1을 미리 넣어,
+       일반 대진에서 그만큼 덜 뛰어 최종 총 게임 수가 다른 사람들과 맞는다(게임수 제외 이벤트는 번외 — 넣지 않음). */
     var atM = [], atF = [];
     for (i=0;i<nM;i++) atM.push({});
     for (j=0;j<nF;j++) atF.push({});
-
-    phases.forEach(function(ph){
-      var qm = brkPhaseQuota(men, ph.mSeats, load);
-      var qf = brkPhaseQuota(women, ph.fSeats, load);
-      men.forEach(function(p, k){ load[p.id] += qm[k]; });
-      women.forEach(function(p, k){ load[p.id] += qf[k]; });
-      ph.seatM = brkSeatsBest(men, qm, ph.mNeed, atM, ph.times, ph.G);
-      ph.seatF = brkSeatsBest(women, qf, ph.fNeed, atF, ph.times, ph.G);
+    /* v79 — 사전 이벤트가 들어간 행은 그 선수들의 '이 세트 출전'으로 미리 찍어 둔다
+       — 일반 대진이 바로 앞·뒤 세트에 같은 선수를 겹쳐 넣지 않도록. */
+    var menIdx = {}, womenIdx = {};
+    men.forEach(function(p, k){ menIdx[p.id] = k; });
+    women.forEach(function(p, k){ womenIdx[p.id] = k; });
+    var preCntM = [], preCntF = [];
+    for (i=0;i<nM;i++) preCntM.push(0);
+    for (j=0;j<nF;j++) preCntF.push(0);
+    preList.forEach(function(pe){
+      if (!pe.countGame) return;
+      pe.ids.forEach(function(id){
+        if (menIdx[id] != null) preCntM[menIdx[id]]++;
+        if (womenIdx[id] != null) preCntF[womenIdx[id]]++;
+      });
+    });
+    var load = {};
+    men.forEach(function(p, k){ load[p.id] = preCntM[k]; });
+    women.forEach(function(p, k){ load[p.id] = preCntF[k]; });
+    slotRows.forEach(function(row, pos){
+      if (!row.ev) return;
+      row.list.forEach(function(pe){
+        pe.ids.forEach(function(id){
+          var mp = menIdx[id];
+          if (mp != null) atM[mp][pos] = 1;
+          var fp = womenIdx[id];
+          if (fp != null) atF[fp][pos] = 1;
+        });
+      });
     });
 
-    /* 짝·상대 묶기 — 모드 순서대로, 짝·상대 이력은 3모드 통틀어 하나로 */
+    phases.forEach(function(ph){
+      /* v79 — 이번 단계에서 그 선수가 실제로 앉을 수 있는 타임 수(앞 단계가 이미 쓴 타임은 제외)를 상한으로 */
+      var capM = [], capF = [], tt3;
+      for (i=0;i<nM;i++){
+        var cm = 0;
+        for (tt3=0; tt3<ph.times.length; tt3++) if (!atM[i][ph.times[tt3]]) cm++;
+        capM.push(cm);
+      }
+      for (j=0;j<nF;j++){
+        var cf = 0;
+        for (tt3=0; tt3<ph.times.length; tt3++) if (!atF[j][ph.times[tt3]]) cf++;
+        capF.push(cf);
+      }
+      var qm = brkPhaseQuota(men, ph.mSeats, load, capM);
+      var qf = brkPhaseQuota(women, ph.fSeats, load, capF);
+      ph.seatM = brkSeatsBest(men, qm, ph.mNeed, atM, ph.times, ph.G);
+      ph.seatF = brkSeatsBest(women, qf, ph.fNeed, atF, ph.times, ph.G);
+      /* v79 — 다음 단계의 load에는 quota가 아니라 실제로 앉힌 좌석(cnt)을 더한다
+         — 맞추지 못한 만큼을 다음 단계가 보고 보정한다 */
+      men.forEach(function(p, k){ load[p.id] += (ph.seatM.cnt && ph.seatM.cnt.length ? ph.seatM.cnt[k] : qm[k]); });
+      women.forEach(function(p, k){ load[p.id] += (ph.seatF.cnt && ph.seatF.cnt.length ? ph.seatF.cnt[k] : qf[k]); });
+    });
+    /* v79 — 단계별 좌석 배정이 끝난 뒤 총 게임 수(사전 이벤트 포함)가 고르게 맞도록
+       많이 뛴 선수의 좌석 하나를 적게 뛴 선수에게 넘긴다(같은 단계·같은 타임의 좌석이라 인원·경기 수는 그대로). */
+    brkBalanceSeats(men, atM, phases, preCntM, 'seatM');
+    brkBalanceSeats(women, atF, phases, preCntF, 'seatF');
+
+    /* 짝·상대 묶기 — 모드 순서대로, 짝·상대 이력은 3모드 통틀어 하나로.
+       v79 — 사전 이벤트의 짝·상대도 이력에 미리 반영해 같은 모임 안 중복을 줄인다. */
     var mate = {}, ctx = { opp: {}, quad: {} };
+    preList.forEach(function(pe){
+      var A = [{ p: pe.ps[0] }, { p: pe.ps[1] }], B = [{ p: pe.ps[2] }, { p: pe.ps[3] }];
+      brkMarkPairs([[A[0], A[1]], [B[0], B[1]]], mate);
+      brkGroupAdd(ctx, [{ teamA: A, teamB: B }]);
+    });
     var slots = [];
-    for (t=0;t<T;t++) slots.push([]);
+    for (t=0;t<T2;t++) slots.push([]);
+    /* v79 — 사전 이벤트 행을 먼저 채운다 (보라색 ⚡ 이벤트 경기 — 편·짝·게임수 포함 여부 그대로) */
+    slotRows.forEach(function(row, pos){
+      if (!row.ev) return;
+      row.list.forEach(function(pe){
+        var A = [{ p: pe.ps[0] }, { p: pe.ps[1] }], B = [{ p: pe.ps[2] }, { p: pe.ps[3] }];
+        var allM = pe.ps.every(function(p){ return p.gender === 'M'; });
+        var allF = pe.ps.every(function(p){ return p.gender === 'F'; });
+        slots[pos].push({ teamA: A, teamB: B, gender: (allM ? 'M' : (allF ? 'F' : 'X')),
+                          mode: 'event', pid: 'ev', no: 0, t: pos,
+                          event: true, countGame: pe.countGame, preId: pe.id });
+      });
+    });
     var asmDeadline = t0 + BRK_BUDGET * 0.72;
 
     phases.forEach(function(ph){
@@ -6713,23 +7144,30 @@ function brkBuildSeq(players, cfg){
       });
     });
 
-    /* 배정이 덜 된 타임이 있으면 이번 인원으로는 못 짠다 */
+    /* 배정이 덜 된 타임이 있으면 이번 인원으로는 못 짠다 (v79 — 사전 이벤트 행은 빼고 정상 타임만 센다) */
     var filled = 0;
-    for (t=0;t<T;t++) filled += slots[t].length;
+    for (t=0;t<T;t++) filled += slots[rowMap[t]].length;
     var want = times.reduce(function(s, x){ return s + x.length; }, 0);
     if (filled < want){
       return { slots: [], stats: brkStats([], players, C, 'level'), cfg: cfg, phases: phases, notes: sp.notes.slice(), plan: null };
     }
 
-    /* ⑤ 지역 탐색 — 같은 단계 안에서만 맞바꿔 단계별 게임 수를 지킨다 */
-    brkOptimize(slots, T, C, 'level', t0 + BRK_BUDGET);
+    /* ⑤ 지역 탐색 — 같은 단계 안에서만 맞바꿔 단계별 게임 수를 지킨다 (v79 — 사전 이벤트는 탐색에서 제외) */
+    brkOptimize(slots, T2, C, 'level', t0 + BRK_BUDGET);
 
     /* ⑥ v65 — 코트 배정 순서: 한 타임 안의 경기 순서를 매 타임 랜덤으로 섞기(몽땅 몰리는 순서만 다시 뽑기) */
     brkShuffleCourts(slots);
 
     res.slots = slots;
     res.stats = brkStats(slots, players, C, 'level');
-    res.T = T;
+    res.T = T2;
+    res.preEvents = preList.map(function(pe){
+      var pos = 0;
+      for (var r=0;r<slotRows.length;r++){
+        if (slotRows[r].ev && slotRows[r].list.indexOf(pe) >= 0){ pos = r; break; }
+      }
+      return { id: pe.id, ids: pe.ids.slice(), countGame: pe.countGame, afterSet: pe.afterSet, slot: pos, row: pos + 1 };
+    });
     res.phases = phases.map(function(ph){
       return { pid: ph.pid, no: ph.no, key: ph.key, G: ph.G, mm: ph.mm, ff: ph.ff, x: ph.x,
                matches: ph.mm + ph.ff + ph.x, mSeats: ph.mSeats, fSeats: ph.fSeats };
@@ -6749,20 +7187,26 @@ function brkStats(slots, players, C, mode){
   var total = 0, consec = 0, prev = {}, empty = 0, teamDiffSum = 0, mateDiffSum = 0;
   var modeGames = {}, modeMatches = {}, modeKey = {}, modeOrder = [];
   var down2 = 0, down2Names = {};
+  var evTotal = 0, evCounted = 0;   /* v79 — 사전 이벤트 경기 수(전체 / 게임수 포함) */
   slots.forEach(function(slot, si){
     var here = {};
-    if (si < slots.length - 1) empty += Math.max(0, C - slot.length);
+    /* v79 — 사전 이벤트만 들어 있는 행은 '빈 코트'로 세지 않는다 */
+    var evRow = slot.length > 0 && slot.every(function(m){ return m.event; });
+    if (si < slots.length - 1 && !evRow) empty += Math.max(0, C - slot.length);
     slot.forEach(function(m){
+      var isEv = !!m.event;
+      var counted = !(isEv && m.countGame === false);   /* v79 — '게임수 제외' 이벤트는 번외로 집계하지 않는다 */
       total++;
-      types[m.gender] = (types[m.gender] || 0) + 1;
+      if (isEv){ evTotal++; if (counted) evCounted++; }
+      else types[m.gender] = (types[m.gender] || 0) + 1;
       /* v68 — 같은 모드가 여러 단계여도 pid(없으면 mode)로 따로 센다 */
-      var mk = m.pid || m.mode;
+      var mk = isEv ? null : (m.pid || m.mode);
       if (mk){
         if (!modeKey[mk]){ modeKey[mk] = m.mode || mk; modeOrder.push(mk); }
         modeMatches[mk] = (modeMatches[mk] || 0) + 1;
       }
-      /* v68 — 이 경기에서 2급수↓로 내려 뛰는 선수 */
-      var d2w = brkDown2Who(m);
+      /* v68 — 이 경기에서 2급수↓로 내려 뛰는 선수 (v79 — 사전 이벤트는 세지 않는다) */
+      var d2w = isEv ? [] : brkDown2Who(m);
       for (var d2i=0; d2i<d2w.length; d2i++){
         down2++;
         var dn = d2w[d2i].p.name || d2w[d2i].p.id;
@@ -6773,13 +7217,15 @@ function brkStats(slots, players, C, mode){
         var T1 = side ? B : A, T2 = side ? A : B;
         for (i=0;i<2;i++){
           var q = T1[i], o = T2;
-          games[q.p.id] = (games[q.p.id] || 0) + 1;
-          if (mk){
+          if (counted) games[q.p.id] = (games[q.p.id] || 0) + 1;
+          if (counted && mk){
             var mg = modeGames[mk] || (modeGames[mk] = {});
             mg[q.p.id] = (mg[q.p.id] || 0) + 1;
           }
-          levelSum[q.p.id] = (levelSum[q.p.id] || 0) + (lvl(o[0].p) + lvl(o[1].p)) / 2;
-          levelN[q.p.id] = (levelN[q.p.id] || 0) + 1;
+          if (!isEv){
+            levelSum[q.p.id] = (levelSum[q.p.id] || 0) + (lvl(o[0].p) + lvl(o[1].p)) / 2;
+            levelN[q.p.id] = (levelN[q.p.id] || 0) + 1;
+          }
           var pb = brkPair(partner, q.p.id, T1[1 - i].p.id); pb.pt++;
           for (j=0;j<2;j++){ var ob = brkPair(opp, q.p.id, T2[j].p.id); ob.op++; }
           here[q.p.id] = 1;
@@ -6787,8 +7233,10 @@ function brkStats(slots, players, C, mode){
       }
       var qk = brkQuadKey([A[0].p.id, A[1].p.id, B[0].p.id, B[1].p.id]);
       quad[qk] = (quad[qk] || 0) + 1;
-      teamDiffSum += Math.abs((lvl(A[0].p) + lvl(A[1].p)) - (lvl(B[0].p) + lvl(B[1].p)));
-      mateDiffSum += Math.abs(lvl(A[0].p) - lvl(A[1].p)) + Math.abs(lvl(B[0].p) - lvl(B[1].p));
+      if (!isEv){
+        teamDiffSum += Math.abs((lvl(A[0].p) + lvl(A[1].p)) - (lvl(B[0].p) + lvl(B[1].p)));
+        mateDiffSum += Math.abs(lvl(A[0].p) - lvl(A[1].p)) + Math.abs(lvl(B[0].p) - lvl(B[1].p));
+      }
     });
     if (si){ Object.keys(here).forEach(function(id){ if (prev[id]) consec++; }); }
     prev = here;
@@ -6875,6 +7323,7 @@ function brkStats(slots, players, C, mode){
   }
   return {
     slots: slots.length, total: total, gMin: gMin, gMax: gMax, modes: modes,
+    events: evTotal, eventsCounted: evCounted,
     down2: down2, down2By: down2Names,
     consecMin: consecMin, partnerMin: partnerMin,
     players: ids.length, types: types, consec: consec, empty: empty,
@@ -6962,6 +7411,7 @@ function brkBuildCanvas(cur){
   var sub1 = (state.meeting ? state.meeting + '  ·  ' : '') + '코트 ' + C + '면  ·  ' + st.players + '명  ·  ' + dateStr;
   var sub2 = '총 ' + st.total + '경기  ·  ' + st.slots + '타임  ·  인당 ' + gTxt + '게임  ·  남복 ' + st.types.M +
              ' · 여복 ' + st.types.F + (st.mixedCount ? ' · 혼복 ' + st.mixedCount : '') +
+             (st.events ? ' · ⚡ 이벤트 ' + st.events : '') +
              '  ·  연속 출전 ' + st.consec + '건';
   c.fillText(sub1, pad + 26, bY + 88);
   c.fillText(sub2, pad + 26, bY + 114);
@@ -7013,15 +7463,15 @@ function brkBuildCanvas(cur){
       var m = slots[s][ci];
       var x2 = pad + tw0 + cw * ci;
       if (!m){ c.fillStyle = '#f1f4f8'; c.fillRect(x2, y2, cw, rowH); continue; }
-      var bg = m.gender === 'M' ? P.mBg : (m.gender === 'F' ? P.fBg : P.xBg);
+      var bg = m.event ? P.xBg : (m.gender === 'M' ? P.mBg : (m.gender === 'F' ? P.fBg : P.xBg));
       c.fillStyle = bg;
       c.fillRect(x2, y2, cw, rowH);
       var nm = function(q){ return q.p.name; };
       var t1 = nm(m.teamA[0]) + ' · ' + nm(m.teamA[1]);
       var t2 = nm(m.teamB[0]) + ' · ' + nm(m.teamB[1]);
-      /* 이 경기가 어느 모드인지 — 칸 위쪽에 작은 배지로 */
+      /* 이 경기가 어느 모드인지 — 칸 위쪽에 작은 배지로 (v79 — 사전 이벤트는 보라 ⚡ 이벤트 배지) */
       if (m.mode && BRK_MODE_INFO[m.mode]){
-        var mnm = BRK_MODE_INFO[m.mode].name;
+        var mnm = m.event ? ('⚡ 이벤트' + (m.countGame === false ? ' · 게임수 제외' : '')) : BRK_MODE_INFO[m.mode].name;
         c.font = brkF(F, 12, 900);
         var bwd = c.measureText(mnm).width + 16;
         c.fillStyle = P[m.mode] || P.accent;
@@ -7073,6 +7523,7 @@ function brkBuildCanvas(cur){
   c.font = brkF(F, 15, 700);
   c.textAlign = 'left';
   var ftxt = '※ 색 구분 — 남복 연파랑 · 여복 연분홍' + (st.mixedCount ? ' · 혼복 연보라' : '') +
+    (st.events ? ' · ⚡ 이벤트 보라 배지' : '') +
     ' · 회색 칸은 마지막 타임 자투리  ·  인당 ' + gTxt + '게임 · 총 ' + st.total + '경기' +
     (hasMode ? ' · 위 배지 ' + (st.modes || []).map(function(md){ return md.name + ' ' + md.matches; }).join(' · ') : '');
   c.fillText(ftxt, pad, fy);
@@ -7268,8 +7719,8 @@ function brkApply(cur, replace){
         teamA: m.teamA.map(function(q){ return q.p.id; }),
         teamB: m.teamB.map(function(q){ return q.p.id; }),
         mode: 'bracket',
-        event: false,
-        countGame: true,
+        event: !!m.event,                    /* v79 — 사전 이벤트는 대기열에서도 보라색 ⚡ 이벤트 배지 */
+        countGame: m.countGame !== false,    /* v79 — 사전 이벤트 '게임수 제외'도 그대로 */
         createdAt: now(),
         slot: si + 1,
         court: ci + 1
@@ -8181,12 +8632,24 @@ function openSubModal(pid){
    · 대기열 삽입 위치는 숫자 입력 대신 [▲ 위] [N번 · 맨 앞] [▼ 아래] 스테퍼로 1 ~ (대기열 수+1) 범위를 오간다.
    · 바로 고를 수 있는 대기자가 없거나 자동매칭(대진표)이 도는 중이고 당일 참석자가 있으면 모달을 열 때 '전체' 탭이 기본.
    ------------------------------------------------------------------------------ */
-function openEventModal(){
+function openEventModal(opt){
+  opt = opt || {};
+  /* v79 — opt.mode === 'pre' 면 '자동매칭 전 미리 등록'(사전 이벤트) 탭으로 연다.
+     opt.edit — 자동매칭 창에서 사전 이벤트 수정, opt.onDone — 저장 뒤 콜백 */
+  var editPe = opt.edit || null;
+  var editId = editPe ? editPe.id : null;
   var pick = {A:[], B:[]};
   var countGame = true;
   var pos = 1;
-  var mode = 'queue';     /* v78 — 'queue' 대기열에 넣기 · 'court' 코트 지정(끝나면 바로) */
+  var mode = (opt.mode === 'pre') ? 'pre' : 'queue';     /* 'queue' 대기열 · 'court' 코트 지정 · v79 'pre' 자동매칭 전 미리 등록 */
   var courtPick = null;   /* v78 — 지정한 코트 번호(0부터) */
+  var afterSet = 0;       /* v79 — 투입 세트(0 = 맨 앞, k = k세트 후) */
+  var maxSet = 8;
+  if (editPe && Array.isArray(editPe.players) && editPe.players.length === 4){
+    pick = { A: editPe.players.slice(0, 2), B: editPe.players.slice(2, 4) };
+    countGame = editPe.countGame !== false;
+    afterSet = Math.max(0, parseInt(editPe.afterSet, 10) || 0);
+  }
   var mm = null;
 
   /* 당일 참석 = 출석(idle) + 휴식(rest). 귀가·퇴장(away)과 아직 체크인 전(pending)은 뺀다 */
@@ -8225,14 +8688,16 @@ function openEventModal(){
     '<div class="evgrid" id="evGrid"></div>' +
     '<div class="evsum" id="evSum"></div>' +
     '<div class="evwarn" id="evWarn" hidden></div>' +
-    '<div class="switchrow"><button class="sw on" id="evSwitch" aria-label="게임 수 카운트"></button>' +
+    '<div class="switchrow"><button class="sw' + (countGame ? ' on' : '') + '" id="evSwitch" aria-label="게임 수 카운트"></button>' +
       '<span class="swl">게임 수 카운트(+1) 포함<small>끄면 이 경기는 누적 게임 수에 넣지 않아요</small></span></div>' +
-    /* v78 — 투입 방식: 대기열에 넣기 / 코트 지정(그 코트가 끝나면 대기열보다 먼저 바로 투입) */
+    /* v78 — 투입 방식: 대기열에 넣기 / 코트 지정(그 코트가 끝나면 대기열보다 먼저 바로 투입)
+       v79 — 세 번째 탭: 자동매칭 전 미리 등록(사전 이벤트 — 대진표의 지정한 세트에 넣기) */
     '<div class="evmode">' +
-      '<div class="evposh"><b>투입 방식</b><small>대기열에 넣거나, 코트를 지정해 그 코트가 끝나면 바로 투입</small></div>' +
+      '<div class="evposh"><b>투입 방식</b><small>대기열에 넣거나, 코트를 지정하거나, 자동매칭 전에 미리 등록</small></div>' +
       '<div class="evmodes" role="tablist">' +
         '<button type="button" role="tab" class="evmodeb on" data-evmod="queue" aria-selected="true"><b>대기열에 넣기</b><small>순서대로 내 차례에 코트로</small></button>' +
         '<button type="button" role="tab" class="evmodeb" data-evmod="court" aria-selected="false"><b>코트 지정 · 끝나면 바로</b><small>대기열에 넣지 않고 그 코트로</small></button>' +
+        '<button type="button" role="tab" class="evmodeb evmodefull" data-evmod="pre" aria-selected="false"><b>자동매칭 전 미리 등록</b><small>사전 이벤트 · 자동매칭 대진표의 지정한 세트에 넣기 (게임 수 합산)</small></button>' +
       '</div>' +
     '</div>' +
     '<div class="evpos" id="evQueueBox">' +
@@ -8248,6 +8713,16 @@ function openEventModal(){
       '<div class="evposh"><b>코트 선택</b><small id="evCourtSub"></small></div>' +
       '<div class="evcourts" id="evCourts"></div>' +
       '<p class="evcnote">빈 코트는 <b>바로 투입</b>, 경기 중인 코트는 그 경기가 <b>[종료]</b>되는 순간 대기열을 건너뛰고 <b>이벤트 경기가 바로</b> 들어가요. 대기열에는 넣지 않아요.</p>' +
+    '</div>' +
+    /* v79 — 사전 이벤트: 투입 세트(▲ 위 / N세트 후 / ▼ 아래) */
+    '<div class="evpos" id="evPreBox" hidden>' +
+      '<div class="evposh"><b>투입 세트</b><small id="evPreSub"></small></div>' +
+      '<div class="evposctl">' +
+        '<button type="button" class="evstep" id="evPreUp" aria-label="한 세트 앞으로">▲ 위</button>' +
+        '<div class="evposval" aria-live="polite"><b id="evPreNum">맨 앞</b><span id="evPreTxt">1세트 전</span></div>' +
+        '<button type="button" class="evstep" id="evPreDown" aria-label="한 세트 뒤로">▼ 아래</button>' +
+      '</div>' +
+      '<p class="evcnote">자동매칭 대진표를 만들면 이 경기가 <b>지정한 세트가 끝난 뒤</b>에 보라색 <b>⚡ 이벤트</b> 경기로 들어가요. <b>게임 수 포함(+1)</b>이면 그 선수들은 일반 대진에서 한 게임 덜 뛰어 총 게임 수가 다른 친구들과 맞춰져요.</p>' +
     '</div>' +
     '<p class="note" id="evNote" style="margin-top:2px">이벤트 경기는 대기열에서 <b>보라색 ⚡ 배지</b>로 표시됩니다.</p>';
 
@@ -8278,22 +8753,39 @@ function openEventModal(){
     if (!btn) return;
     if (mode === 'court'){
       btn.textContent = courtPick == null ? '코트에 넣기' : ('코트 ' + (courtPick+1) + '에 넣기');
-      mm.box.classList.add('courtmode');
+    } else if (mode === 'pre'){
+      btn.textContent = editId ? '사전 이벤트 수정' : '사전 이벤트 등록';
     } else {
       btn.textContent = '대기열에 넣기';
-      mm.box.classList.remove('courtmode');
     }
-    var qb = $('#evQueueBox', body), cb = $('#evCourtBox', body), nt = $('#evNote', body);
+    mm.box.classList.toggle('courtmode', mode === 'court');
+    mm.box.classList.toggle('premode', mode === 'pre');
+    var qb = $('#evQueueBox', body), cb = $('#evCourtBox', body), pb = $('#evPreBox', body), nt = $('#evNote', body);
     if (qb) qb.hidden = mode !== 'queue';
     if (cb) cb.hidden = mode !== 'court';
+    if (pb) pb.hidden = mode !== 'pre';
     if (nt) nt.innerHTML = mode === 'court'
       ? '코트에 예약된 이벤트는 그 코트 카드에 <b>보라색 ⚡ 이벤트 예약</b> 배지로 보이고, 그 코트가 끝나면 대기열보다 먼저 바로 들어가요.'
-      : '이벤트 경기는 대기열에서 <b>보라색 ⚡ 배지</b>로 표시됩니다.';
+      : (mode === 'pre'
+        ? '사전 이벤트는 <b>🤖 자동매칭 창의 ⚡ 사전 이벤트 목록</b>에 쌓이고, [대진표 만들기] 때 지정한 세트 위치에 보라색 <b>⚡ 이벤트</b> 경기로 들어가요.'
+        : '이벤트 경기는 대기열에서 <b>보라색 ⚡ 배지</b>로 표시됩니다.');
     $$('.evmodeb', body).forEach(function(b){
       var on = b.dataset.evmod === mode;
       b.classList.toggle('on', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
+  }
+  /* v79 — 사전 이벤트 투입 세트 스테퍼 (0 = 맨 앞, 1~maxSet = N세트 후) */
+  function paintPreSet(){
+    maxSet = Math.max(1, brkPreMaxSet());
+    afterSet = clamp(afterSet, 0, maxSet);
+    var num = $('#evPreNum', body), txt = $('#evPreTxt', body), sub = $('#evPreSub', body);
+    if (num) num.textContent = afterSet <= 0 ? '맨 앞' : (afterSet + '세트 후');
+    if (txt) txt.textContent = afterSet <= 0 ? '1세트 전 · 첫 경기' : (afterSet >= maxSet ? '마지막 세트가 끝난 뒤' : afterSet + '세트가 끝난 뒤');
+    if (sub) sub.textContent = '지금 설정 기준 대진표 ' + maxSet + '세트 · 0(맨 앞) ~ ' + maxSet + '세트 후';
+    var up = $('#evPreUp', body), dn = $('#evPreDown', body);
+    if (up) up.disabled = afterSet <= 0;
+    if (dn) dn.disabled = afterSet >= maxSet;
   }
   function courtStatusOf(i){
     if (courtReservationAt(i)) return { cls:'resv', label:'예약있음' };
@@ -8319,23 +8811,26 @@ function openEventModal(){
     syncFoot();
   }
   function setMode(m){
-    mode = (m === 'court') ? 'court' : 'queue';
+    mode = (m === 'court') ? 'court' : (m === 'pre' ? 'pre' : 'queue');
     syncFoot();
     if (mode === 'court') paintCourts();
+    if (mode === 'pre') paintPreSet();
   }
   function placeMaps(){
-    var court = {}, queue = {}, reserved = {};
+    var court = {}, queue = {}, reserved = {}, pre = {};
     state.courts.forEach(function(m){ if (m) m.teamA.concat(m.teamB).forEach(function(id){ court[id] = 1; }); });
     state.queue.forEach(function(q){ q.teamA.concat(q.teamB).forEach(function(id){ queue[id] = 1; }); });
     (state.courtReserved || []).forEach(function(r, i){ if (r) r.teamA.concat(r.teamB).forEach(function(id){ reserved[id] = i; }); });
-    return { court:court, queue:queue, reserved:reserved };
+    (state.preEvents || []).forEach(function(e, k){ (e.players || []).forEach(function(id){ pre[id] = k; }); });
+    return { court:court, queue:queue, reserved:reserved, pre:pre };
   }
-  /* 지금 이 선수가 어디에 있는지 — 코트 → 이벤트 예약 → 휴식 → 대기열 → 대기 순 */
+  /* 지금 이 선수가 어디에 있는지 — 코트 → 이벤트 예약 → 휴식 → 대기열 → 사전 이벤트 → 대기 순 */
   function whereOf(p, pm){
     if (pm.court[p.id]) return { key:'court', label:'경기중' };
     if (pm.reserved[p.id] != null) return { key:'resv', label:'예약', title:'코트 ' + (pm.reserved[p.id]+1) + ' 이벤트 예약' };
     if (p.status === 'rest') return { key:'rest', label:'휴식' };
     if (pm.queue[p.id]) return { key:'queue', label:'대기열' };
+    if (pm.pre[p.id] != null) return { key:'pre', label:'사전', title:'사전 이벤트 ' + (pm.pre[p.id]+1) + '번' };
     return { key:'idle', label:'대기' };
   }
   function drawGrid(){
@@ -8385,6 +8880,13 @@ function openEventModal(){
     if (onCourt.length) lines.push('⚠️ <b>' + esc(onCourt.join(' · ')) + '</b> 님은 지금 코트에서 경기 중이에요 — 기존 경기는 그대로 두고 이벤트 경기가 따로 추가돼요.');
     if (inRes.length) lines.push('⚠️ <b>' + esc(inRes.join(' · ')) + '</b> 님은 코트 이벤트 예약에 있어요 — 그 예약은 그대로 남아요.');
     if (inQueue.length) lines.push('⚠️ <b>' + esc(inQueue.join(' · ')) + '</b> 님은 대기열에 이미 있어요 — 기존 대기 경기에도 이름이 그대로 남아요.');
+    /* v79 — 사전 이벤트에 이미 들어 있는 선수(다른 이벤트)는 안내만하고 그대로 등록된다 */
+    if (mode === 'pre'){
+      var inPre = ids.filter(function(id){
+        return (state.preEvents || []).some(function(e){ return e.id !== editId && e.players.indexOf(id) >= 0; });
+      }).map(nmOf);
+      if (inPre.length) lines.push('ℹ️ <b>' + esc(inPre.join(' · ')) + '</b> 님은 이미 다른 사전 이벤트에 들어 있어요 — 두 이벤트 모두 등록돼요.');
+    }
     warn.hidden = !lines.length;
     warn.innerHTML = lines.map(function(l){ return '<div>' + l + '</div>'; }).join('');
   }
@@ -8463,18 +8965,44 @@ function openEventModal(){
   });
   $('#evUp', body).addEventListener('click', function(){ pos = clamp(pos - 1, 1, maxPos()); paintPos(); });
   $('#evDown', body).addEventListener('click', function(){ pos = clamp(pos + 1, 1, maxPos()); paintPos(); });
+  /* v79 — 사전 이벤트 투입 세트 스테퍼 */
+  $('#evPreUp', body).addEventListener('click', function(){ afterSet = clamp(afterSet - 1, 0, maxSet); paintPreSet(); });
+  $('#evPreDown', body).addEventListener('click', function(){ afterSet = clamp(afterSet + 1, 0, maxSet); paintPreSet(); });
 
   drawGrid();
   paintCourts();
 
   mm = openModal({
-    title:'⚡ 이벤트 모드',
-    sub:'4명을 골라 <b>보라색 이벤트 경기</b>를 만들어요. 대기열에 넣거나, <b>코트를 지정해 그 코트가 끝나면 바로</b> 투입할 수 있어요.',
+    title: editPe ? '⚡ 사전 이벤트 수정' : (mode === 'pre' ? '⚡ 사전 이벤트 등록' : '⚡ 이벤트 모드'),
+    sub:'4명을 골라 <b>보라색 이벤트 경기</b>를 만들어요. <b>대기열에 넣거나</b>, <b>코트를 지정해 그 코트가 끝나면 바로</b> 투입하거나, <b>자동매칭 전에 미리 등록</b>해 대진표의 지정한 세트에 넣을 수 있어요.',
     wide:true,
     body: body,
     actions: [
       { label:'취소', kind:'ghost', onClick:function(c){ c(); } },
       { label:'대기열에 넣기', kind:'primary', onClick:function(c){
+          /* v79 — 사전 이벤트(자동매칭 전 미리 등록): state.preEvents에 넣고 자동매칭 창 목록으로 돌아간다 */
+          if (mode === 'pre'){
+            if (pick.A.length + pick.B.length !== 4){ toast('4명을 골라 주세요.', {kind:'err'}); return; }
+            var pids = pick.A.concat(pick.B);
+            pushUndo();
+            if (!Array.isArray(state.preEvents)) state.preEvents = [];
+            if (editId){
+              var found = false;
+              state.preEvents = state.preEvents.map(function(e){
+                if (e.id !== editId) return e;
+                found = true;
+                return { id: e.id, players: pids.slice(), countGame: countGame, afterSet: afterSet };
+              });
+              if (!found) state.preEvents.push({ id: uid('pe'), players: pids.slice(), countGame: countGame, afterSet: afterSet });
+            } else {
+              state.preEvents.push({ id: uid('pe'), players: pids.slice(), countGame: countGame, afterSet: afterSet });
+            }
+            save(); render(); c();
+            toast('사전 이벤트로 ' + (editId ? '수정' : '등록') + '했어요 — 자동매칭 대진표의 ' +
+                  (afterSet <= 0 ? '맨 앞' : (afterSet + '세트 후')) + '에 들어가요', {kind:'ok', ms:3200});
+            if (opt.onDone){ try { opt.onDone(); } catch(e){} }
+            return;
+          }
           var m = makeItem(); if (!m) return;
           if (mode === 'court'){
             if (courtPick == null){ toast('들어갈 코트를 먼저 눌러 주세요.', {kind:'err'}); return; }
@@ -8491,6 +9019,7 @@ function openEventModal(){
   try { mm.box.classList.add('evmodal'); } catch(e){}
   syncFoot();
   paintCourts();
+  paintPreSet();
 }
 
 /* v78 — 코트 지정: 빈 코트면 바로 투입, 경기 중인 코트면 state.courtReserved[코트]에 예약해 두었다가
@@ -9431,6 +9960,7 @@ function endMeeting(){
     state.history = [];
     state.courts = new Array(state.courtCount).fill(null);
     state.courtReserved = new Array(state.courtCount).fill(null);   /* v78 — 코트 이벤트 예약도 함께 비움 */
+    state.preEvents = [];   /* v79 — 사전 이벤트 등록도 함께 비움 */
     state.pause = null;   /* v56 — 모임을 끝내면 휴식도 함께 풀린다 */
     state.readyWait = null;   /* v58 — 🏸 준비 완료 창도 함께 닫힌다 */
     clearSeqFill();
@@ -10118,6 +10648,7 @@ function changeCourtCount(n){
 function emptyState(){
   return {
     schema: SCHEMA, courtCount: 6, courts: new Array(6).fill(null), courtReserved: new Array(6).fill(null), queue: [], players: [],
+    preEvents: [],   /* v79 — 사전 이벤트 등록 */
     feedMode: 'auto', lastMode: 'level', meeting: '',
     settings: { voice: true, autoFill: false }, history: [], sheetId: '',
     ui: { sort:'games', gender:'all', level:'all', intensity:'all', drawerOpen:false }
