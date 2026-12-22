@@ -425,7 +425,27 @@ h1,h2,h3,p{margin:0}
 .court.empty .ehint{margin-left:auto; font-size:10px; font-weight:800; color:var(--ink3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .cempty{flex:1 1 auto; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:5px; min-height:0; margin-top:4px}
 .cempty .es{border:1.5px dashed var(--line); border-radius:7px; background:var(--panel); min-height:16px}
-.court .evbadge{font-size:9px; font-weight:800; color:var(--purple); background:#fff; border:1px solid var(--purpleB); padding:1px 4px; border-radius:5px}
+.court .evbadge{font-size:9px; font-weight:800; color:var(--purple); background:#fff; border:1px solid var(--purpleB); padding:1px 4px; border-radius:5px; white-space:nowrap}
+/* ===== v78 — 코트 이벤트 예약 배지 (그 코트가 끝나면 일반 대기열보다 먼저 바로 투입) =====
+   · 경기 중인 코트 카드 맨 아래에 두 줄 `⚡ 이벤트 예약 [취소]` / `OO·OO vs OO·OO` 를 붙입니다(좁은 코트 카드에서도 이름이 보이게).
+   · 휴식·이동 등으로 코트가 비었는데 예약이 남아 있으면 코트 카드가 보라 점선(예약) 모양으로 바뀝니다. */
+.court.resv{background:var(--purpleL); border:2px dashed var(--purpleB)}
+.court.resv .cnum{background:var(--purple)}
+.court.resv .cn{margin:auto 0}
+.court.resv .evbadge{font-size:10px; font-weight:900; padding:1px 5px}
+.cres{margin-top:1px; padding:3px 4px 3px 5px; background:#fff; border:1.5px dashed var(--purpleB); border-radius:8px; min-width:0}
+.cres-top{display:flex; align-items:center; gap:4px; min-width:0}
+.cres-top .cresx{margin-left:auto}
+.cresb{flex:0 0 auto; font-size:10px; font-weight:900; color:#fff; background:var(--purple); border-radius:5px; padding:2px 5px 1px; white-space:nowrap; letter-spacing:-.2px; line-height:1.3}
+.cresn{margin-top:2px; font-size:10px; font-weight:800; color:var(--ink); white-space:normal; word-break:keep-all; letter-spacing:-.1px; line-height:1.3}
+.cresx{flex:0 0 auto; font-family:inherit; font-size:10.5px; font-weight:900; color:var(--purple); background:var(--purpleL); border:1px solid var(--purpleB);
+  border-radius:6px; padding:2px 6px; min-height:22px; cursor:pointer; white-space:nowrap; line-height:1.2}
+.cresx:hover{background:#e9dcff}
+.cresx:active{transform:translateY(1px)}
+@media (prefers-color-scheme: dark){
+  .cres{background:var(--panel)}
+  .cresx{background:rgba(124,58,237,.22); border-color:rgba(124,58,237,.55); color:#c4b5fd}
+}
 /* 코트 투입 반짝임 · 경과 초과(overtime) 경고 — 첨부 admin 보드의 flash/overtime 흡수 */
 .court.flash{animation:courtFlash 1.6s ease-out}
 @keyframes courtFlash{
@@ -665,7 +685,7 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .qempty{margin:auto; text-align:center; color:var(--ink3); font-size:12px; font-weight:600; padding:20px 14px; line-height:1.7}
 .qcard{
   display:grid; grid-template-columns:var(--qordw,38px) minmax(0,1fr) auto; align-items:center; gap:8px;
-  padding:6px 7px 6px 6px; border:1px solid var(--line); border-radius:10px; background:var(--panel);
+  padding:6px 7px 6px 6px; border:1px solid var(--line); border-radius:10px; background:var(--panel); min-height:82px;
 }
 .qcard.next{border-color:var(--greenB); background:var(--greenL)}
 .qcard.ev{border-color:var(--purpleB); background:var(--purpleL)}
@@ -676,7 +696,7 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .qmain{min-width:0}
 /* 이름은 코트 카드(.cn)와 같은 3칸 그리드 — 1행 팀A, 2행 VS, 3행 팀B. VS는 '·' 바로 아래(가운데 칸) */
 .qnames{display:grid; grid-template-columns:minmax(0,auto) auto minmax(0,auto); grid-template-rows:auto auto auto;
-  justify-content:center; align-items:center; column-gap:3px;
+  justify-content:center; align-items:center; column-gap:3px; position:relative;
   font-size:16px; font-weight:800; letter-spacing:-.5px; line-height:1.22; color:var(--ink)}
 .qnames .r1{grid-row:1}
 .qnames .r2{grid-row:3}
@@ -684,6 +704,35 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .qnames .nm.b{grid-column:3; text-align:left}
 .qnames .sep{grid-column:2; color:var(--ink3); font-weight:600; text-align:center}
 .qnames .vs{grid-row:2; grid-column:2; font-size:.52em; font-weight:900; color:var(--ink3); letter-spacing:.5px; line-height:1; margin:.12em 0; text-align:center; white-space:nowrap}
+/* ===== v78 — 대기열 ⚡ 이벤트 배지: 이름 블록 안(VS 자리)이 아니라 번호 원과 이름 사이 빈 자리에 =====
+   · `.qevc` 는 .qmain 왼쪽 끝(번호 원 바로 오른쪽)에 절대 배치하고, JS(fitQueueNames)가 배지 실제 폭을 재서
+     .qmain 왼쪽/오른쪽 패딩을 그만큼 비워 이름 블록 가운데 정렬을 다른 카드와 똑같이 유지합니다(겹침 0).
+   · VS 자리는 일반 카드처럼 그대로 보이고(.vs.ghost 없음) VS 줄 여백도 원래(.12em)로 돌려 카드 높이가 아담·동일합니다.
+   · 폰·태블릿·데스크톱 모두 `⚡` / `이벤트` 두 줄 세로 알약 — 560px 이상(태블릿·PC)에서는 글씨·알약을 조금 크게(14.5px) 해 시원하게 보입니다. */
+.qmain{position:relative}
+.qevc{position:absolute; left:0; top:50%; transform:translateY(-50%); z-index:2;
+  display:inline-flex; flex-direction:column; align-items:center; gap:2px; white-space:nowrap; pointer-events:none}
+.qevb{display:inline-flex; flex-direction:column; align-items:center; justify-content:center;
+  font-size:12.5px; font-weight:900; color:#fff; background:var(--purple); padding:3px 6px 4px;
+  border-radius:9px; letter-spacing:-.4px; line-height:1.12; text-align:center;
+  box-shadow:0 1px 3px rgba(124,58,237,.35)}
+.qevb .qeb-ic{display:block; font-size:14px; line-height:1.05}
+.qevb .qeb-tx{display:block}
+.qnc{font-size:9.5px; font-weight:900; color:var(--amber); background:var(--amberL); padding:1px 4px; border-radius:6px; line-height:1.25; border:1px solid #f3d3a5; letter-spacing:-.3px}
+@media (min-width:560px){
+  /* v78 — 폰과 같은 `⚡` / `이벤트` 두 줄 알약 그대로, 태블릿·PC(560px 이상)에서는 글씨와 알약만 조금 키워 시원하게(카드 높이 82px 유지) */
+  .qevc{gap:3px}
+  .qevb{font-size:14.5px; padding:4px 9px 5px; border-radius:11px; letter-spacing:-.4px}
+  .qevb .qeb-ic{font-size:16px; line-height:1.05}
+  .qnc{font-size:10.5px; padding:1px 6px; border-radius:7px}
+}
+/* 좁은 카드(폰 수동 투입처럼 버튼까지 붙어 이름 자리가 150px도 안 남을 때)에는 번호 원과 이름 사이에 넣을 자리가 없어
+   배지를 이름 아래에 작은 가로 칩으로 내립니다(fitQueueNames 가 판단해 .evbelow 를 붙임) — 이름을 줄이거나 겹치지 않게. */
+.qcard.evbelow .qevc{position:static; top:auto; transform:none; flex-direction:row; align-items:center; justify-content:center; gap:4px; margin-top:3px}
+.qcard.evbelow .qevb{flex-direction:row; gap:3px; font-size:11px; padding:1px 7px 2px 5px; border-radius:6px; line-height:1.25; letter-spacing:-.3px}
+.qcard.evbelow .qevb .qeb-ic{display:inline; font-size:11.5px; line-height:1}
+.qcard.evbelow .qevb .qeb-tx{display:inline}
+.qcard.evbelow .qnc{font-size:9px; padding:0 4px; line-height:1.3}
 /* ===== v59 — 대기열 카드의 대타 3색 (⏰ 지각 주황 · 😴 휴식 보라 · 🏃 조퇴 파랑) =====
    대타 처리로 교체된 자리의 이름만 색 칩으로 보여 줍니다. 일반 선수 이름과 코트 카드는 지금처럼 검정 그대로입니다.
    칩은 이름 칸(.nm) 안쪽에만 패딩·배경을 주어 VS·'·' 정렬과 줄 높이가 흔들리지 않습니다. */
@@ -1003,6 +1052,40 @@ body.autoq .qcard .qact{display:none}
   background:var(--purpleL); border:1.5px solid var(--purpleB); border-radius:12px; padding:4px 6px; min-height:58px}
 .evposval b{font-size:24px; font-weight:900; letter-spacing:-.8px; color:var(--purple); line-height:1.1; font-variant-numeric:tabular-nums}
 .evposval span{font-size:11.5px; font-weight:800; color:var(--ink2); white-space:nowrap}
+/* ===== v78 — 이벤트 모달: 투입 방식(대기열에 넣기 / 코트 지정 · 끝나면 바로) + 코트 선택 큰 버튼 ===== */
+.evmode{margin:2px 0 6px; padding:10px 11px 11px; border-radius:13px; background:var(--panel2); border:1.5px solid var(--line)}
+.evmode .evposh{margin-bottom:7px}
+.evmodes{display:grid; grid-template-columns:1fr 1fr; gap:7px}
+.evmodeb{font-family:inherit; min-width:0; min-height:62px; padding:8px 8px; border-radius:12px; border:1.5px solid var(--line);
+  background:var(--panel); color:var(--ink2); cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  letter-spacing:-.4px; line-height:1.22}
+.evmodeb b{font-size:15px; font-weight:900}
+.evmodeb small{font-size:11px; font-weight:800; color:var(--ink3); letter-spacing:-.3px; line-height:1.3}
+.evmodeb.on{background:var(--purple); border-color:var(--purple); color:#fff}
+.evmodeb.on small{color:#eadffc}
+.evmodeb:active{transform:scale(.985)}
+.evcourts{display:grid; grid-template-columns:repeat(auto-fill,minmax(118px,1fr)); gap:7px; max-height:min(30dvh,260px); overflow:auto; padding:2px}
+.evcourt{font-family:inherit; text-align:left; display:flex; flex-direction:column; gap:4px; align-items:flex-start;
+  min-height:64px; padding:8px 10px; border-radius:12px; border:1.5px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer; min-width:0}
+.evcourt b{font-size:16px; font-weight:900; letter-spacing:-.4px; white-space:nowrap}
+.evcourt .evcs{font-size:11px; font-weight:900; padding:2px 7px; border-radius:6px; white-space:nowrap; letter-spacing:-.2px; line-height:1.3}
+.evcs.live{background:var(--greenL); color:var(--greenD)}
+.evcs.empty{background:var(--blueL); color:var(--blue)}
+.evcs.resv{background:var(--purple); color:#fff}
+.evcourt.on{border-color:var(--purple); background:var(--purpleL); box-shadow:inset 0 0 0 1.5px var(--purple)}
+.evcourt.on .evcs.empty{background:#fff}
+.evcourt:active{transform:scale(.985)}
+.evcnote{margin:8px 0 0; font-size:11.5px; font-weight:700; color:var(--ink2); line-height:1.55; word-break:keep-all}
+.evcnote b{color:var(--ink); font-weight:900}
+.evst.resv{background:#ede9fe; color:var(--purple)}
+.modal.evmodal.courtmode .mfoot .btn.primary{background:var(--purple); border-color:var(--purple)}
+@media (max-width:640px){
+  .evmodeb b{font-size:14px}
+  .evmodeb small{font-size:10.5px}
+  .evcourts{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+  .evcourt{min-height:58px; padding:7px 8px}
+  .evcourt b{font-size:15px}
+}
 @media (max-width:640px){
   .evgrid{max-height:min(24dvh,200px)}
   .evtabrow button{font-size:13.5px; min-height:50px}
@@ -1104,7 +1187,7 @@ body.qwide aside.panel.queue{grid-column:1 / -1}
 @media (min-width:901px){
   body.qwide .qlist{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; align-content:start}
   /* 카드 한 장이 3열 폭에 맞게 — 1행 순번+이름·배지, 2행 버튼(카드 전체 폭). 이름과 버튼이 잘리지 않습니다 */
-  body.qwide .qcard{grid-template-columns:var(--qordw,38px) minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; row-gap:7px; padding:8px 10px 8px 8px}
+  body.qwide .qcard{grid-template-columns:var(--qordw,38px) minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; row-gap:7px; padding:8px 10px 8px 8px; min-height:101px}
   body.qwide .qcard .qmain{align-self:center}
   body.qwide .qcard .qord{grid-row:1; grid-column:1; align-self:start; margin-top:2px}
   body.qwide .qmain{grid-row:1; grid-column:2}
@@ -1539,6 +1622,8 @@ function busyIds(){
   var s = {};
   state.courts.forEach(function(m){ if(!m) return; m.teamA.concat(m.teamB).forEach(function(id){ s[id]=1; }); });
   state.queue.forEach(function(q){ q.teamA.concat(q.teamB).forEach(function(id){ s[id]=1; }); });
+  /* v78 — 코트에 예약된 이벤트 선수도 이미 차례가 정해져 있어 대기 명단·자동 매칭에서 뺀다 */
+  (state.courtReserved || []).forEach(function(r){ if (r) r.teamA.concat(r.teamB).forEach(function(id){ s[id]=1; }); });
   return s;
 }
 function availablePlayers(){
@@ -1741,8 +1826,13 @@ function liveSnapshot(){
     return { id:p.id, name:p.name, level:p.level, gender:p.gender, games:p.games||0, status:p.status || 'idle' };
   });
   /* at = 이 현황이 마지막으로 바뀐 시각(기기 간 비교 기준) · pushedAt = 이 기기가 보낸 시각(현황 화면의 '마지막 갱신') */
+  /* v78 — 코트 이벤트 예약(그 코트가 끝나면 바로 투입)도 다른 기기 현황에 함께 싣는다 */
+  var reserved = (state.courtReserved || []).map(function(r){
+    if (!r) return null;
+    return { teamA:(r.teamA||[]).map(pk), teamB:(r.teamB||[]).map(pk), event:true, countGame:r.countGame !== false, mode:'event' };
+  });
   return { v:1, at:localUpdatedAt || now(), pushedAt:now(), club:CLUB_NAME, meeting:state.meeting || '', courtCount:courts.length,
-           courts:courts, queue:queue, players:players, rw:rewardForSync() };   /* v67 — 1년 누적 보상 원장도 함께 */
+           courts:courts, courtReserved:reserved, queue:queue, players:players, rw:rewardForSync() };   /* v67 — 1년 누적 보상 원장도 함께 */
 }
 /* 이 기기 보드가 비어 있는지 — 빈 보드로 서버를 덮어쓰지 않을 때 씁니다 */
 function isEmptyBoard(){
@@ -1810,6 +1900,12 @@ function applyServerState(data, opt){
              mode:(q.mode === 'bracket' ? 'bracket' : 'manual'), slot:q.slot || null, court:q.court || null,
              event:!!q.event, countGame:q.countGame !== false, createdAt:now(), subKinds:q.subKinds || null };
   });
+  /* v78 — 코트 이벤트 예약도 함께 이어받는다 */
+  var reserved = (data.courtReserved || []).map(function(r){
+    if (!r) return null;
+    return { id:uid('r'), teamA:(r.teamA||[]).map(function(p){ return p.id; }), teamB:(r.teamB||[]).map(function(p){ return p.id; }),
+             event:true, countGame:r.countGame !== false, mode:'event', reservedAt:now() };
+  });
   var players = data.players.map(function(p){
     return makePlayer({ id:p.id, name:p.name, gender:p.gender, level:p.level, games:p.games, status:'idle' });
   });
@@ -1817,6 +1913,7 @@ function applyServerState(data, opt){
   state.players = players;
   state.courts = courts;
   state.courtCount = courts.length || state.courtCount;
+  state.courtReserved = reserved;
   state.queue = queue;
   state.meeting = (typeof data.meeting === 'string') ? data.meeting : (state.meeting || '');
   state = normalize(state);
@@ -1942,6 +2039,23 @@ function loadState(){
     return normalize(s);
   } catch(e){ return null; }
 }
+/* v78 — 코트 예약(지정 코트가 끝나면 이벤트 경기를 일반 대기열보다 먼저 바로 투입) 정리.
+   코트 수만큼의 배열로 맞추고, 선수 id가 사라진 예약·알 수 없는 값은 버립니다. */
+function normCourtReserved(list, courtCount, valid){
+  var out = new Array(courtCount).fill(null);
+  if (!Array.isArray(list)) return out;
+  for (var i=0;i<courtCount && i<list.length;i++){
+    var r = list[i];
+    if (!r || typeof r !== 'object' || !Array.isArray(r.teamA) || !Array.isArray(r.teamB)) continue;
+    var ids = r.teamA.concat(r.teamB);
+    if (!ids.length || ids.some(function(id){ return !valid[id]; })) continue;
+    out[i] = { id: (typeof r.id === 'string' && r.id) ? r.id : uid('r'),
+               teamA: r.teamA.slice(), teamB: r.teamB.slice(),
+               event: true, countGame: r.countGame !== false, mode: 'event',
+               reservedAt: parseInt(r.reservedAt, 10) || parseInt(r.createdAt, 10) || now() };
+  }
+  return out;
+}
 function normalize(s){
   s.schema = SCHEMA;
   s.courtCount = clamp(parseInt(s.courtCount,10) || 6, 1, 12);
@@ -1990,6 +2104,8 @@ function normalize(s){
   s.queue = s.queue.filter(function(q){
     return q && q.teamA && q.teamB && q.teamA.concat(q.teamB).every(function(id){ return valid[id]; });
   });
+  /* v78 — 코트 이벤트 예약(courtReserved[코트번호]) 정리 — 코트 수에 맞추고 사라진 선수 예약은 버린다 */
+  s.courtReserved = normCourtReserved(s.courtReserved, s.courtCount, valid);
   /* v59 — 대타 3색 표시용 자리별 대타 유형은 정해진 값만 남긴다 */
   s.queue.forEach(function(q){ q.subKinds = normSubKinds(q.subKinds); });
   return s;
@@ -2148,22 +2264,35 @@ function renderCourts(){
   wrap.style.setProperty('--cols', courtCols(cn));
   wrap.dataset.courts = String(cn);
   wrap.dataset.rows = cn > 6 ? '2' : '1';
+  var nm = function(id){ return P(id) ? P(id).name : '?'; };
+  var trow = function(mvIds, rowCls){
+    var ns = (mvIds || []).map(nm);
+    return '<span class="nm a ' + rowCls + '">' + (ns[0] || '') + '</span>' +
+      '<span class="sep ' + rowCls + '" aria-hidden="true">·</span>' +
+      '<span class="nm b ' + rowCls + '">' + ns.slice(1).join(' · ') + '</span>';
+  };
   var html = state.courts.map(function(m, i){
     var n = i + 1;
+    var rv = courtReservationAt(i);   /* v78 — 이 코트에 예약된 이벤트 경기(끝나면 대기열보다 먼저 투입) */
     if (!m){
+      if (rv){
+        return '<div class="court resv" data-court="' + i + '">' +
+          '<div class="ch">' +
+            '<span class="cnum">코트 ' + n + '</span>' +
+            '<span class="evbadge">⚡ 이벤트 예약</span>' +
+          '</div>' +
+          '<div class="cbody">' +
+            '<div class="cn">' + trow(rv.teamA, 'r1') + '<div class="vs">VS</div>' + trow(rv.teamB, 'r2') + '</div>' +
+            '<button class="cresx" type="button" data-act="resCancel" data-court="' + i + '" aria-label="코트 ' + n + ' 이벤트 예약 취소">취소</button>' +
+          '</div>' +
+        '</div>';
+      }
       return '<div class="court empty" data-court="' + i + '">' +
         '<div class="ch"><span class="cnum">코트 ' + n + '</span><span class="ehint">' + (readyOn() ? '🏸 준비 완료 — 시작 대기' : (pauseOn() ? '☕ 휴식 중' : '대기열에서 투입 →')) + '</span></div>' +
         '<div class="cempty" aria-hidden="true"><span class="es"></span><span class="es"></span><span class="es"></span><span class="es"></span></div>' +
       '</div>';
     }
     var a = m.teamA, b = m.teamB;
-    var nm = function(id){ return P(id) ? P(id).name : '?'; };
-    var trow = function(ids, rowCls){
-      var ns = ids.map(nm);
-      return '<span class="nm a ' + rowCls + '">' + (ns[0] || '') + '</span>' +
-        '<span class="sep ' + rowCls + '" aria-hidden="true">·</span>' +
-        '<span class="nm b ' + rowCls + '">' + ns.slice(1).join(' · ') + '</span>';
-    };
     var mins = Math.floor((now() - m.startedAt) / 60000);
     var over = mins >= 15;
     var flash = !!(ui.flash && ui.flash[i] && (now() - ui.flash[i]) < 1700);
@@ -2179,6 +2308,11 @@ function renderCourts(){
         '<div class="cn">' + trow(a, 'r1') + '<div class="vs">VS</div>' + trow(b, 'r2') + '</div>' +
         '<button class="end" data-act="end" data-court="' + i + '" aria-label="코트 ' + n + ' 경기 종료">종료</button>' +
       '</div>' +
+      (rv ? '<div class="cres">' +
+        '<div class="cres-top"><span class="cresb">⚡ 이벤트 예약</span>' +
+          '<button class="cresx" type="button" data-act="resCancel" data-court="' + i + '" aria-label="코트 ' + n + ' 이벤트 예약 취소">취소</button></div>' +
+        '<div class="cresn" title="' + esc(courtResName(rv)) + '">' + esc(courtResName(rv)) + '</div>' +
+      '</div>' : '') +
     '</div>';
   }).join('');
   wrap.innerHTML = html;
@@ -2317,8 +2451,43 @@ function fitQueueNames(){
   if (!wrap) return;
   var wide = document.body.classList.contains('qwide') && (window.innerWidth || 1280) > 900;
   var cap = wide ? 26 : 22;
-  $$('.qcard .qnames', wrap).forEach(function(el){
-    el.style.fontSize = fitOneFont(el, cap) + 'px';
+  $$('.qcard', wrap).forEach(function(card){
+    var names = card.querySelector('.qnames');
+    if (!names) return;
+    var qmain = card.querySelector('.qmain');
+    var evc = card.querySelector('.qevc');
+    var pad = 0, padR = 0;
+    card.classList.remove('evbelow');
+    if (qmain){
+      qmain.style.paddingLeft = '';
+      qmain.style.paddingRight = '';
+    }
+    if (evc && qmain){
+      /* v78 — ⚡ 이벤트 배지는 번호 원과 이름 사이 빈 자리(왼쪽 여백)에 놓입니다. 이름이 그 자리를 침범하지 않도록
+         배지 실제 폭 + 여유(6px)을 왼쪽에 임시로 비우고 가장 큰 글씨를 잰 뒤 패딩은 다시 풉니다 —
+         이름은 다른 카드처럼 .qmain 가운데 정렬 그대로이고, 배지와 겹치지 않을 만큼만 글씨가 줄어듭니다.
+         자리가 넉넉하면(양옆을 비워도 150px 이상 남으면) 오른쪽도 같이 비워 이름 중심을 다른 카드와 똑같이 맞춥니다. */
+      pad = Math.ceil(evc.getBoundingClientRect().width) + 6;
+      if (qmain.clientWidth - pad * 2 >= 150) padR = pad;
+      qmain.style.paddingLeft = pad + 'px';
+      if (padR) qmain.style.paddingRight = padR + 'px';
+      var f = fitOneFont(names, cap);
+      if (f < 16 || fitTextOver(names)){
+        /* 폰 수동 투입처럼 버짋 붙은 카드는 사이에 자리가 없어 글씨가 너무 작아집니다 — 배지를 이름 아래로 내림 */
+        pad = 0; padR = 0;
+        qmain.style.paddingLeft = '';
+        qmain.style.paddingRight = '';
+        card.classList.add('evbelow');
+        f = fitOneFont(names, cap);
+      }
+      names.style.fontSize = f + 'px';
+    } else {
+      names.style.fontSize = fitOneFont(names, cap) + 'px';
+    }
+    if (qmain && (pad || padR)){
+      qmain.style.paddingLeft = '';
+      qmain.style.paddingRight = '';
+    }
   });
 }
 
@@ -2375,14 +2544,22 @@ function renderQueue(){
         cell(ids[1], 'b ' + rowCls, 1, tail);
     };
     var hasEmpty = state.courts.some(function(m){ return !m; });
-    /* 배지는 이벤트·게임수 제외만 — 대진표 번호 배지는 없앴습니다(이름이 카드 폭을 다 씀) */
-    var tags = (q.event ? '<span class="qtag ev">⚡이벤트</span>' : '') +
-               (q.countGame ? '' : '<span class="qtag nocount">게임수 제외</span>');
+    /* v78 — ⚡ 이벤트 배지는 아래 별도 줄(qsub)도, 이름 가운데(VS 자리)도 아닌
+       번호 원과 이름 사이 빈 자리(.qevc — .qmain 왼쪽 끝)에 붙인다. fitQueueNames 가 배지 실제 폭을 재서
+       .qmain 양옆 패딩을 그만큼 비워 주므로 이름과 절대 겹치지 않고 카드 높이도 그대로다.
+       '게임수 제외'도 배지 바로 아래에 작게 붙여(절대 배치) 카드 높이가 늘지 않게 한다. */
+    var evo = q.event
+      ? '<span class="qevc"><span class="qevb"><span class="qeb-ic">⚡</span> <span class="qeb-tx">이벤트</span></span>' +
+        (q.countGame ? '' : '<span class="qnc">게임수 제외</span>') + '</span>'
+      : '';
+    var tags = (!q.event && !q.countGame) ? '<span class="qtag nocount">게임수 제외</span>' : '';
     return '<div class="qcard' + (i === 0 ? ' next' : '') + (q.event ? ' ev' : '') + '" data-qid="' + q.id + '">' +
       '<span class="qord">' + (i+1) + '</span>' +
       '<span class="qmain">' +
-        '<span class="qnames">' + qrow(q.teamA, 'r1', 'A') + '<span class="vs">VS</span>' + qrow(q.teamB, 'r2', 'B') + '</span>' +
-        '<span class="qsub">' + tags + '</span>' +
+        '<span class="qnames">' + qrow(q.teamA, 'r1', 'A') +
+          '<span class="vs">VS</span>' +
+          qrow(q.teamB, 'r2', 'B') + '</span>' +
+        '<span class="qsub">' + tags + '</span>' + evo +
       '</span>' +
       '<span class="qact">' +
         (i > 0 ? '<button class="mini ordn" data-act="qUp" data-qid="' + q.id + '" title="위로">↑</button>' : '') +
@@ -2503,6 +2680,49 @@ function emptyCourtIndex(){
   return -1;
 }
 
+/* ------------------------------ v78 — 코트 지정 이벤트 예약 ------------------------------
+   이벤트 모달에서 '코트 지정'으로 고른 경기를 그 코트에 예약해 둔다.
+   · 일반 state.queue에는 넣지 않는다(대기열 숫자·순서 그대로).
+   · 고른 코트가 비어 있으면 바로 투입, 경기 중이면 state.courtReserved[코트번호]에 보관했다가
+     그 코트의 경기가 [종료]되는 순간 일반 대기열 1번보다 먼저 그 코트로 바로 투입한다.
+   ------------------------------------------------------------------------------ */
+function courtReservationAt(idx){
+  return (state && state.courtReserved && state.courtReserved[idx]) || null;
+}
+function courtResName(r){
+  /* 팀 이름 안의 '·' 앞뒤는 줄바꿈 없는 공백으로 묶어 이름 쌍이 줄 중간에서 끊기지 않게 한다 */
+  var j = function(ids){ return (ids || []).map(function(id){ return P(id) ? P(id).name : '?'; }).join('\u00A0·\u00A0'); };
+  return j(r.teamA) + ' vs ' + j(r.teamB);
+}
+/* 빈 코트(ci)에 예약된 이벤트가 있으면 대기열보다 먼저 투입한다. 투입했으면 true */
+function injectCourtReservation(ci){
+  if (!state || state.courts[ci] || pauseOn() || readyOn()) return false;
+  var r = courtReservationAt(ci);
+  if (!r) return false;
+  state.courtReserved[ci] = null;
+  state.courts[ci] = courtFromQueueItem(r);
+  courtEntered(ci, state.courts[ci]);
+  return true;
+}
+/* 지금 비어 있는 코트 중 예약된 이벤트가 있으면 모두 투입 (휴식 해제·코트 이동/취소·코트 수 변경 뒤) */
+function applyCourtReservations(){
+  if (!state || !state.courtReserved) return false;
+  var moved = false;
+  for (var i=0;i<state.courts.length;i++){
+    if (!state.courts[i] && courtReservationAt(i) && injectCourtReservation(i)) moved = true;
+  }
+  if (moved){ save(); render(); }
+  return moved;
+}
+function cancelCourtReservation(idx){
+  var r = courtReservationAt(idx);
+  if (!r) return;
+  pushUndo();
+  state.courtReserved[idx] = null;
+  save(); render();
+  toast('코트 ' + (idx+1) + '의 이벤트 예약을 취소했어요.', {kind:'ok', ms:2800});
+}
+
 /* =====================================================================
    코트 옮기기 · 맞바꾸기 (v41)
    현장에서 실제 코트 번호와 보드의 코트 번호가 다를 때, 경기 중인 코트의
@@ -2572,6 +2792,7 @@ function applyCourtMove(from, to){
   state.courts[from] = target;
   if (ui.flash){ delete ui.flash[from]; delete ui.flash[to]; }
   save(); render();
+  applyCourtReservations();   /* v78 — 옮긴 뒤 비어 버린 코트에 이벤트 예약이 있으면 바로 투입 */
   flashCourt(to);
 }
 function courtFromQueueItem(q){
@@ -2738,6 +2959,8 @@ function resumePause(){
   render();
   /* v58 — 빈 코트는 1코트씩 차례대로 올린다 */
   var moved = (state.feedMode === 'auto') ? reconcileSeq() : false;
+  /* v78 — 수동 투입 모드에서도 빈 코트에 이벤트 예약이 있으면 바로 투입 */
+  if (!moved && state.feedMode !== 'auto') moved = applyCourtReservations();
   pausePaint();
   toast('다시 진행합니다.', { kind:'ok', ms:2600 });
   /* v58 — 코트 입장 안내가 바로 시작되면 그 안내를 끊지 않으려고 '다시 진행합니다' 음성은 건너뜁니다 */
@@ -2853,23 +3076,40 @@ function reconcileSeq(){
   var step = function(){
     if (token !== seqToken) return;
     if (!state || state.feedMode !== 'auto' || readyOn() || pauseOn()){ clearSeqFill(); return; }
-    var ci = -1;
-    for (var i=0;i<state.courts.length;i++){ if (!state.courts[i]){ ci = i; break; } }
-    if (ci < 0 || !state.queue.length){ clearSeqFill(); return; }
-    var qi = nextInjectIndex();
-    if (qi < 0){ clearSeqFill(); if (pauseOn()) pauseSyncPhase(); return; }
-    state.courts[ci] = courtFromQueueItem(state.queue.splice(qi, 1)[0]);
+    var ci = -1, rci = -1;
+    for (var i=0;i<state.courts.length;i++){
+      if (state.courts[i]) continue;
+      if (ci < 0) ci = i;
+      if (courtReservationAt(i)){ rci = i; break; }   /* v78 — 예약된 이벤트 코트를 먼저 */
+    }
+    if (ci < 0){ clearSeqFill(); return; }
+    var reserved = rci >= 0;
+    var qi = -1;
+    if (!reserved){
+      if (!state.queue.length){ clearSeqFill(); return; }
+      qi = nextInjectIndex();
+      if (qi < 0){ clearSeqFill(); if (pauseOn()) pauseSyncPhase(); return; }
+    }
+    var target = reserved ? rci : ci;
+    if (reserved){
+      state.courts[target] = courtFromQueueItem(courtReservationAt(target));
+      state.courtReserved[target] = null;
+    } else {
+      state.courts[target] = courtFromQueueItem(state.queue.splice(qi, 1)[0]);
+    }
     started = true;
     var fired = false;
     var next = function(delay){
       if (fired) return;
       fired = true;
       if (token !== seqToken) return;
-      var more = state.courts.some(function(c){ return !c; }) && state.queue.length && nextInjectIndex() >= 0;
+      var moreEmpty = state.courts.some(function(c){ return !c; });
+      var moreRes = moreEmpty && (state.courtReserved || []).some(function(r, k){ return r && !state.courts[k]; });
+      var more = moreEmpty && (moreRes || (state.queue.length && nextInjectIndex() >= 0));
       if (!more) return;
       seqTimer = setTimeout(step, delay);
     };
-    var spoke = courtEntered(ci, state.courts[ci], function(){ next(SEQ_VOICE_PAD); });
+    var spoke = courtEntered(target, state.courts[target], function(){ next(SEQ_VOICE_PAD); });
     if (spoke) setTimeout(function(){ next(SEQ_VOICE_PAD); }, SEQ_SPEECH_MAX);   // onend 미발생 대비 안전
     else next(SEQ_SILENT_GAP);
     save(); render();
@@ -2884,12 +3124,16 @@ function reconcile(){
   if (state.feedMode !== 'auto') return false;
   var moved = false;
   for (var i=0;i<state.courts.length;i++){
-    if (!state.courts[i] && state.queue.length){
-      var qi = nextInjectIndex();          /* v56 — 휴식이면 허용된 이번 타임 경기만 */
-      if (qi < 0) break;
-      state.courts[i] = courtFromQueueItem(state.queue.splice(qi, 1)[0]);
-      courtEntered(i, state.courts[i]);
-      moved = true;
+    if (!state.courts[i]){
+      /* v78 — 그 코트에 예약된 이벤트가 있으면 일반 대기열 1번보다 먼저 투입 */
+      if (injectCourtReservation(i)){ moved = true; continue; }
+      if (state.queue.length){
+        var qi = nextInjectIndex();          /* v56 — 휴식이면 허용된 이번 타임 경기만 */
+        if (qi < 0) break;
+        state.courts[i] = courtFromQueueItem(state.queue.splice(qi, 1)[0]);
+        courtEntered(i, state.courts[i]);
+        moved = true;
+      }
     }
   }
   if (moved){ save(); render(); }
@@ -2968,7 +3212,15 @@ function endCourt(idx){
   if (state.history.length > 200) state.history = state.history.slice(-200);
   state.courts[idx] = null;
   var filled = -1;
-  if (state.feedMode === 'auto' && state.queue.length && !readyOn()){   /* v58 — 준비 완료 창에서는 채우지 않는다 */
+  /* v78 — 이 코트에 이벤트 예약이 있으면 일반 대기열보다 먼저 그 예약 경기를 바로 투입한다
+     (휴식·준비 완료 중에는 투입하지 않고 예약 칸에 남겨 둔다) */
+  var rsv = courtReservationAt(idx);
+  if (rsv && !readyOn() && !pauseOn()){
+    state.courtReserved[idx] = null;
+    state.courts[idx] = courtFromQueueItem(rsv);
+    courtEntered(idx, state.courts[idx]);
+    filled = idx;
+  } else if (!rsv && state.feedMode === 'auto' && state.queue.length && !readyOn()){   /* v58 — 준비 완료 창에서는 채우지 않는다 */
     var qi = nextInjectIndex();   /* v56 — 휴식이면 허용된 이번 타임 경기만 올린다 */
     if (qi >= 0){
       state.courts[idx] = courtFromQueueItem(state.queue.splice(qi, 1)[0]);
@@ -2996,6 +3248,7 @@ function confirmEndCourt(idx){
   var nm = function(ids){ return ids.map(function(id){ return esc(P(id) ? P(id).name : '?'); }).join(' · '); };
   var elapsedSec = Math.max(0, Math.floor((now() - (m.startedAt || now())) / 1000));
   var tooShort = elapsedSec < MIN_GAME_SEC;
+  var rsvNext = courtReservationAt(idx);
   var html =
     '<div style="display:flex;flex-direction:column;gap:10px">' +
       '<div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);padding:13px 10px">' +
@@ -3008,13 +3261,16 @@ function confirmEndCourt(idx){
           (m.countGame === false ? ' · 게임 수 제외'
             : (tooShort ? '<br>5분 미만이라 게임 수에 포함되지 않아요' : ' · 게임 수 +1')) + '</span>' +
         (m.event ? '<span>⚡ 이벤트 경기</span>' : '') +
+        (rsvNext ? '<span>⚡ 이벤트 예약 있음</span>' : '') +
       '</div>' +
       '<p class="note" style="margin:0;text-align:center">' +
-        (state.feedMode === 'auto' && state.queue.length
+        (rsvNext && !pauseOn() && !readyOn()
+          ? '종료하면 <b>예약된 이벤트 경기</b>(' + esc(courtResName(rsvNext)) + ')가 <b>' + (idx+1) + '번 코트로 바로 입장</b>합니다. 일반 대기열은 그대로예요.'
+          : (state.feedMode === 'auto' && state.queue.length
           ? '종료하면 <b>대기열 1순위가 ' + (idx+1) + '번 코트로 바로 입장</b>합니다.'
           : (m.mode === 'bracket' && !state.queue.length && state.courts.filter(function(c){ return !!c; }).length <= 1
               ? '대진표 <b>마지막 경기</b>예요. 종료하면 <b>수동 매칭</b> 화면으로 돌아갑니다.'
-              : '종료하면 이 4명은 대기 명단으로 돌아갑니다.')) +
+              : '종료하면 이 4명은 대기 명단으로 돌아갑니다.'))) +
       '</p>' +
     '</div>';
   askConfirm({
@@ -3035,6 +3291,7 @@ function cancelCourt(idx){
     if (!yes) return;
     pushUndo();
     state.courts[idx] = null;
+    applyCourtReservations();   /* v78 — 예약된 이벤트가 있으면 빈 코트에 바로 투입 */
     var autoDone = (m.mode === 'bracket') ? finishAutoOperate() : false;
     save(); render();
     if (autoDone){
@@ -3226,6 +3483,20 @@ function runAutoMatch(mode){
   reconcile();
 }
 
+/* =====================================================================
+   v78 — ⚡ 이벤트 경기: 대기열 배지(가운데·크게·카드 높이 유지) + 코트 지정 예약 투입 (2026-12-22)
+   ---------------------------------------------------------------------
+   · 대기열 카드의 `⚡ 이벤트` 배지를 아래 별도 줄에서 이름 블록 가운데(VS 자리)로 옮기고 크게(9.5px → 14px) 키웠습니다.
+     VS 글자는 높이만 지키게 해 두어 이벤트 카드도 일반 카드와 높이가 똑같습니다.
+   · 이벤트 모달에 `투입 방식` 탭 추가 — `대기열에 넣기` / `코트 지정 · 끝나면 바로`.
+     코트 지정을 고르면 지금 코트별 상태(`경기중` / `빈 코트` / `예약있음`)가 붙은 큰 버튼으로 코트를 고릅니다.
+   · 코트 지정 동작 — 고른 코트가 비어 있으면 바로 투입, 경기 중이면 일반 대기열에는 넣지 않고
+     state.courtReserved[코트번호]에 예약해 두었다가 그 코트가 `[종료]`되는 순간 대기열 1번보다 먼저 투입합니다.
+     코트 카드에는 `⚡ 이벤트 예약: OO·OO vs OO·OO [취소]` 배지가 붙습니다(이미 예약이 있는 코트는 바꿀지 먼저 묻습니다).
+   · state.courtReserved는 localStorage·현황(liveSnapshot)·서버 이어받기(normalize)에 함께 저장/복원됩니다.
+   · v77 이벤트 모드(두 탭·▲▼ 스테퍼·상태 배지) · v76 매칭 규칙 · 명단 · 설문 · 동기화 주소는 그대로입니다.
+   =====================================================================
+*/
 /* =====================================================================
    v77 — ⚡ 이벤트 모드 개선 (2026-12-22)
    ---------------------------------------------------------------------
@@ -3606,6 +3877,7 @@ function brkAddTest(replace, mixMode, count){
     state.queue = [];
     state.history = [];
     state.courts = new Array(state.courtCount).fill(null);
+    state.courtReserved = new Array(state.courtCount).fill(null);
   }
   var t = now(), m = 0;
   for (var i=0; i<picks.length; i++){
@@ -3648,6 +3920,11 @@ function brkClearTest(){
     });
     state.queue = state.queue.filter(function(q){
       return q.teamA.concat(q.teamB).every(function(id){ return alive[id]; });
+    });
+    /* v78 — 테스트 인원이 들어 있던 코트 이벤트 예약도 버린다 */
+    state.courtReserved = (state.courtReserved || []).map(function(r){
+      if (!r) return null;
+      return r.teamA.concat(r.teamB).every(function(id){ return alive[id]; }) ? r : null;
     });
     state.history = (state.history || []).filter(function(h){
       return h.teamA.concat(h.teamB).every(function(id){ return alive[id]; });
@@ -7908,6 +8185,9 @@ function openEventModal(){
   var pick = {A:[], B:[]};
   var countGame = true;
   var pos = 1;
+  var mode = 'queue';     /* v78 — 'queue' 대기열에 넣기 · 'court' 코트 지정(끝나면 바로) */
+  var courtPick = null;   /* v78 — 지정한 코트 번호(0부터) */
+  var mm = null;
 
   /* 당일 참석 = 출석(idle) + 휴식(rest). 귀가·퇴장(away)과 아직 체크인 전(pending)은 뺀다 */
   function attendees(){
@@ -7923,6 +8203,7 @@ function openEventModal(){
   }
   var allList = attendees();
   var waitList = waitPool();
+  var resvCount = (state.courtReserved || []).filter(Boolean).length;
   /* 대진표(자동매칭)로 코트·대기열에 전원이 배정됐거나 바로 고를 대기자가 없으면 '전체' 탭부터 */
   var tab = ((availablePlayers().length === 0 || bracketRunning()) && allList.length) ? 'all' : 'wait';
 
@@ -7933,7 +8214,7 @@ function openEventModal(){
         '<button type="button" role="tab" data-tab="wait"' + (tab === 'wait' ? ' class="on" aria-selected="true"' : ' aria-selected="false"') + '>' +
           '대기 명단<small>바로 고를 수 있는 <b>' + waitList.length + '</b>명</small></button>' +
         '<button type="button" role="tab" data-tab="all"' + (tab === 'all' ? ' class="on" aria-selected="true"' : ' aria-selected="false"') + '>' +
-          '전체 (당일 참석)<small>코트·대기열·휴식 <b>' + allList.length + '</b>명</small></button>' +
+          '전체 (당일 참석)<small>코트·대기열·휴식' + (resvCount ? '·예약' : '') + ' <b>' + allList.length + '</b>명</small></button>' +
       '</div>' +
       '<div class="evrow">' +
         '<button type="button" class="mini" data-ev="random">🎲 랜덤 4명</button>' +
@@ -7946,7 +8227,15 @@ function openEventModal(){
     '<div class="evwarn" id="evWarn" hidden></div>' +
     '<div class="switchrow"><button class="sw on" id="evSwitch" aria-label="게임 수 카운트"></button>' +
       '<span class="swl">게임 수 카운트(+1) 포함<small>끄면 이 경기는 누적 게임 수에 넣지 않아요</small></span></div>' +
-    '<div class="evpos">' +
+    /* v78 — 투입 방식: 대기열에 넣기 / 코트 지정(그 코트가 끝나면 대기열보다 먼저 바로 투입) */
+    '<div class="evmode">' +
+      '<div class="evposh"><b>투입 방식</b><small>대기열에 넣거나, 코트를 지정해 그 코트가 끝나면 바로 투입</small></div>' +
+      '<div class="evmodes" role="tablist">' +
+        '<button type="button" role="tab" class="evmodeb on" data-evmod="queue" aria-selected="true"><b>대기열에 넣기</b><small>순서대로 내 차례에 코트로</small></button>' +
+        '<button type="button" role="tab" class="evmodeb" data-evmod="court" aria-selected="false"><b>코트 지정 · 끝나면 바로</b><small>대기열에 넣지 않고 그 코트로</small></button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="evpos" id="evQueueBox">' +
       '<div class="evposh"><b>대기열 삽입 위치</b><small id="evPosSub"></small></div>' +
       '<div class="evposctl">' +
         '<button type="button" class="evstep" id="evUp" aria-label="한 칸 위로 (맨 앞쪽)">▲ 위</button>' +
@@ -7955,7 +8244,12 @@ function openEventModal(){
       '</div>' +
       '<input type="hidden" id="evPos" value="1">' +
     '</div>' +
-    '<p class="note" style="margin-top:2px">이벤트 경기는 대기열에서 <b>보라색 ⚡ 배지</b>로 표시됩니다.</p>';
+    '<div class="evpos" id="evCourtBox" hidden>' +
+      '<div class="evposh"><b>코트 선택</b><small id="evCourtSub"></small></div>' +
+      '<div class="evcourts" id="evCourts"></div>' +
+      '<p class="evcnote">빈 코트는 <b>바로 투입</b>, 경기 중인 코트는 그 경기가 <b>[종료]</b>되는 순간 대기열을 건너뛰고 <b>이벤트 경기가 바로</b> 들어가요. 대기열에는 넣지 않아요.</p>' +
+    '</div>' +
+    '<p class="note" id="evNote" style="margin-top:2px">이벤트 경기는 대기열에서 <b>보라색 ⚡ 배지</b>로 표시됩니다.</p>';
 
   function maxPos(){ return state.queue.length + 1; }
   function posWord(p){
@@ -7977,15 +8271,69 @@ function openEventModal(){
   function pool(){
     return tab === 'all' ? attendees() : waitPool();
   }
+  /* v78 — 투입 방식·코트 선택 값에 맞춰 오른쪽 아래 버튼 글씨와 안내 문구 바꾸기 */
+  function syncFoot(){
+    if (!mm) return;
+    var btn = $('.btn.primary', mm.foot);
+    if (!btn) return;
+    if (mode === 'court'){
+      btn.textContent = courtPick == null ? '코트에 넣기' : ('코트 ' + (courtPick+1) + '에 넣기');
+      mm.box.classList.add('courtmode');
+    } else {
+      btn.textContent = '대기열에 넣기';
+      mm.box.classList.remove('courtmode');
+    }
+    var qb = $('#evQueueBox', body), cb = $('#evCourtBox', body), nt = $('#evNote', body);
+    if (qb) qb.hidden = mode !== 'queue';
+    if (cb) cb.hidden = mode !== 'court';
+    if (nt) nt.innerHTML = mode === 'court'
+      ? '코트에 예약된 이벤트는 그 코트 카드에 <b>보라색 ⚡ 이벤트 예약</b> 배지로 보이고, 그 코트가 끝나면 대기열보다 먼저 바로 들어가요.'
+      : '이벤트 경기는 대기열에서 <b>보라색 ⚡ 배지</b>로 표시됩니다.';
+    $$('.evmodeb', body).forEach(function(b){
+      var on = b.dataset.evmod === mode;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+  function courtStatusOf(i){
+    if (courtReservationAt(i)) return { cls:'resv', label:'예약있음' };
+    if (state.courts[i]) return { cls:'live', label:'경기중' };
+    return { cls:'empty', label:'빈 코트' };
+  }
+  function paintCourts(){
+    var grid = $('#evCourts', body);
+    if (!grid) return;
+    grid.innerHTML = state.courts.map(function(m, i){
+      var st = courtStatusOf(i);
+      var on = courtPick === i;
+      return '<button type="button" class="evcourt' + (on ? ' on' : '') + '" data-evcourt="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        '<b>코트 ' + (i+1) + '</b><span class="evcs ' + st.cls + '">' + st.label + '</span></button>';
+    }).join('');
+    var sub = $('#evCourtSub', body);
+    if (sub){
+      if (courtPick == null) sub.textContent = '지금 ' + state.courts.length + '면 · 들어가는 코트를 누르세요';
+      else if (courtReservationAt(courtPick)) sub.textContent = '코트 ' + (courtPick+1) + ' · 예약있음 → 넣으면 이 예약을 바꿔요';
+      else if (state.courts[courtPick]) sub.textContent = '코트 ' + (courtPick+1) + ' · 경기중 → 끝나면 바로 투입';
+      else sub.textContent = '코트 ' + (courtPick+1) + ' · 빈 코트 → 바로 투입';
+    }
+    syncFoot();
+  }
+  function setMode(m){
+    mode = (m === 'court') ? 'court' : 'queue';
+    syncFoot();
+    if (mode === 'court') paintCourts();
+  }
   function placeMaps(){
-    var court = {}, queue = {};
+    var court = {}, queue = {}, reserved = {};
     state.courts.forEach(function(m){ if (m) m.teamA.concat(m.teamB).forEach(function(id){ court[id] = 1; }); });
     state.queue.forEach(function(q){ q.teamA.concat(q.teamB).forEach(function(id){ queue[id] = 1; }); });
-    return { court:court, queue:queue };
+    (state.courtReserved || []).forEach(function(r, i){ if (r) r.teamA.concat(r.teamB).forEach(function(id){ reserved[id] = i; }); });
+    return { court:court, queue:queue, reserved:reserved };
   }
-  /* 지금 이 선수가 어디에 있는지 — 코트 → 휴식 → 대기열 → 대기 순 */
+  /* 지금 이 선수가 어디에 있는지 — 코트 → 이벤트 예약 → 휴식 → 대기열 → 대기 순 */
   function whereOf(p, pm){
     if (pm.court[p.id]) return { key:'court', label:'경기중' };
+    if (pm.reserved[p.id] != null) return { key:'resv', label:'예약', title:'코트 ' + (pm.reserved[p.id]+1) + ' 이벤트 예약' };
     if (p.status === 'rest') return { key:'rest', label:'휴식' };
     if (pm.queue[p.id]) return { key:'queue', label:'대기열' };
     return { key:'idle', label:'대기' };
@@ -8006,7 +8354,7 @@ function openEventModal(){
                : pick.B.indexOf(p.id) >= 0 ? 'B' + (pick.B.indexOf(p.id)+1) : '';
         var st = whereOf(p, pm);
         return '<button type="button" class="evchip' + (p.gender === 'F' ? ' f' : '') + (at ? ' pick' : '') + '" data-evpid="' + p.id + '"' +
-            ' title="' + esc(p.name + ' · ' + st.label + ' · ' + p.level) + '">' +
+            ' title="' + esc(p.name + ' · ' + (st.title || st.label) + ' · ' + p.level) + '">' +
           '<span class="g"></span>' +
           '<span class="evcm"><span class="n">' + esc(p.name) + '</span>' +
             '<span class="evst ' + st.key + '">' + st.label + '</span></span>' +
@@ -8032,8 +8380,10 @@ function openEventModal(){
     var nmOf = function(id){ return P(id) ? P(id).name : '?'; };
     var onCourt = ids.filter(function(id){ return pm.court[id]; }).map(nmOf);
     var inQueue = ids.filter(function(id){ return pm.queue[id] && !pm.court[id]; }).map(nmOf);
+    var inRes = ids.filter(function(id){ return pm.reserved[id] != null && !pm.court[id]; }).map(nmOf);
     var lines = [];
     if (onCourt.length) lines.push('⚠️ <b>' + esc(onCourt.join(' · ')) + '</b> 님은 지금 코트에서 경기 중이에요 — 기존 경기는 그대로 두고 이벤트 경기가 따로 추가돼요.');
+    if (inRes.length) lines.push('⚠️ <b>' + esc(inRes.join(' · ')) + '</b> 님은 코트 이벤트 예약에 있어요 — 그 예약은 그대로 남아요.');
     if (inQueue.length) lines.push('⚠️ <b>' + esc(inQueue.join(' · ')) + '</b> 님은 대기열에 이미 있어요 — 기존 대기 경기에도 이름이 그대로 남아요.');
     warn.hidden = !lines.length;
     warn.innerHTML = lines.map(function(l){ return '<div>' + l + '</div>'; }).join('');
@@ -8077,8 +8427,10 @@ function openEventModal(){
   }
 
   body.addEventListener('click', function(e){
-    var t = e.target.closest('[data-evpid],[data-tab],[data-ev]');
+    var t = e.target.closest('[data-evpid],[data-tab],[data-ev],[data-evmod],[data-evcourt]');
     if (!t) return;
+    if (t.dataset.evmod){ setMode(t.dataset.evmod); return; }
+    if (t.dataset.evcourt !== undefined){ courtPick = parseInt(t.dataset.evcourt, 10); paintCourts(); return; }
     if (t.dataset.evpid){ toggle(t.dataset.evpid); return; }
     if (t.dataset.tab){
       tab = t.dataset.tab;
@@ -8113,25 +8465,22 @@ function openEventModal(){
   $('#evDown', body).addEventListener('click', function(){ pos = clamp(pos + 1, 1, maxPos()); paintPos(); });
 
   drawGrid();
+  paintCourts();
 
-  var mm = openModal({
+  mm = openModal({
     title:'⚡ 이벤트 모드',
-    sub:'4명을 골라 <b>보라색 이벤트 경기</b>를 만들어요. ▲▼로 대기열 위치를 정할 수 있습니다.',
+    sub:'4명을 골라 <b>보라색 이벤트 경기</b>를 만들어요. 대기열에 넣거나, <b>코트를 지정해 그 코트가 끝나면 바로</b> 투입할 수 있어요.',
     wide:true,
     body: body,
     actions: [
       { label:'취소', kind:'ghost', onClick:function(c){ c(); } },
-      { label:'빈 코트에 바로', kind:'', onClick:function(c){
-          var m = makeItem(); if (!m) return;
-          var idx = emptyCourtIndex();
-          if (idx < 0){ toast('빈 코트가 없어요.', {kind:'err'}); return; }
-          state.courts[idx] = { teamA:m.teamA.map(function(p){return p.id;}), teamB:m.teamB.map(function(p){return p.id;}),
-                                startedAt: now(), event:true, countGame:countGame, mode:'event' };
-          courtEntered(idx, state.courts[idx]);
-          save(); render(); c();
-        } },
       { label:'대기열에 넣기', kind:'primary', onClick:function(c){
           var m = makeItem(); if (!m) return;
+          if (mode === 'court'){
+            if (courtPick == null){ toast('들어갈 코트를 먼저 눌러 주세요.', {kind:'err'}); return; }
+            placeEventOnCourt(c, courtPick, m);
+            return;
+          }
           pos = clamp(parseInt($('#evPos', body).value, 10) || 1, 1, maxPos());
           addMatchToQueue(m, { pos: pos });
           reconcile();
@@ -8140,6 +8489,41 @@ function openEventModal(){
     ]
   });
   try { mm.box.classList.add('evmodal'); } catch(e){}
+  syncFoot();
+  paintCourts();
+}
+
+/* v78 — 코트 지정: 빈 코트면 바로 투입, 경기 중인 코트면 state.courtReserved[코트]에 예약해 두었다가
+   그 코트가 [종료]되는 순간 일반 대기열보다 먼저 투입한다. 일반 대기열(state.queue)에는 넣지 않는다.
+   이미 예약이 있는 코트를 고르면 바꿀지 먼저 물어본다. */
+function placeEventOnCourt(closeFn, idx, m){
+  var item = { id: uid('r'), teamA: m.teamA.map(function(p){ return p.id; }), teamB: m.teamB.map(function(p){ return p.id; }),
+               event: true, countGame: m.countGame !== false, mode:'event', reservedAt: now() };
+  var apply = function(){
+    pushUndo();
+    if (!state.courtReserved) state.courtReserved = new Array(state.courts.length).fill(null);
+    if (state.courts[idx]){
+      state.courtReserved[idx] = item;
+      toast('코트 ' + (idx+1) + '가 끝나면 이벤트 경기가 바로 들어가요 — 대기열에는 넣지 않았어요.', {kind:'ok', ms:3400});
+    } else if (!pauseOn() && !readyOn()){
+      state.courtReserved[idx] = null;
+      state.courts[idx] = courtFromQueueItem(item);
+      courtEntered(idx, state.courts[idx]);
+      toast('빈 코트 ' + (idx+1) + '에 바로 투입했어요.', {kind:'ok', ms:2800});
+    } else {
+      state.courtReserved[idx] = item;
+      toast('코트 ' + (idx+1) + '에 예약해 두었어요 — 다시 진행하면 바로 투입돼요.', {kind:'ok', ms:3200});
+    }
+    save(); render(); closeFn();
+  };
+  var old = courtReservationAt(idx);
+  if (old){
+    askConfirm({
+      title: '코트 ' + (idx+1) + '에 이미 이벤트 예약이 있어요',
+      bodyHtml: '<p class="note" style="text-align:center">예약된 경기: <b>' + esc(courtResName(old)) + '</b><br>이 예약을 새 이벤트 경기로 <b>바꿀까요?</b></p>',
+      ok: '바꾸기'
+    }).then(function(yes){ if (yes) apply(); });
+  } else apply();
 }
 
 /* ------------------------------ 구글 시트 연동(준비) ------------------------------ */
@@ -9046,6 +9430,7 @@ function endMeeting(){
     state.queue = [];
     state.history = [];
     state.courts = new Array(state.courtCount).fill(null);
+    state.courtReserved = new Array(state.courtCount).fill(null);   /* v78 — 코트 이벤트 예약도 함께 비움 */
     state.pause = null;   /* v56 — 모임을 끝내면 휴식도 함께 풀린다 */
     state.readyWait = null;   /* v58 — 🏸 준비 완료 창도 함께 닫힌다 */
     clearSeqFill();
@@ -9088,6 +9473,7 @@ function cleanSeedOnce(){
     state.queue = [];
     state.history = [];
     state.courts = new Array(state.courtCount).fill(null);
+    state.courtReserved = new Array(state.courtCount).fill(null);
     save();
     wiped = n;
   }
@@ -9128,6 +9514,7 @@ function cleanEnglishSeedOnce(){
     state.queue = [];
     state.history = [];
     state.courts = new Array(state.courtCount).fill(null);
+    state.courtReserved = new Array(state.courtCount).fill(null);
     try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){}
     rebuildIndex();
   }
@@ -9492,6 +9879,12 @@ function bindEvents(){
     cancelCourt(i);
   });
   $('#courts').addEventListener('click', function(e){
+    var rc = e.target.closest('[data-act="resCancel"]');
+    if (rc){
+      if (wasCourtLong()) return;
+      cancelCourtReservation(parseInt(rc.dataset.court, 10));
+      return;
+    }
     var mv = e.target.closest('[data-act="move"]');
     if (mv){
       if (wasCourtLong()) return;
@@ -9687,6 +10080,12 @@ function changeCourtCount(n){
     if (n < state.courts.length){
       for (var j=n;j<state.courts.length;j++) state.courts[j] = null;
       state.courts.length = n;
+      /* v78 — 코트 수를 줄이면 사라지는 코트의 이벤트 예약도 대기열 맨 앞으로 옮긴다 */
+      if (state.courtReserved){
+        for (var jr=n;jr<state.courtReserved.length;jr++){
+          if (state.courtReserved[jr]) removed.push({ court:jr+1, m:state.courtReserved[jr] });
+        }
+      }
       removed.forEach(function(x){
         state.queue.unshift({
           id: uid('q'), teamA: x.m.teamA.slice(), teamB: x.m.teamB.slice(),
@@ -9696,6 +10095,9 @@ function changeCourtCount(n){
     } else {
       while (state.courts.length < n) state.courts.push(null);
     }
+    if (!state.courtReserved) state.courtReserved = [];
+    state.courtReserved.length = Math.min(state.courtReserved.length, n);
+    while (state.courtReserved.length < n) state.courtReserved.push(null);
     state.courtCount = n;
     save(); render();
     if (removed.length) toast('코트 ' + removed.map(function(x){ return x.court; }).join('·') + ' 경기를 대기열 맨 앞으로 옮겼어요.', {ms:3200});
@@ -9715,7 +10117,7 @@ function changeCourtCount(n){
 /* ------------------------------ 시작 ------------------------------ */
 function emptyState(){
   return {
-    schema: SCHEMA, courtCount: 6, courts: new Array(6).fill(null), queue: [], players: [],
+    schema: SCHEMA, courtCount: 6, courts: new Array(6).fill(null), courtReserved: new Array(6).fill(null), queue: [], players: [],
     feedMode: 'auto', lastMode: 'level', meeting: '',
     settings: { voice: true, autoFill: false }, history: [], sheetId: '',
     ui: { sort:'games', gender:'all', level:'all', intensity:'all', drawerOpen:false }
