@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="현황">
 <meta name="description" content="내멋대로78 배드민턴 모임 — 코트·대기열·대기자 명단을 폰에서 보기 전용으로 확인합니다">
-<meta name="page-version" content="v34">
+<meta name="page-version" content="v35">
 <style>
 /* ===== 내멋대로78 실시간 현황 — 보기 전용 (인디고 & 스카이) ===== */
 *,*::before,*::after{box-sizing:border-box}
@@ -377,6 +377,153 @@ h1,h2,p{margin:0}
   .qnames{font-size:17px}
   .wlist{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
 }
+
+/* =====================================================================
+   v79.5 — 실시간 현황 A안: 좌우 VS · 종목(남복·여복·혼복) 색 · '다음 입장' 가운데 걸침 · 종목 칩 확대
+   ---------------------------------------------------------------------
+   ① 좌우 VS 배치 — 좌팀(2명 위아래) | 큰 VS 캡슐 | 우팀(2명 위아래)
+      · courtRow()가 팀을 <span class="tm r1|r2">로 감싸고(3칸 그리드: 팀A | VS | 팀B),
+        각 팀 안에서는 두 이름이 위아래로 쌓입니다(가로 폭 = 가장 긴 이름 하나).
+      · 왼팀은 VS 쪽으로 오른쪽 정렬, 오른팀은 VS 쪽으로 왼쪽 정렬.
+   ===================================================================== */
+.cn, .qnames{
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  grid-template-rows: auto auto;
+  column-gap: 0;
+  row-gap: 2px;
+  justify-content: stretch;
+  align-items: center;
+}
+.cn .tm, .qnames .tm{
+  display: flex; flex-direction: column; justify-content: center;
+  min-width: 0; row-gap: 2px;
+}
+.cn .tm.r1, .qnames .tm.r1{ grid-column: 1; grid-row: 1 / span 2; align-items: flex-end; }   /* 왼팀 → VS 쪽으로 */
+.cn .tm.r2, .qnames .tm.r2{ grid-column: 3; grid-row: 1 / span 2; align-items: flex-start; } /* 오른팀 → VS 쪽으로 */
+.cn .tm .sep, .qnames .tm .sep{ display: none; }
+.cn .tm .nm, .qnames .tm .nm{ text-align: right; max-width: 100%; }
+.cn .tm.r2 .nm, .qnames .tm.r2 .nm{ text-align: left; }
+/* 코트 카드 글씨 크기는 fitCourtNames()가 .cn 에 px 로 넣는다 → 자식은 그 값을 상속 */
+.cn .nm, .cn .sep{ font-size: inherit; line-height: 1.24; }
+.cn{ font-size: 17px; }
+
+/* 가운데 VS — 큰 캡슐 (기존 9.5px/.52em 작은 글씨 → 0.80em 굵은 캡슐) */
+.cn .vs, .qnames .vs{
+  grid-column: 2; grid-row: 1 / span 2;
+  align-self: center; justify-self: center;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: .80em; font-weight: 900; letter-spacing: 0; line-height: 1;
+  color: #fff; background: var(--kc, var(--green));
+  border-radius: 999px;
+  padding: .30em .52em .26em;
+  margin: 0 12px;
+  text-align: center; white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(0,0,0,.14);
+  box-shadow: 0 1px 3px rgba(15,23,42,.20), 0 0 0 2px rgba(255,255,255,.55) inset;
+  position: relative; z-index: 1;
+}
+.cn .vs{ margin: 0 4px; }   /* 코트 카드는 좁아서 VS 좌우 간격을 줄임 */
+/* 가운데 옅은 세로선 — VS 캡슐 위아래로 */
+.cn::before, .qnames::before{
+  content: ""; grid-column: 2; grid-row: 1 / span 2;
+  align-self: stretch; justify-self: center;
+  width: 2px; border-radius: 2px;
+  background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, var(--kcB, var(--greenB)) 14%, var(--kcB, var(--greenB)) 86%, rgba(255,255,255,0) 100%);
+}
+
+/* 대기열 배지 — '다음 입장'은 카드 상단 테두리 정중앙에 반쯤 걸쳐(VS 세로선과 같은 x),
+   나머지(내 차례·⚡이벤트·게임수 제외)는 카드 우상단 탭으로 올려 이름 폭을 되찾음 */
+.qlist{ padding-top: 10px; gap: 10px; }   /* 우상단 탭이 카드 위로 9px 나오므로 카드 사이 7→10px (위 카드와 겹침 0) */
+.qsub{ right: 10px; top: -10px; transform: none; flex-direction: row; align-items: center; gap: 4px; }
+.qcard:has(.qsub:not(:empty)) .qnames{ padding-left: 0; padding-right: 0; }
+.qtag{ font-size: 10px; padding: 2px 8px 1px; border-radius: 999px; }
+.qmain{ position: relative; }
+.qnext{
+  position: absolute; left: 50%; top: -20px; transform: translateX(-50%);   /* qmain 위 끝(=카드 안쪽 위) 기준 → 테두리 위로 10px, 안으로 7px */
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 800; letter-spacing: -.1px; line-height: 1.2;
+  color: #fff; background: var(--green);
+  padding: 2px 9px 1px; border-radius: 999px;
+  border: 1.5px solid #fff;
+  box-shadow: 0 2px 6px rgba(2,132,199,.32);
+  white-space: nowrap; pointer-events: none; z-index: 4;
+}
+
+/* =====================================================================
+   ② 종목(남복·여복·혼복) 색 구분 — 시뮬레이션 보고서 v2 와 같은 담담한 톤
+   · 남복 #2563EB / 여복 #DB2777 / 혼복 #7C3AED · 성별 모르면 중립 회색
+   · 왼쪽 4px 컬러바 + 연한 배경·테두리 + 종목색 큰 VS + 종목 라벨 칩
+   ===================================================================== */
+:root{
+  --k-m:#2563EB; --k-mL:#EFF6FF; --k-mB:#BFDBFE;
+  --k-f:#DB2777; --k-fL:#FDF2F8; --k-fB:#FBCFE8;
+  --k-x:#7C3AED; --k-xL:#F5F3FF; --k-xB:#DDD6FE;
+  --k-n:#64748B; --k-nL:#F8FAFC; --k-nB:#CBD5E1;
+}
+.k-m{ --kc:var(--k-m); --kcL:var(--k-mL); --kcB:var(--k-mB); }
+.k-f{ --kc:var(--k-f); --kcL:var(--k-fL); --kcB:var(--k-fB); }
+.k-x{ --kc:var(--k-x); --kcL:var(--k-xL); --kcB:var(--k-xB); }
+.k-n{ --kc:var(--k-n); --kcL:var(--k-nL); --kcB:var(--k-nB); }
+/* 다크 모드 — 종목 카드 바탕·테두리만 어두운 톤으로 (글씨는 --ink 가 밝게 바뀌므로 그대로 읽힘, 칩은 흰 바탕 유지) */
+@media (prefers-color-scheme: dark){
+  :root{
+    --k-mL:#12233f; --k-mB:#274a7a;
+    --k-fL:#2b1124; --k-fB:#5b2a41;
+    --k-xL:#1e1640; --k-xB:#3b2a63;
+    --k-nL:#101c2e; --k-nB:#26364d;
+  }
+}
+
+.court.live, .qcard{ background: var(--kcL, var(--panel)); border-color: var(--kcB, var(--line)); }
+.court.live.over{ border-color: var(--kcB, #efb9b2); }       /* 시간 초과는 빨간 시계·점으로 (기존처럼) */
+.court.live.ev{ background: var(--purpleL); border-color: #a78bfa; overflow: visible; }   /* ⚡이벤트 배지 탭이 카드 위로 나오도록 */
+.court.live.ev .cnum{ background: var(--purple); }
+.qcard.ev{ background: var(--purpleL); border-color: var(--purpleB); }
+.qcard.next{ background: var(--kcL, var(--greenL)); border-color: var(--kcB, var(--greenB)); box-shadow: 0 0 0 2px var(--greenB), var(--sh); }
+
+/* 왼쪽 4px 컬러바 */
+.court.live::before, .qcard::before{
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+  background: var(--kc, var(--green)); border-radius: 10px 0 0 10px;
+}
+.qcard::before{ border-radius: 11px 0 0 11px; }
+
+/* 종목 라벨 칩 — 코트 헤더 13px · 대기열 14px (대기열은 우상단 전용 열로 보내 이름·VS와 겹치지 않게) */
+.kchip{
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 900; line-height: 1.1;
+  color: var(--kc, var(--ink2)); background: #fff; border: 1.5px solid var(--kcB, var(--line));
+  white-space: nowrap; flex: 0 0 auto;
+}
+.court .ch .kchip{ font-size: 13px; letter-spacing: -.2px; padding: 2px 7px 1px; border-radius: 8px; }
+.qcard .kchip{
+  position: static; grid-column: 3; grid-row: 1; align-self: start; justify-self: end;
+  margin-top: 2px; z-index: 2;
+  font-size: 14px; letter-spacing: -.3px; padding: 2px 8px 1px; border-radius: 9px;
+}
+
+/* 코트 헤더 — 간격 5→3px·코트 번호 좌우 패딩 7→5px 로 '코트 N + 종목 칩 + 타이머'가 한 줄에 */
+.court .ch{ gap: 3px; }
+.court .ch .cnum{ padding: 2px 5px; }
+/* 코트 카드 줄 — 종목 칩이 오른쪽 전용 열에 서도록 (대기열 카드와 같은 3열) */
+.qcard{ grid-template-columns: 38px minmax(0,1fr) auto; }
+
+/* 내 코트(.court.me) — 종목 칩도 그대로 보이고 타이머는 14px,
+   '내 코트' 칩만 카드 상단 오른쪽 탭으로 올려 헤더 폭을 확보 */
+.court.me{ overflow: visible; }
+.court.me .ch .et{ font-size: 14px; }
+.court.me .ch .mechip{
+  position: absolute; right: 8px; top: -7px; z-index: 3;
+  font-size: 9.5px; line-height: 1.1; padding: 1px 6px 0; border-radius: 6px;
+  box-shadow: 0 1.5px 4px rgba(180,83,9,.28);
+}
+/* ⚡이벤트 코트도 같은 방식으로 헤더 밖 왼쪽 탭 — 헤더 한 줄 유지 */
+.court .ch .evb{ position: absolute; left: 8px; top: -7px; z-index: 3; line-height: 1.1; padding: 1px 5px 0; }
+
+/* 번호 원 · 코트 번호도 종목색으로 (시선이 색으로 먼저 읽히게) */
+.court.live .cnum{ background: var(--kc, var(--green)); }
+.qcard .qord{ background: #fff; color: var(--kc, var(--ink2)); box-shadow: inset 0 0 0 1.5px var(--kcB, var(--line2)); }
+.qcard.next .qord{ background: var(--kc, var(--green)); color: #fff; box-shadow: none; }
 </style>
 </head>
 <body>
@@ -912,6 +1059,7 @@ function courtRow(ids, cls, subs){
     return SUB_KIND_SET[k] ? k : '';
   };
   var k0 = first ? kindAt(0) : '';
+  html += '<span class="tm ' + cls + '">';   /* v79.5 — 좌우 VS: 한 팀(2명)을 위아래로 묶는 칸 */
   html += '<span class="nm a ' + cls + on(first) + (k0 ? ' sub k-' + k0 : '') + '"' +
           (k0 ? ' title="' + SUB_KIND_LABEL[k0] + '"' : '') + '>' + esc(first ? first.name : '') + '</span>';
   html += '<span class="sep ' + cls + '" aria-hidden="true">·</span>';
@@ -920,6 +1068,7 @@ function courtRow(ids, cls, subs){
     return '<span class="' + (isMe(p)?'on':'') + (k ? ' sub k-' + k : '') + '"' +
       (k ? ' title="' + SUB_KIND_LABEL[k] + '"' : '') + '>' + esc(p.name) + '</span>';
   }).join(' · ') + '</span>';
+  html += '</span>';
   return html;
 }
 
@@ -947,9 +1096,11 @@ function renderCourts(){
     playing++;
     var ms = Date.now() - (m.startedAt || Date.now());
     var over = ms >= 15*60000;
-    var cls = 'court live' + (m.event ? ' ev' : '') + (over ? ' over' : '') + (mineCourt === i+1 ? ' me' : '');
+    var kk = evKindOf(m.teamA, m.teamB);
+    var cls = 'court live k-' + kk + (m.event ? ' ev' : '') + (over ? ' over' : '') + (mineCourt === i+1 ? ' me' : '');
     html += '<div class="' + cls + '">' +
       '<div class="ch"><span class="cnum">코트 ' + (i+1) + '</span>' +
+        '<span class="kchip">' + EVK_LABEL[kk] + '</span>' +
         (m.event ? '<span class="evb">⚡이벤트</span>' : '') +
         (mineCourt === i+1 ? '<span class="mechip">내 코트</span>' : '') +
         '<span class="ctime"><span class="dot" aria-hidden="true"></span>' +
@@ -959,6 +1110,43 @@ function renderCourts(){
   }
   $('#courtCnt').textContent = String(playing);
   wrap.innerHTML = html;
+  try { fitCourtNames(); } catch(e){}
+  if (window.requestAnimationFrame) requestAnimationFrame(function(){ try { fitCourtNames(); } catch(e){} });
+}
+
+/* ===== 종목 판정(남복·여복·혼복) =====
+   4명 성별: 남 4=남복 · 여 4=여복 · 그 외 혼성=혼복 · 성별 모르면 기타 */
+var EVK_LABEL = { m:'남복', f:'여복', x:'혼복', n:'기타' };
+function evKindOf(a, b){
+  var ps = (a || []).concat(b || []);
+  var m = 0, f = 0, other = 0;
+  ps.forEach(function(p){ var g = p && p.gender; if (g === 'M') m++; else if (g === 'F') f++; else other++; });
+  if (other || ps.length < 2) return 'n';
+  if (f === 0) return 'm';
+  if (m === 0) return 'f';
+  return 'x';
+}
+
+/* ===== 코트 이름 글씨 최대 확대 =====
+   좌우 VS(팀 2명 위아래) 코트 카드마다 잘리지 않는 가장 큰 글씨를 실제로 재서 고릅니다. */
+function fitCourtOver(el){
+  if (el.scrollWidth > el.clientWidth + 1) return true;
+  var ns = el.getElementsByClassName('nm');
+  for (var i=0;i<ns.length;i++){ if (ns[i].scrollWidth > ns[i].clientWidth + 1) return true; }
+  return false;
+}
+var COURT_FIT_STEPS = [17,16,15,14,13,12,11,10,9,8,7,6];
+function fitCourtNames(){
+  var cw = $('#courts');
+  if (!cw) return;
+  $$('.court .cn', cw).forEach(function(el){
+    var chosen = COURT_FIT_STEPS[COURT_FIT_STEPS.length-1];
+    for (var i=0;i<COURT_FIT_STEPS.length;i++){
+      el.style.fontSize = COURT_FIT_STEPS[i] + 'px';
+      if (!fitCourtOver(el)){ chosen = COURT_FIT_STEPS[i]; break; }
+    }
+    el.style.fontSize = chosen + 'px';
+  });
 }
 
 /* ===== 대기열 이름 글씨 최대 확대 =====
@@ -1009,11 +1197,14 @@ function renderQueue(){
     var mine = (loc.where === 'queue' && loc.pos === i+1);
     var tags = (mine ? '<span class="mechip">내 차례</span>' : '') +
                (q.event ? '<span class="qtag ev">⚡이벤트</span>' : '') +
-               (q.countGame === false ? '<span class="qtag nocount">게임수 제외</span>' : '') +
-               (i === 0 ? '<span class="qtag now">다음 입장</span>' : '');
-    return '<div class="qcard' + (i===0?' next':'') + (q.event?' ev':'') + (mine?' me':'') + '">' +
+               (q.countGame === false ? '<span class="qtag nocount">게임수 제외</span>' : '');
+    /* v79.5 — '다음 입장'은 카드 상단 테두리 정중앙(.qnext)에 걸치게 qmain 안으로 분리 */
+    var nextTag = (i === 0 ? '<span class="qnext">다음 입장</span>' : '');
+    var kk = evKindOf(q.teamA, q.teamB);
+    return '<div class="qcard k-' + kk + (i===0?' next':'') + (q.event?' ev':'') + (mine?' me':'') + '">' +
+      '<span class="kchip">' + EVK_LABEL[kk] + '</span>' +
       '<span class="qord">' + (i+1) + '</span>' +
-      '<div class="qmain"><div class="qnames">' +
+      '<div class="qmain">' + nextTag + '<div class="qnames">' +
         courtRow(q.teamA, 'r1', sideKinds(q, 'A')) + '<span class="vs">VS</span>' +
         courtRow(q.teamB, 'r2', sideKinds(q, 'B')) + '</div></div>' +
       '<div class="qsub">' + tags + '</div>' +
@@ -1200,7 +1391,7 @@ function bind(){
     if (!document.hidden){ poll(false); }
   });
   window.addEventListener('online', function(){ poll(false); });
-  window.addEventListener('resize', function(){ try { fitQueueNames(); } catch(e){} });
+  window.addEventListener('resize', function(){ try { fitQueueNames(); } catch(e){} try { fitCourtNames(); } catch(e){} });
 }
 
 function boot(){
