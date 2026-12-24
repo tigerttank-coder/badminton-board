@@ -1409,6 +1409,287 @@ table.brk td.bc.x{background:var(--purpleL)}
   .brkpctb{flex:1 1 28%}
   .brkfield input{width:56px}
 }
+
+/* ===== v79.6 — 자동 운영(body.qwide) 새 레이아웃 =====
+   승인 시안 v3b: 헤더 그대로 · 왼쪽 코트 3×2 → ⏰ 지각·😴 휴식·🏃 조퇴 → 📊 오늘 현황 · 오른쪽 대기열 1열.
+   · 전부 body.qwide(자동 운영 = 대기열 넓게, 901px 이상)에서만 적용 — 수동 화면은 한 줄도 바뀌지 않습니다.
+   · 모든 치수는 화면 배율 --qu 기준: calc(var(--qu,1px) * N) — 1920×1200 이면 1px, 1280×800 이면 약 0.6px.
+     --qu 는 JS(updateQwideScale)가 화면 폭·(높이 − 헤더)에 맞춰 정합니다(비율 유지 축소). */
+.leftcol{display:contents}
+.court .inbtn, .court .kchip, .qcard .kchip, .qcard .qnext, .court .ehintw{display:none}
+.subpanel, .todaypanel{display:none}
+
+@media (min-width:901px){
+  /* 본문 2단: [14 여백 | 1280 코트·현황 | 12 간격 | 600 대기열 | 14 여백] — 화면 폭이 어디서든 비율 그대로(1280fr:600fr) */
+  body.qwide{display:grid; grid-template-columns:calc(var(--qu,1px) * 14) minmax(0,1280fr) calc(var(--qu,1px) * 12) minmax(0,600fr) calc(var(--qu,1px) * 14);
+    grid-template-rows:auto minmax(0,1fr); column-gap:0; padding:0; overflow:hidden}
+  body.qwide .top{grid-column:1 / -1; grid-row:1}
+  body.qwide .leftcol{display:flex; flex-direction:column; gap:calc(var(--qu,1px) * 12); min-height:0; min-width:0; grid-column:2; grid-row:2; overflow:hidden;
+    margin:calc(var(--qu,1px) * 12) 0 calc(var(--qu,1px) * 14) 0}
+  body.qwide main{display:contents}
+  body.qwide .panel.wait, body.qwide .mfix, body.qwide #qLegend{display:none !important}
+  body.qwide #subPanel, body.qwide #todayPanel{display:flex}
+
+  /* ── 종목색 (실시간 현황 v79.5 와 같은 값: 남복 #2563EB · 여복 #DB2777 · 혼복 #7C3AED · 모르면 회색) ── */
+  body.qwide .k-m{--kc:#2563EB; --kcL:#EFF6FF; --kcB:#BFDBFE}
+  body.qwide .k-f{--kc:#DB2777; --kcL:#FDF2F8; --kcB:#FBCFE8}
+  body.qwide .k-x{--kc:#7C3AED; --kcL:#F5F3FF; --kcB:#DDD6FE}
+  body.qwide .k-n{--kc:#64748B; --kcL:#F8FAFC; --kcB:#CBD5E1}
+
+  /* ── 왼쪽 ①: 코트 3열 그리드 (행 높이 363 = 시안) ── */
+  body.qwide .courts{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-rows:calc(var(--qu,1px) * 363);
+    gap:calc(var(--qu,1px) * 12); padding:0; background:none; border-bottom:0; flex:0 0 auto; --courtH:auto; overflow:visible}
+  body.qwide .courts[data-rows="2"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+  /* 코트 카드 v2 — 위: 이름(좌 2명 위아래 | 종목색 VS | 우 2명 위아래) · 아래: 가로 꽉 찬 큰 [종료] */
+  body.qwide .court{position:relative; height:auto; min-width:0; border-radius:calc(var(--qu,1px) * 20);
+    border:calc(var(--qu,1px) * 2) solid var(--kcB, var(--line)); background:var(--kcL, var(--panel));
+    padding:calc(var(--qu,1px) * 14) calc(var(--qu,1px) * 16) calc(var(--qu,1px) * 14) calc(var(--qu,1px) * 24);
+    display:flex; flex-direction:column; gap:calc(var(--qu,1px) * 10); overflow:hidden; box-shadow:var(--sh); cursor:default}
+  body.qwide .court::before{content:""; position:absolute; left:0; top:0; bottom:0; width:calc(var(--qu,1px) * 6);
+    background:var(--kc, var(--green)); border-radius:0}
+  body.qwide .court.live{background:var(--kcL, var(--greenL)); border-color:var(--kcB, var(--greenB))}
+  body.qwide .court.live.ev{background:var(--purpleL); border-color:#a78bfa}
+  body.qwide .court.over{background:var(--redL); border-color:#efb9b2}
+  body.qwide .court .ch{flex:0 0 auto; display:flex; align-items:center; gap:calc(var(--qu,1px) * 8); min-width:0;
+    font-size:calc(var(--qu,1px) * 22); font-weight:800; color:var(--ink2)}
+  body.qwide .court .cnum{font-size:calc(var(--qu,1px) * 24); font-weight:900; color:#fff; background:var(--kc, var(--green)); opacity:1;
+    padding:calc(var(--qu,1px) * 4) calc(var(--qu,1px) * 13) calc(var(--qu,1px) * 3); border-radius:calc(var(--qu,1px) * 12);
+    letter-spacing:-.3px; white-space:nowrap; line-height:1.35; flex:0 0 auto}
+  body.qwide .court.ev .cnum{background:var(--purple)}
+  body.qwide .court .evbadge{font-size:calc(var(--qu,1px) * 14); font-weight:900; color:var(--purple); background:#fff;
+    border:1px solid var(--purpleB); padding:calc(var(--qu,1px) * 2) calc(var(--qu,1px) * 8); border-radius:calc(var(--qu,1px) * 8); white-space:nowrap}
+  body.qwide .court .kchip{display:inline-flex; align-items:center; justify-content:center; font-weight:900; line-height:1.1;
+    color:var(--kc, var(--ink2)); background:#fff; border:calc(var(--qu,1px) * 2) solid var(--kcB, var(--line)); white-space:nowrap; flex:0 0 auto;
+    font-size:calc(var(--qu,1px) * 21); letter-spacing:-.3px; padding:calc(var(--qu,1px) * 4) calc(var(--qu,1px) * 12) calc(var(--qu,1px) * 3); border-radius:calc(var(--qu,1px) * 12)}
+  body.qwide .court .cmove{display:inline-flex; align-items:center; justify-content:center; font-family:inherit;
+    font-size:calc(var(--qu,1px) * 19); font-weight:900; letter-spacing:-.3px; line-height:1.25; color:var(--kc, var(--greenD));
+    background:#fff; border:1.5px solid var(--kcB, var(--greenB)); border-radius:calc(var(--qu,1px) * 10);
+    padding:calc(var(--qu,1px) * 4) calc(var(--qu,1px) * 11); white-space:nowrap; flex:0 0 auto; cursor:pointer}
+  body.qwide .court .cmove:hover{background:var(--greenL)}
+  body.qwide .court .cmove .mvtx{display:inline}
+  body.qwide .court .ctime{margin-left:auto; flex:0 0 auto; display:flex; align-items:center; gap:calc(var(--qu,1px) * 8); min-width:0}
+  body.qwide .court .livedot{width:calc(var(--qu,1px) * 11); height:calc(var(--qu,1px) * 11); border-radius:50%; background:var(--green); flex:0 0 auto;
+    box-shadow:0 0 0 0 rgba(2,132,199,.45); animation:pulse 1.9s infinite}
+  body.qwide .court .et{font-variant-numeric:tabular-nums; font-weight:900; color:var(--greenD); font-size:calc(var(--qu,1px) * 30);
+    letter-spacing:-.4px; white-space:nowrap}
+  body.qwide .court .et.warn{color:var(--amber)}
+  body.qwide .court .et.late, body.qwide .court.over .et{color:var(--red)}
+  /* 이름 영역 — 좌팀 2명 위아래 | 가운데 VS 캡슐 | 우팀 2명 위아래 (기존 .cn 3행 구조를 격자 배치로 바꿔 씀) */
+  body.qwide .court .cbody{flex:1 1 auto; min-height:0; min-width:0; display:flex; flex-direction:column; align-items:stretch;
+    gap:calc(var(--qu,1px) * 10); width:100%}
+  body.qwide .court .cn{flex:1 1 auto; min-height:0; min-width:0; width:100%; font-weight:900; letter-spacing:-.6px; line-height:1.14;
+    font-size:calc(var(--qu,1px) * 48); display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); grid-template-rows:auto auto;
+    align-items:center; justify-content:stretch; column-gap:0; position:relative; margin:0}
+  body.qwide .court .cn::before{content:""; grid-column:2; grid-row:1 / span 2; align-self:stretch; justify-self:center;
+    width:calc(var(--qu,1px) * 3); border-radius:2px;
+    background:linear-gradient(to bottom, rgba(255,255,255,0) 0%, var(--kcB, var(--greenB)) 14%, var(--kcB, var(--greenB)) 86%, rgba(255,255,255,0) 100%)}
+  body.qwide .court .cn .nm{font-size:inherit; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  body.qwide .court .cn .nm.a.r1{grid-column:1; grid-row:1; justify-self:end; text-align:right}
+  body.qwide .court .cn .nm.b.r1{grid-column:1; grid-row:2; justify-self:end; text-align:right}
+  body.qwide .court .cn .nm.a.r2{grid-column:3; grid-row:1; justify-self:start; text-align:left}
+  body.qwide .court .cn .nm.b.r2{grid-column:3; grid-row:2; justify-self:start; text-align:left}
+  body.qwide .court .cn .sep{display:none}
+  body.qwide .court .cn .vs{grid-column:2; grid-row:1 / span 2; align-self:center; justify-self:center; position:relative; z-index:1;
+    display:inline-flex; align-items:center; justify-content:center; font-size:.82em; font-weight:900; letter-spacing:0; line-height:1;
+    color:#fff; background:var(--kc, var(--green)); border-radius:999px; padding:.30em .52em .26em; margin:0 .3em; white-space:nowrap;
+    text-shadow:0 1px 0 rgba(0,0,0,.14); box-shadow:0 1px 3px rgba(15,23,42,.20), 0 0 0 2px rgba(255,255,255,.55) inset}
+  body.qwide .court .end{flex:0 0 auto; width:100%; height:calc(var(--qu,1px) * 78); min-height:0; padding:0 0 0 .24em; margin:0; font-family:inherit;
+    font-size:calc(var(--qu,1px) * 32); font-weight:900; color:var(--red); background:#fff; border:2.5px solid #f0b3ac;
+    border-radius:calc(var(--qu,1px) * 16); letter-spacing:.24em; white-space:nowrap; line-height:1;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 2px 5px rgba(192,38,26,.08)}
+  body.qwide .court .end:hover{background:var(--redL)}
+  /* ⚡ 이벤트 예약 배지(코트 카드 맨 아래) — 카드 안에서 작게 */
+  body.qwide .court .cres{padding:calc(var(--qu,1px) * 4) calc(var(--qu,1px) * 6); border-radius:calc(var(--qu,1px) * 8)}
+  body.qwide .court .cres-top{gap:calc(var(--qu,1px) * 6)}
+  body.qwide .court .cresb{font-size:calc(var(--qu,1px) * 13); padding:calc(var(--qu,1px) * 2) calc(var(--qu,1px) * 8)}
+  body.qwide .court .cresx{font-size:calc(var(--qu,1px) * 13); min-height:calc(var(--qu,1px) * 28); padding:calc(var(--qu,1px) * 2) calc(var(--qu,1px) * 9)}
+  body.qwide .court .cresn{font-size:calc(var(--qu,1px) * 13)}
+  /* 빈 코트 — 점선 슬롯 2×2 + 아래 가로 꽉 찬 [대기열에서 투입 →] (같은 높이 78) */
+  body.qwide .court.empty{border:calc(var(--qu,1px) * 2) dashed #a9bcd4; background:var(--panelTint);
+    padding:calc(var(--qu,1px) * 14) calc(var(--qu,1px) * 16)}
+  body.qwide .court.empty::before{display:none}
+  body.qwide .court.empty .ch{color:var(--ink3)}
+  body.qwide .court.empty .cnum{background:var(--green); opacity:.85}
+  body.qwide .court .ehint.qonly{display:none}
+  body.qwide .court .ehintw{display:inline-block; margin-left:auto; font-size:calc(var(--qu,1px) * 20); font-weight:800; color:var(--ink3);
+    white-space:nowrap; letter-spacing:-.3px}
+  body.qwide .court.empty .ehint{margin-left:auto; font-size:calc(var(--qu,1px) * 20); font-weight:800; color:var(--ink3);
+    white-space:nowrap; letter-spacing:-.3px; overflow:visible; text-overflow:clip}
+  body.qwide .court .cempty{flex:1 1 auto; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr;
+    gap:calc(var(--qu,1px) * 10); min-height:0; margin-top:0}
+  body.qwide .court .cempty .es{border:calc(var(--qu,1px) * 2) dashed var(--line); border-radius:calc(var(--qu,1px) * 14);
+    background:var(--panel); min-height:0}
+  body.qwide .court .inbtn{flex:0 0 auto; width:100%; height:calc(var(--qu,1px) * 78); min-height:0; padding:0; font-family:inherit;
+    font-size:calc(var(--qu,1px) * 32); font-weight:900; color:var(--greenD); background:#fff; border:2.5px solid #8fcbe9;
+    border-radius:calc(var(--qu,1px) * 16); letter-spacing:-.3px; white-space:nowrap; line-height:1;
+    display:flex; align-items:center; justify-content:center; gap:calc(var(--qu,1px) * 12); cursor:pointer;
+    box-shadow:0 2px 5px rgba(2,132,199,.08)}
+  body.qwide .court .inbtn .inar{font-size:calc(var(--qu,1px) * 32); line-height:1; color:var(--green); font-weight:900}
+  body.qwide .court .inbtn:hover{background:var(--greenL)}
+
+  /* ── 왼쪽 ②: ⏰ 지각 · 😴 휴식 · 🏃 조퇴 패널 (높이 159) ── */
+  body.qwide .subpanel{flex:0 0 auto; height:calc(var(--qu,1px) * 159); border-radius:calc(var(--qu,1px) * 20);
+    border:calc(var(--qu,1px) * 2) solid var(--line); background:var(--panel);
+    padding:calc(var(--qu,1px) * 8) calc(var(--qu,1px) * 14) calc(var(--qu,1px) * 9); display:flex; flex-direction:column;
+    gap:calc(var(--qu,1px) * 6); box-shadow:var(--sh); overflow:hidden}
+  body.qwide .sp-head{flex:0 0 auto; height:calc(var(--qu,1px) * 30); display:flex; align-items:center; gap:calc(var(--qu,1px) * 10); min-width:0}
+  body.qwide .sp-head h3{font-size:calc(var(--qu,1px) * 23); font-weight:900; letter-spacing:-.6px; color:var(--ink); white-space:nowrap;
+    line-height:1; display:flex; align-items:baseline; gap:calc(var(--qu,1px) * 6)}
+  body.qwide .sp-head h3 .dot{color:#94a3b8; font-weight:900}
+  body.qwide .sp-head h3 .w.k-late{color:#b45309}
+  body.qwide .sp-head h3 .w.k-rest{color:#6d28d9}
+  body.qwide .sp-head h3 .w.k-leave{color:#1d4ed8}
+  body.qwide .sp-hint{margin-left:auto; font-size:calc(var(--qu,1px) * 14.5); font-weight:800; letter-spacing:-.2px; color:var(--ink3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  body.qwide .sp-cards{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:calc(var(--qu,1px) * 10)}
+  body.qwide .sp-card{position:relative; min-width:0; border-radius:calc(var(--qu,1px) * 14); border:1.5px solid var(--scB);
+    background:var(--scL); padding:calc(var(--qu,1px) * 6) calc(var(--qu,1px) * 12) calc(var(--qu,1px) * 6) calc(var(--qu,1px) * 18);
+    display:flex; flex-direction:column; justify-content:center; gap:calc(var(--qu,1px) * 3); overflow:hidden}
+  body.qwide .sp-card::before{content:""; position:absolute; left:0; top:0; bottom:0; width:calc(var(--qu,1px) * 5); background:var(--sc)}
+  body.qwide .sp-card.k-late{--sc:#b45309; --scL:#fff4e6; --scB:#f3c891}
+  body.qwide .sp-card.k-rest{--sc:#6d28d9; --scL:#f3efff; --scB:#cbb8f8}
+  body.qwide .sp-card.k-leave{--sc:#1d4ed8; --scL:#eaf1ff; --scB:#aec5f8}
+  body.qwide .sp-top{display:flex; align-items:center; gap:calc(var(--qu,1px) * 7); min-width:0; height:calc(var(--qu,1px) * 26)}
+  body.qwide .sp-top .em{font-size:calc(var(--qu,1px) * 21); line-height:1}
+  body.qwide .sp-top .lb{font-size:calc(var(--qu,1px) * 22); font-weight:900; letter-spacing:-.5px; color:var(--sc); line-height:1.1; white-space:nowrap}
+  body.qwide .sp-cnt{display:inline-flex; align-items:center; justify-content:center; font-size:calc(var(--qu,1px) * 14.5); font-weight:900;
+    color:#fff; background:var(--sc); border-radius:999px; padding:calc(var(--qu,1px) * 2) calc(var(--qu,1px) * 10) calc(var(--qu,1px) * 1);
+    line-height:1.35; white-space:nowrap; font-variant-numeric:tabular-nums}
+  body.qwide .sp-card.zero .sp-cnt{color:var(--sc); background:#fff; box-shadow:inset 0 0 0 1.5px var(--scB)}
+  body.qwide .sp-desc{font-size:calc(var(--qu,1px) * 13); font-weight:800; letter-spacing:-.2px; color:var(--ink2); white-space:nowrap; line-height:1.2; overflow:hidden; text-overflow:ellipsis}
+  body.qwide .sp-chips{display:flex; align-items:center; gap:calc(var(--qu,1px) * 6); min-width:0; height:calc(var(--qu,1px) * 36);
+    overflow-x:auto; overflow-y:hidden; scrollbar-width:none; -ms-overflow-style:none}
+  body.qwide .sp-chips::-webkit-scrollbar{display:none}
+  body.qwide .sp-chip{flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; height:calc(var(--qu,1px) * 36);
+    padding:0 calc(var(--qu,1px) * 12); border-radius:calc(var(--qu,1px) * 10); font-size:calc(var(--qu,1px) * 24); font-weight:900;
+    letter-spacing:-.5px; color:var(--sc); background:#fff; border:1.5px solid var(--scB); white-space:nowrap; line-height:1}
+  body.qwide .sp-empty{display:inline-flex; align-items:center; gap:calc(var(--qu,1px) * 7); height:calc(var(--qu,1px) * 36);
+    padding:0 calc(var(--qu,1px) * 12); border-radius:calc(var(--qu,1px) * 10); font-size:calc(var(--qu,1px) * 19); font-weight:800;
+    letter-spacing:-.3px; color:#8496ab; background:rgba(255,255,255,.72); border:1.5px dashed var(--scB); white-space:nowrap}
+
+  /* ── 왼쪽 ③: 📊 오늘 현황 타일 5개 (높이 180) ── */
+  body.qwide .todaypanel{flex:0 0 auto; height:calc(var(--qu,1px) * 180); border-radius:calc(var(--qu,1px) * 20);
+    border:calc(var(--qu,1px) * 2) solid var(--line); background:var(--panel);
+    padding:calc(var(--qu,1px) * 8) calc(var(--qu,1px) * 14) calc(var(--qu,1px) * 10); display:flex; flex-direction:column;
+    gap:calc(var(--qu,1px) * 6); box-shadow:var(--sh); overflow:hidden}
+  body.qwide .tp-head{flex:0 0 auto; height:calc(var(--qu,1px) * 28); display:flex; align-items:center; gap:calc(var(--qu,1px) * 10); min-width:0}
+  body.qwide .tp-head h3{font-size:calc(var(--qu,1px) * 23); font-weight:900; letter-spacing:-.6px; color:var(--ink); white-space:nowrap; line-height:1}
+  body.qwide .tp-hint{margin-left:auto; font-size:calc(var(--qu,1px) * 14.5); font-weight:800; letter-spacing:-.2px; color:var(--ink3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  body.qwide .tp-tiles{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:calc(var(--qu,1px) * 10)}
+  body.qwide .tp-tile{border-radius:calc(var(--qu,1px) * 14); border:1.5px solid var(--line2); background:var(--panelTint);
+    padding:calc(var(--qu,1px) * 6) calc(var(--qu,1px) * 14); display:flex; flex-direction:column; justify-content:center; gap:1px;
+    min-width:0; cursor:pointer}
+  body.qwide .tp-tile:hover{border-color:var(--greenB)}
+  body.qwide .tp-tile.tp-end{border-color:var(--greenB); background:var(--greenL)}
+  body.qwide .tp-l{font-size:calc(var(--qu,1px) * 14.5); font-weight:800; color:var(--ink2); letter-spacing:-.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  body.qwide .tp-v{font-size:calc(var(--qu,1px) * 40); font-weight:900; color:var(--navy); letter-spacing:-1px; line-height:1.08;
+    font-variant-numeric:tabular-nums; white-space:nowrap}
+  body.qwide .tp-v small{font-size:calc(var(--qu,1px) * 20); font-weight:900; margin-left:calc(var(--qu,1px) * 3); letter-spacing:-.3px}
+  body.qwide .tp-s{font-size:calc(var(--qu,1px) * 13); font-weight:800; color:var(--ink3); letter-spacing:-.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+  /* ── 오른쪽: 매칭 대기열 1열 (실시간 현황 v79.5 카드 디자인 · tablet 크기) ── */
+  body.qwide aside.panel.queue{grid-column:4; grid-row:2; position:relative; display:flex; flex-direction:column; min-height:0; min-width:0;
+    background:transparent; border:0; border-radius:0; box-shadow:none; overflow:hidden;
+    margin:calc(var(--qu,1px) * 12) 0 calc(var(--qu,1px) * 14) 0}
+  body.qwide aside.panel.queue::after{content:""; position:absolute; left:0; right:0; bottom:0; height:calc(var(--qu,1px) * 56);
+    pointer-events:none; z-index:5;
+    background:linear-gradient(to bottom, rgba(232,238,245,0) 0%, rgba(232,238,245,.9) 70%, var(--bg) 100%)}
+  body.qwide aside.panel.queue .panel-head{display:flex; flex-wrap:wrap; align-items:center; gap:calc(var(--qu,1px) * 8) calc(var(--qu,1px) * 10);
+    padding:0; background:transparent; border-bottom:0; min-height:calc(var(--qu,1px) * 44); border-radius:0}
+  body.qwide aside.panel.queue .ttl{font-size:calc(var(--qu,1px) * 27); font-weight:900; letter-spacing:-.6px; display:flex; align-items:center;
+    gap:calc(var(--qu,1px) * 9); white-space:nowrap}
+  body.qwide aside.panel.queue .ttl::before{content:"⏳"; font-size:calc(var(--qu,1px) * 25); line-height:1; margin-right:calc(var(--qu,1px) * 0)}
+  body.qwide aside.panel.queue .ttl .cnt{font-size:calc(var(--qu,1px) * 20); font-weight:900; color:#fff; background:var(--navy);
+    padding:calc(var(--qu,1px) * 3) calc(var(--qu,1px) * 13) calc(var(--qu,1px) * 2); border-radius:999px; font-variant-numeric:tabular-nums; letter-spacing:0}
+  body.qwide aside.panel.queue .qwideTag{font-size:calc(var(--qu,1px) * 16); font-weight:800; color:var(--ink2); background:var(--panel2);
+    border:1.5px solid var(--line); border-radius:999px; padding:calc(var(--qu,1px) * 3) calc(var(--qu,1px) * 11) calc(var(--qu,1px) * 2);
+    letter-spacing:-.2px; white-space:nowrap}
+  body.qwide aside.panel.queue .qwideTag::before{content:"🤖 "}
+  body.qwide aside.panel.queue .qwidebtn{font-size:calc(var(--qu,1px) * 15); font-weight:900; min-height:calc(var(--qu,1px) * 36);
+    padding:0 calc(var(--qu,1px) * 12); border-radius:999px; gap:calc(var(--qu,1px) * 5)}
+  body.qwide aside.panel.queue .seg{margin-left:0; border-radius:calc(var(--qu,1px) * 11); padding:calc(var(--qu,1px) * 3); gap:2px}
+  body.qwide aside.panel.queue .seg button{font-size:calc(var(--qu,1px) * 15); min-height:calc(var(--qu,1px) * 34); padding:0 calc(var(--qu,1px) * 12); border-radius:calc(var(--qu,1px) * 9)}
+  body.qwide .qhint{margin-left:auto; font-size:calc(var(--qu,1px) * 17); font-weight:700; color:var(--ink3); letter-spacing:-.2px; white-space:nowrap}
+  body.qwide #qwideScrollHint{position:absolute; left:50%; bottom:calc(var(--qu,1px) * 8); transform:translateX(-50%); z-index:6;
+    display:inline-flex; align-items:center; gap:calc(var(--qu,1px) * 7); font-size:calc(var(--qu,1px) * 17); font-weight:800; color:var(--ink2);
+    background:var(--panel); border:1.5px solid var(--line); border-radius:999px; padding:calc(var(--qu,1px) * 4) calc(var(--qu,1px) * 15) calc(var(--qu,1px) * 3);
+    box-shadow:0 4px 10px -6px rgba(15,35,95,.35); white-space:nowrap; pointer-events:none}
+  body.qwide aside.panel.queue .qlist{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; align-items:stretch;
+    gap:calc(var(--qu,1px) * 14); padding:calc(var(--qu,1px) * 26) calc(var(--qu,1px) * 2) calc(var(--qu,1px) * 60);
+    margin-top:0; overflow-y:auto; overflow-x:hidden; align-content:normal; --qordw:calc(var(--qu,1px) * 56)}
+  body.qwide .qcard{position:relative; flex:0 0 auto; display:grid; grid-template-columns:calc(var(--qu,1px) * 56) minmax(0,1fr) auto;
+    align-items:center; column-gap:calc(var(--qu,1px) * 12); row-gap:0; min-height:calc(var(--qu,1px) * 128);
+    background:var(--kcL, var(--greenL)); border:calc(var(--qu,1px) * 2) solid var(--kcB, var(--greenB));
+    border-radius:calc(var(--qu,1px) * 18); padding:calc(var(--qu,1px) * 12) calc(var(--qu,1px) * 16) calc(var(--qu,1px) * 12) calc(var(--qu,1px) * 14);
+    box-shadow:var(--sh)}
+  body.qwide .qcard::before{content:""; position:absolute; left:0; top:0; bottom:0; width:calc(var(--qu,1px) * 6);
+    background:var(--kc, var(--green)); border-radius:calc(var(--qu,1px) * 16) 0 0 calc(var(--qu,1px) * 16)}
+  body.qwide .qcard.next{background:var(--kcL, var(--greenL)); border-color:var(--kcB, var(--greenB));
+    box-shadow:0 0 0 calc(var(--qu,1px) * 3) var(--kcB, var(--greenB)), var(--sh)}
+  body.qwide .qcard.ev{background:var(--purpleL); border-color:var(--purpleB)}
+  body.qwide .qcard .qord{grid-column:1; grid-row:1; width:calc(var(--qu,1px) * 56); height:calc(var(--qu,1px) * 56); border-radius:50%;
+    display:grid; place-items:center; font-size:calc(var(--qu,1px) * 30); font-weight:900; background:#fff; color:var(--kc, var(--ink2));
+    box-shadow:inset 0 0 0 calc(var(--qu,1px) * 2) var(--kcB, var(--line2)); align-self:center; margin:0; font-variant-numeric:tabular-nums; letter-spacing:-.5px}
+  body.qwide .qcard.next .qord{background:var(--kc, var(--green)); color:#fff; box-shadow:none}
+  body.qwide .qcard .qmain{grid-column:2; grid-row:1; align-self:center; position:relative; min-width:0}
+  body.qwide .qcard .kchip{grid-column:3; grid-row:1; align-self:start; justify-self:end; margin-top:calc(var(--qu,1px) * 2); z-index:2;
+    display:inline-flex; align-items:center; justify-content:center; font-weight:900; line-height:1.1; color:var(--kc, var(--ink2));
+    background:#fff; border:calc(var(--qu,1px) * 2) solid var(--kcB, var(--line)); white-space:nowrap; flex:0 0 auto;
+    font-size:calc(var(--qu,1px) * 22); letter-spacing:-.3px; padding:calc(var(--qu,1px) * 4) calc(var(--qu,1px) * 12) calc(var(--qu,1px) * 3); border-radius:calc(var(--qu,1px) * 13)}
+  body.qwide .qcard .qnext{position:absolute; left:50%; top:calc(var(--qu,1px) * -32); transform:translateX(-50%);
+    display:inline-flex; align-items:center; justify-content:center; font-size:calc(var(--qu,1px) * 17); font-weight:800; letter-spacing:-.1px;
+    line-height:1.2; color:#fff; background:var(--green); padding:calc(var(--qu,1px) * 3) calc(var(--qu,1px) * 15) calc(var(--qu,1px) * 2);
+    border-radius:999px; border:calc(var(--qu,1px) * 2) solid #fff; box-shadow:0 2px 8px rgba(2,132,199,.32); white-space:nowrap; z-index:4; pointer-events:none}
+  body.qwide .qnames{display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); grid-template-rows:auto auto; align-items:center;
+    justify-content:stretch; column-gap:0; font-weight:900; letter-spacing:-.6px; line-height:1.22; color:var(--ink);
+    font-size:calc(var(--qu,1px) * 36); position:relative}
+  body.qwide .qnames::before{content:""; grid-column:2; grid-row:1 / span 2; align-self:stretch; justify-self:center;
+    width:calc(var(--qu,1px) * 3); border-radius:2px;
+    background:linear-gradient(to bottom, rgba(255,255,255,0) 0%, var(--kcB, var(--greenB)) 14%, var(--kcB, var(--greenB)) 86%, rgba(255,255,255,0) 100%)}
+  body.qwide .qnames .nm{font-size:inherit; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  /* 대기열 이름은 첫 번째가 .a 없이 .nm.r1(또는 .nm.r2) — 팀A 첫째·둘째는 왼칸 위아래, 팀B 첫째·둘째는 오른칸 위아래 */
+  body.qwide .qnames .nm.r1{grid-column:1; grid-row:1; justify-self:end; text-align:right}
+  body.qwide .qnames .nm.b.r1{grid-column:1; grid-row:2; justify-self:end; text-align:right}
+  body.qwide .qnames .nm.r2{grid-column:3; grid-row:1; justify-self:start; text-align:left}
+  body.qwide .qnames .nm.b.r2{grid-column:3; grid-row:2; justify-self:start; text-align:left}
+  body.qwide .qnames .sep{display:none}
+  body.qwide .qnames .vs{grid-column:2; grid-row:1 / span 2; align-self:center; justify-self:center; position:relative; z-index:1;
+    display:inline-flex; align-items:center; justify-content:center; font-size:.80em; font-weight:900; letter-spacing:0; line-height:1;
+    color:#fff; background:var(--kc, var(--green)); border-radius:999px; padding:.30em .52em .26em; margin:0 .4em; white-space:nowrap;
+    text-shadow:0 1px 0 rgba(0,0,0,.14); box-shadow:0 1px 3px rgba(15,23,42,.20), 0 0 0 2px rgba(255,255,255,.55) inset}
+  body.qwide .qcard .qsub{min-height:0; margin-top:calc(var(--qu,1px) * 2); justify-content:center}
+  body.qwide .qtag{font-size:calc(var(--qu,1px) * 13); padding:calc(var(--qu,1px) * 1) calc(var(--qu,1px) * 7); border-radius:999px}
+  body.qwide .qcard .qevc{gap:calc(var(--qu,1px) * 3)}
+  body.qwide .qcard .qevb{font-size:calc(var(--qu,1px) * 18); padding:calc(var(--qu,1px) * 4) calc(var(--qu,1px) * 10) calc(var(--qu,1px) * 5); border-radius:calc(var(--qu,1px) * 11)}
+  body.qwide .qcard .qevb .qeb-ic{font-size:calc(var(--qu,1px) * 20)}
+  body.qwide .qcard .qnc{font-size:calc(var(--qu,1px) * 13); padding:calc(var(--qu,1px) * 1) calc(var(--qu,1px) * 6); border-radius:calc(var(--qu,1px) * 7)}
+  body.qwide .qlist .qempty{grid-column:1 / -1; font-size:calc(var(--qu,1px) * 20); padding:calc(var(--qu,1px) * 30) calc(var(--qu,1px) * 16)}
+  body.qwide .qemptyback{font-size:calc(var(--qu,1px) * 18); min-height:calc(var(--qu,1px) * 46); padding:0 calc(var(--qu,1px) * 16)}
+}
+
+/* 좁은 화면(≤900px, 폰)에서는 새 자동 레이아웃을 쓰지 않는다 — 기존 한 줄 화면 그대로 */
+@media (max-width:900px){
+  body.qwide #subPanel, body.qwide #todayPanel{display:none !important}
+}
+
+/* 다크 모드 — 종목색 바탕·테두리와 현황 패널을 어두운 톤으로 */
+@media (prefers-color-scheme: dark) and (min-width:901px){
+    body.qwide .k-m{--kc:#60a5fa; --kcL:#12233f; --kcB:#274a7a}
+    body.qwide .k-f{--kc:#f472b6; --kcL:#2b1124; --kcB:#5b2a41}
+    body.qwide .k-x{--kc:#a78bfa; --kcL:#1e1640; --kcB:#3b2a63}
+    body.qwide .k-n{--kc:#94a3b8; --kcL:#101c2e; --kcB:#26364d}
+    body.qwide .court .kchip, body.qwide .qcard .kchip{background:#0b1622; border-color:var(--kcB)}
+    body.qwide .court .cmove{background:#0b1622}
+    body.qwide .court .end, body.qwide .court .inbtn{background:#0b1622}
+    body.qwide .sp-card.k-late{--sc:#fbbf24; --scL:#2e2110; --scB:#6b4a1f}
+    body.qwide .sp-card.k-rest{--sc:#c4b5fd; --scL:#201536; --scB:#3b2a63}
+    body.qwide .sp-card.k-leave{--sc:#93c5fd; --scL:#132445; --scB:#274a7a}
+    body.qwide .sp-chip, body.qwide .sp-card.zero .sp-cnt{background:rgba(255,255,255,.08)}
+    body.qwide .sp-empty{background:rgba(255,255,255,.05); color:var(--ink3)}
+    body.qwide aside.panel.queue::after{background:linear-gradient(to bottom, rgba(10,20,32,0) 0%, rgba(10,20,32,.9) 70%, var(--bg) 100%)}
+    body.qwide .qcard .qord{background:#0b1622}
+}
+
 </style>
 </head>
 <body>
@@ -1439,7 +1720,11 @@ table.brk td.bc.x{background:var(--purpleL)}
 
 <div class="printhead"><b>내멋대로78 배드민턴 게임보드</b> · <span id="printDate"></span> · <span id="printSummary"></span></div>
 
+<div class="leftcol" id="leftCol">
 <section class="courts" id="courts" aria-label="코트 현황"></section>
+<section class="subpanel" id="subPanel" hidden aria-label="오늘 지각·휴식·조퇴 현황"></section>
+<section class="todaypanel" id="todayPanel" hidden aria-label="오늘 현황 요약"></section>
+</div>
 
 <main>
   <section class="panel wait">
@@ -1485,6 +1770,7 @@ table.brk td.bc.x{background:var(--purpleL)}
         <button data-feed="manual">수동 투입</button>
         <button data-feed="auto" class="auto">자동 투입</button>
       </div>
+      <span class="qhint" id="qheadHint" hidden>1번부터 차례로 입장</span>
     </div>
 
     <!-- 수동 매칭 — 늘 보이는 2×2 고정 박스 -->
@@ -1511,6 +1797,7 @@ table.brk td.bc.x{background:var(--purpleL)}
     <div class="qlegend" id="qLegend" hidden aria-label="대기열 대타 색 구분"><span class="lb">대타</span><i class="k-late">⏰ 지각</i><i class="k-rest">😴 휴식</i><i class="k-leave">🏃 조퇴</i></div>
 
     <div class="qlist" id="queue"></div>
+    <div class="qscroll" id="qwideScrollHint" hidden></div>
   </aside>
 </main>
 
@@ -1887,7 +2174,7 @@ function liveSnapshot(){
     return { teamA:(q.teamA||[]).map(pk), teamB:(q.teamB||[]).map(pk),
              event:!!q.event, countGame:q.countGame !== false,
              mode:q.mode || 'manual', slot:q.slot || null, court:q.court || null,
-             subKinds:q.subKinds || null };
+             subKinds:q.subKinds || null, subFrom:q.subFrom || null };
   });
   var players = state.players.map(function(p){
     return { id:p.id, name:p.name, level:p.level, gender:p.gender, games:p.games||0, status:p.status || 'idle' };
@@ -1969,7 +2256,7 @@ function applyServerState(data, opt){
   var queue = (data.queue || []).map(function(q){
     return { id:uid('q'), teamA:(q.teamA||[]).map(function(p){ return p.id; }), teamB:(q.teamB||[]).map(function(p){ return p.id; }),
              mode:(q.mode === 'bracket' ? 'bracket' : 'manual'), slot:q.slot || null, court:q.court || null,
-             event:!!q.event, countGame:q.countGame !== false, createdAt:now(), subKinds:q.subKinds || null };
+             event:!!q.event, countGame:q.countGame !== false, createdAt:now(), subKinds:q.subKinds || null, subFrom:q.subFrom || null };
   });
   /* v78 — 코트 이벤트 예약도 함께 이어받는다 */
   var reserved = (data.courtReserved || []).map(function(r){
@@ -2205,7 +2492,7 @@ function normalize(s){
   /* v79 — 사전 이벤트 등록 정리 — 선수 4명이 모두 유효한 것만 남긴다(옛 저장값에는 없으면 []) */
   s.preEvents = normPreEvents(s.preEvents, valid);
   /* v59 — 대타 3색 표시용 자리별 대타 유형은 정해진 값만 남긴다 */
-  s.queue.forEach(function(q){ q.subKinds = normSubKinds(q.subKinds); });
+  s.queue.forEach(function(q){ q.subKinds = normSubKinds(q.subKinds); q.subFrom = normSubFrom(q.subFrom); });
   return s;
 }
 
@@ -2316,6 +2603,14 @@ function readQueueWide(){
 function applyQueueWide(){
   document.body.classList.toggle('qwide', queueWide);
   syncAutoQueueClass();
+  /* v79.6 — 자동 운영 화면에서만 보이는 패널·안내와 배율(--qu)을 맞춘다 */
+  var sb = $('#subPanel'), tp = $('#todayPanel'), qh = $('#qheadHint');
+  if (sb) sb.hidden = !queueWide;
+  if (tp) tp.hidden = !queueWide;
+  if (qh) qh.hidden = !queueWide;
+  updateQwideScale();
+  if (queueWide){ $$('#courts .court').forEach(function(c){ c.style.height = ''; }); }   /* 그리드가 높이를 정하게 인라인 높이를 푼다 */
+  else { clearQwideCourtNames(); try { syncCourtHeights(); } catch(e){} }
   var btn = $('#btnQwide');
   if (btn){
     btn.classList.toggle('on', queueWide);
@@ -2328,6 +2623,8 @@ function applyQueueWide(){
   var tag = $('#qwideTag');
   if (tag) tag.hidden = !queueWide;
   try { fitQueueNames(); } catch(e){}   // 폭이 바뀌면 이름 글씨를 다시 맞춥니다
+  try { fitQwideCourtNames(); } catch(e){}
+  try { updateQwideScrollHint(); } catch(e){}
 }
 function setQueueWide(v){
   queueWide = !!v;
@@ -2348,6 +2645,8 @@ function render(){
   renderCourts();
   renderWaiting();
   renderQueue();
+  renderSubPanel();      /* v79.6 — ⏰ 지각 · 😴 휴식 · 🏃 조퇴 패널 (자동 운영 화면에서만 보임) */
+  renderTodayPanel();    /* v79.6 — 📊 오늘 현황 타일 5개 (예상 종료 포함) */
   renderDrawer();
   renderQuick();
   renderFeed();
@@ -2357,6 +2656,7 @@ function render(){
 
 function renderCourts(){
   var wrap = $('#courts');
+  if (document.body.classList.contains('qwide')) updateQwideScale();   /* v79.6 — 자동 운영 배율(--qu) 먼저 */
   var cn = state.courts.length;
   wrap.style.setProperty('--courts', cn);
   wrap.style.setProperty('--cols', courtCols(cn));
@@ -2385,18 +2685,25 @@ function renderCourts(){
           '</div>' +
         '</div>';
       }
+      /* v79.6 — 자동 운영(qwide)에서는 머리에 '비어 있음' · 아래에 큰 [대기열에서 투입 →] 버튼(수동 화면은 CSS로 숨김) */
+      var idleE = !readyOn() && !pauseOn();
       return '<div class="court empty" data-court="' + i + '">' +
-        '<div class="ch"><span class="cnum">코트 ' + n + '</span><span class="ehint">' + (readyOn() ? '🏸 준비 완료 — 시작 대기' : (pauseOn() ? '☕ 휴식 중' : '대기열에서 투입 →')) + '</span></div>' +
+        '<div class="ch"><span class="cnum">코트 ' + n + '</span>' +
+          '<span class="ehint' + (idleE ? ' qonly' : '') + '">' + (readyOn() ? '🏸 준비 완료 — 시작 대기' : (pauseOn() ? '☕ 휴식 중' : '대기열에서 투입 →')) + '</span>' +
+          (idleE ? '<span class="ehintw">비어 있음</span>' : '') + '</div>' +
         '<div class="cempty" aria-hidden="true"><span class="es"></span><span class="es"></span><span class="es"></span><span class="es"></span></div>' +
+        (idleE ? '<button class="inbtn" type="button" data-act="inject" data-court="' + i + '" aria-label="코트 ' + n + '에 대기열 1번 투입">대기열에서 투입<span class="inar" aria-hidden="true">→</span></button>' : '') +
       '</div>';
     }
     var a = m.teamA, b = m.teamB;
+    var kind = evKindOfIds(a, b);   /* v79.6 — 종목색(남복·여복·혼복)은 자동 운영 화면에서만 보입니다 */
     var mins = Math.floor((now() - m.startedAt) / 60000);
     var over = mins >= 15;
     var flash = !!(ui.flash && ui.flash[i] && (now() - ui.flash[i]) < 1700);
-    return '<div class="court live' + (m.event ? ' ev' : '') + (over ? ' over' : '') + (flash ? ' flash' : '') + '" data-court="' + i + '">' +
+    return '<div class="court live k-' + kind + (m.event ? ' ev' : '') + (over ? ' over' : '') + (flash ? ' flash' : '') + '" data-court="' + i + '">' +
       '<div class="ch">' +
         '<span class="cnum">코트 ' + n + '</span>' +
+        '<span class="kchip">' + EVK_LABEL[kind] + '</span>' +
         (m.event ? '<span class="evbadge">⚡이벤트</span>' : '') +
         '<button class="cmove" type="button" data-act="move" data-court="' + i + '" title="코트 ' + n + ' 옮기기 · 맞바꾸기" aria-label="코트 ' + n + ' 옮기기">⇄<span class="mvtx"> 이동</span></button>' +
         '<span class="ctime"><span class="livedot"></span>' +
@@ -2415,6 +2722,7 @@ function renderCourts(){
   }).join('');
   wrap.innerHTML = html;
   syncCourtHeights(wrap);
+  try { fitQwideCourtNames(); } catch(e){}
 }
 
 /* 코트 카드 높이를 모두 같게 — 비었을 때와 경기 중이 완전히 같은 높이 */
@@ -2423,6 +2731,11 @@ function syncCourtHeights(wrap){
   if (!wrap) return;
   var cards = $$('.court', wrap);
   if (!cards.length) return;
+  /* v79.6 — 자동 운영 화면은 CSS 그리드(행 363×--qu)가 카드 높이를 정하므로 인라인 높이를 쓰지 않는다 */
+  if (document.body.classList.contains('qwide') && (window.innerWidth || 1280) > 900){
+    cards.forEach(function(c){ c.style.height = ''; });
+    return;
+  }
   var base = parseFloat(getComputedStyle(wrap).getPropertyValue('--courtH')) || 90;
   var max = base;
   cards.forEach(function(c){ c.style.height = 'auto'; });
@@ -2535,9 +2848,10 @@ function fitTextOver(el){
   }
   return false;
 }
-function fitOneFont(el, cap){
-  var steps = FIT_STEPS.filter(function(s){ return s <= cap; });
-  if (!steps.length) steps = [FIT_STEPS[FIT_STEPS.length - 1]];
+function fitOneFont(el, cap, baseSteps){
+  baseSteps = baseSteps || FIT_STEPS;
+  var steps = baseSteps.filter(function(s){ return s <= cap; });
+  if (!steps.length) steps = [baseSteps[baseSteps.length - 1]];
   for (var i=0;i<steps.length;i++){
     el.style.fontSize = steps[i] + 'px';
     if (!fitTextOver(el)) return steps[i];
@@ -2548,7 +2862,10 @@ function fitQueueNames(){
   var wrap = $('#queue');
   if (!wrap) return;
   var wide = document.body.classList.contains('qwide') && (window.innerWidth || 1280) > 900;
-  var cap = wide ? 26 : 22;
+  /* v79.6 — 자동 운영 화면의 1열 카드는 이름 최대 40(--qu 배율), 그 밖에는 기존(넓게 26 · 좁게 22) 그대로 */
+  var cap = wide ? Math.round(40 * qwideUnit()) : 22;
+  var STEPS = wide ? qwideSteps(40, 20) : FIT_STEPS;
+  var padRoomMin = wide ? Math.round(150 * qwideUnit()) : 150;
   $$('.qcard', wrap).forEach(function(card){
     var names = card.querySelector('.qnames');
     if (!names) return;
@@ -2566,17 +2883,17 @@ function fitQueueNames(){
          이름은 다른 카드처럼 .qmain 가운데 정렬 그대로이고, 배지와 겹치지 않을 만큼만 글씨가 줄어듭니다.
          자리가 넉넉하면(양옆을 비워도 150px 이상 남으면) 오른쪽도 같이 비워 이름 중심을 다른 카드와 똑같이 맞춥니다. */
       pad = Math.ceil(evc.getBoundingClientRect().width) + 6;
-      if (qmain.clientWidth - pad * 2 >= 150) padR = pad;
+      if (qmain.clientWidth - pad * 2 >= padRoomMin) padR = pad;
       qmain.style.paddingLeft = pad + 'px';
       if (padR) qmain.style.paddingRight = padR + 'px';
-      var f = fitOneFont(names, cap);
+      var f = fitOneFont(names, cap, STEPS);
       if (f < 16 || fitTextOver(names)){
         /* 폰 수동 투입처럼 버짋 붙은 카드는 사이에 자리가 없어 글씨가 너무 작아집니다 — 배지를 이름 아래로 내림 */
         pad = 0; padR = 0;
         qmain.style.paddingLeft = '';
         qmain.style.paddingRight = '';
         card.classList.add('evbelow');
-        f = fitOneFont(names, cap);
+        f = fitOneFont(names, cap, STEPS);
       }
       names.style.fontSize = f + 'px';
       /* v79 — '게임수 제외' 칩까지 붙어 배지가 넓어진 카드에서 가운데 정렬된 이름이 배지에 살짝 닿으면
@@ -2596,19 +2913,177 @@ function fitQueueNames(){
         };
         while (f > 13 && guard++ < 12 && evOverlap() > 0){
           var nf = 13;
-          for (var si=0; si<FIT_STEPS.length; si++){ if (FIT_STEPS[si] < f){ nf = FIT_STEPS[si]; break; } }
+          for (var si=0; si<STEPS.length; si++){ if (STEPS[si] < f){ nf = STEPS[si]; break; } }
           if (nf >= f) break;
           f = nf; names.style.fontSize = f + 'px';
         }
       }
     } else {
-      names.style.fontSize = fitOneFont(names, cap) + 'px';
+      names.style.fontSize = fitOneFont(names, cap, STEPS) + 'px';
     }
     if (qmain && (pad || padR)){
       qmain.style.paddingLeft = '';
       qmain.style.paddingRight = '';
     }
   });
+}
+
+/* ===== v79.6 — 자동 운영(body.qwide) 새 레이아웃 도우미 =====
+   · qwideScale: 1920×1200 설계를 1px 로 두고, 화면 폭과 (높이 − 헤더 높이)에 맞춰 비율만 줄인다(--qu).
+   · 지각·휴식·조퇴 패널: 대타 처리(confirmPlan)가 q.subFrom 에 남긴 대상자 이름을 대기열에서 유형별로 모은다.
+   · 오늘 현황: 참가 회원 · 코트에서 경기 중 · 대기열 경기 · 예상 종료 · 누적 게임 수. */
+var qwideScale = 1;
+function qwideUnit(){ return qwideScale || 1; }
+function qwideSteps(maxDesign, minDesign){
+  var u = qwideUnit(), out = [];
+  for (var s = maxDesign; s >= minDesign; s--){
+    var v = Math.max(11, Math.round(s * u));
+    if (out.length && out[out.length - 1] === v) continue;
+    out.push(v);
+  }
+  return out;
+}
+function updateQwideScale(){
+  var b = document.body;
+  if (!b || !b.classList.contains('qwide') || (window.innerWidth || 1280) <= 900){
+    qwideScale = 1;
+    if (b) b.style.removeProperty('--qu');
+    return qwideScale;
+  }
+  var top = document.querySelector('header.top');
+  var headerH = top ? top.getBoundingClientRect().height : 73;
+  var n = (state && state.courts) ? state.courts.length : 6;
+  var rows = Math.max(2, Math.ceil(n / 3));
+  /* 설계 높이(2행 = 726 + 12 + 159 + 12 + 180 + 26 = 1127) */
+  var designH = rows * 363 + (rows - 1) * 12 + 12 + 159 + 12 + 180 + 26;
+  var availH = Math.max(200, (window.innerHeight || 1200) - headerH);
+  var sc = Math.min((window.innerWidth || 1920) / 1920, availH / designH);
+  if (!(sc > 0)) sc = 1;
+  qwideScale = Math.round(sc * 10000) / 10000;
+  b.style.setProperty('--qu', qwideScale + 'px');
+  return qwideScale;
+}
+/* 자동 운영 화면의 코트 이름 — 잘리지 않는 가장 큰 글씨(설계 48px 부터 20px 까지 1px 씩 · --qu 배율) */
+function fitQwideCourtNames(){
+  if (!document.body.classList.contains('qwide') || (window.innerWidth || 1280) <= 900) return;
+  var wrap = $('#courts'); if (!wrap) return;
+  var steps = qwideSteps(48, 20);
+  $$('.court .cn', wrap).forEach(function(el){
+    if (el.closest('.empty') || el.closest('.resv')) return;
+    el.style.fontSize = fitOneFont(el, steps[0], steps) + 'px';
+  });
+}
+function clearQwideCourtNames(){
+  $$('#courts .court .cn').forEach(function(el){ el.style.fontSize = ''; });
+}
+/* ⏰ 지각 · 😴 휴식 · 🏃 조퇴 — 오늘 대타 처리된 대상자 (대기열의 subKinds + subFrom 에서 유형별 중복 없이) */
+function subTodayList(){
+  var out = { late:[], rest:[], leave:[] };
+  var seen = { late:{}, rest:{}, leave:{} };
+  ((state && state.queue) || []).forEach(function(q){
+    if (!q.subKinds || !q.subFrom) return;
+    ['A0','A1','B0','B1'].forEach(function(k){
+      var kind = q.subKinds[k];
+      if (!SUB_KIND_SET[kind]) return;
+      var who = q.subFrom[k];
+      if (!who || !who.name) return;
+      var key = (who.id || '') + '|' + who.name;
+      if (seen[kind][key]) return;
+      seen[kind][key] = 1;
+      out[kind].push(who.name);
+    });
+  });
+  return out;
+}
+function renderSubPanel(){
+  var el = $('#subPanel'); if (!el) return;
+  var d = subTodayList();
+  var card = function(kind, emoji, label, desc){
+    var names = d[kind] || [];
+    return '<div class="sp-card k-' + kind + (names.length ? '' : ' zero') + '">' +
+      '<div class="sp-top"><span class="em" aria-hidden="true">' + emoji + '</span><span class="lb">' + label + '</span>' +
+        '<span class="sp-cnt">' + names.length + '명</span></div>' +
+      '<div class="sp-desc">' + desc + '</div>' +
+      '<div class="sp-chips">' + (names.length
+        ? names.map(function(n){ return '<span class="sp-chip">' + esc(n) + '</span>'; }).join('')
+        : '<span class="sp-empty">아직 없음</span>') + '</div>' +
+    '</div>';
+  };
+  el.innerHTML = '<div class="sp-head"><h3><span class="w k-late">⏰ 지각</span><span class="dot">·</span>' +
+      '<span class="w k-rest">😴 휴식</span><span class="dot">·</span><span class="w k-leave">🏃 조퇴</span></h3>' +
+      '<span class="sp-hint">오늘 대타 처리 현황 · 등록·변경은 위 [🔄 대타 투입]</span></div>' +
+    '<div class="sp-cards">' +
+      card('late', '⏰', '지각', '앞 경기부터 대타 · 계속 뛸 수 있음') +
+      card('rest', '😴', '휴식', '체크한 경기만 대타 · 복귀 대기') +
+      card('leave', '🏃', '조퇴', '남은 경기 전부 대타 · 퇴장') +
+    '</div>';
+}
+/* 예상 종료 = 지금 + ceil(남은 경기 ÷ 코트 수) × 15분 — 순수 계산(테스트용 window.BRK.estEnd 에도 노출) */
+function estimateEndAt(queueLen, courtCount, nowMs){
+  var qn = Math.max(0, parseInt(queueLen, 10) || 0);
+  var cn = Math.max(1, parseInt(courtCount, 10) || 1);
+  var blocks = Math.ceil(qn / cn);
+  var minutes = blocks * 15;
+  var base = (typeof nowMs === 'number') ? nowMs : now();
+  var d = new Date(base + minutes * 60000);
+  var hh = (d.getHours() < 10 ? '0' : '') + d.getHours();
+  var mm = (d.getMinutes() < 10 ? '0' : '') + d.getMinutes();
+  return { queueLen: qn, courtCount: cn, blocks: blocks, minutes: minutes, ms: base + minutes * 60000,
+           hhmm: hh + ':' + mm, formula: '남은 ' + qn + '경기 ÷ ' + cn + '면 × 15분' };
+}
+function renderTodayPanel(){
+  var el = $('#todayPanel'); if (!el) return;
+  var ps = state.players || [];
+  var men = 0, wom = 0;
+  ps.forEach(function(p){ if (p.gender === 'F') wom++; else men++; });
+  var total = ps.length;
+  var womPct = total ? Math.round(wom / total * 100) : 0;
+  var playing = courtMatches().reduce(function(s, m){ return s + m.teamA.length + m.teamB.length; }, 0);
+  var activeCourts = courtMatches().length;
+  var empties = [];
+  for (var i = 0; i < (state.courtCount || 0); i++) if (!state.courts[i]) empties.push(i + 1);
+  var emptyTxt = empties.length
+    ? '코트 ' + (empties.length > 3 ? empties.slice(0, 2).join('·') + ' 외 ' + (empties.length - 2) + '면' : empties.join('·')) + ' 비어 있음'
+    : '빈 코트 없음';
+  var qn = state.queue.length;
+  var est = estimateEndAt(qn, state.courtCount, now());
+  var totalGames = ps.reduce(function(s, p){ return s + (p.games || 0); }, 0);
+  var avg = ps.length ? (totalGames / ps.length).toFixed(1) : '0.0';
+  var html = '<div class="tp-head"><h3>📊 오늘 현황</h3><span class="tp-hint">지금 보드 기준 · 자세히는 설정 [⋯] → 📊 오늘의 통계</span></div>' +
+    '<div class="tp-tiles">' +
+      '<div class="tp-tile" title="오늘의 통계 열기"><div class="tp-l">참가 회원</div><div class="tp-v">' + total + '<small>명</small></div>' +
+        '<div class="tp-s">남 ' + men + ' · 여 ' + wom + ' (여 ' + womPct + '%)</div></div>' +
+      '<div class="tp-tile" title="오늘의 통계 열기"><div class="tp-l">코트에서 경기 중</div><div class="tp-v">' + playing + '<small>명</small></div>' +
+        '<div class="tp-s">' + activeCourts + '면 · ' + emptyTxt + '</div></div>' +
+      '<div class="tp-tile" title="오늘의 통계 열기"><div class="tp-l">대기열 경기</div><div class="tp-v">' + qn + '<small>경기</small></div>' +
+        '<div class="tp-s">1번부터 차례로 입장</div></div>' +
+      '<div class="tp-tile tp-end" title="지금 + ceil(남은 경기 ÷ 코트 수) × 15분"><div class="tp-l">예상 종료</div>' +
+        '<div class="tp-v">' + (qn ? esc(est.hhmm) : '지금') + '</div>' +
+        '<div class="tp-s">' + (qn ? esc(est.formula) : '대기열이 비어 있어요') + '</div></div>' +
+      '<div class="tp-tile" title="오늘의 통계 열기"><div class="tp-l">누적 게임 수</div><div class="tp-v">' + totalGames + '<small>게임</small></div>' +
+        '<div class="tp-s">회원 평균 ' + avg + '게임</div></div>' +
+    '</div>';
+  if (el.getAttribute('data-sig') === html) return;
+  el.setAttribute('data-sig', html);
+  el.innerHTML = html;
+}
+function updateQwideScrollHint(){
+  var q = $('#queue'), hint = $('#qwideScrollHint');
+  if (!q || !hint) return;
+  if (!document.body.classList.contains('qwide') || (window.innerWidth || 1280) <= 900){ hint.hidden = true; return; }
+  var qr = q.getBoundingClientRect();
+  var cards = q.querySelectorAll('.qcard');
+  var full = 0;
+  for (var i = 0; i < cards.length; i++){ if (cards[i].getBoundingClientRect().bottom <= qr.bottom + 1) full++; }
+  var rest = cards.length - full;
+  if (rest > 0){ hint.textContent = '▼ 나머지 ' + rest + '장은 스크롤'; hint.hidden = false; }
+  else { hint.textContent = ''; hint.hidden = true; }
+}
+function injectFromQueueToCourt(idx){
+  if (pauseOn()){ toast('☕ 휴식 중에는 투입하지 않아요 — [▶ 진행 재개] 뒤에 넣어 주세요.', {kind:'warn', ms:2800}); return; }
+  if (readyOn()){ toast('🏸 준비 완료 — [▶ 경기 시작하기]를 누르면 차례로 올라갑니다.', {kind:'warn', ms:2800}); return; }
+  if (!state.queue.length){ toast('대기열이 비어 있어요.', {kind:'warn'}); return; }
+  injectToCourt(state.queue[0].id, idx);
 }
 
 /* ===== v59 — 대기열 대타 3색 (⏰ 지각 주황 · 😴 휴식 보라 · 🏃 조퇴 파랑) =====
@@ -2629,6 +3104,32 @@ function subKindOf(q, side, i){
   var k = q.subKinds[side + i];
   return SUB_KIND_SET[k] ? k : '';
 }
+/* v79.6 — 대타 처리로 교체된 자리의 원래 대상자 기록 — q.subKinds 와 같은 자리 키('A0'|'A1'|'B0'|'B1') → { id, name }.
+   자동 운영 화면의 '⏰ 지각 · 😴 휴식 · 🏃 조퇴' 패널이 오늘 처리된 친구 이름을 유형별로 세는 데 씁니다.
+   (기존 저장값·현황에는 이 칸이 없으니 없으면 null → 0건으로 안전하게 보입니다) */
+function normSubFrom(sf){
+  if (!sf || typeof sf !== 'object') return null;
+  var out = null;
+  ['A0','A1','B0','B1'].forEach(function(k){
+    var v = sf[k];
+    if (v && typeof v === 'object' && typeof v.name === 'string' && v.name.trim()){
+      out = out || {};
+      out[k] = { id: (typeof v.id === 'string') ? v.id : '', name: String(v.name).trim().slice(0, 30) };
+    }
+  });
+  return out;
+}
+/* v79.6 — 종목 판정(남복·여복·혼복) — status.html v79.5 와 같은 규칙(4명 성별: 남4=남복 · 여4=여복 · 그 외 혼복) */
+var EVK_LABEL = { m:'남복', f:'여복', x:'혼복', n:'기타' };
+function evKindOfIds(a, b){
+  var ps = (a || []).concat(b || []);
+  var m = 0, f = 0, other = 0;
+  ps.forEach(function(id){ var p = P(id); var g = p && p.gender; if (g === 'M') m++; else if (g === 'F') f++; else other++; });
+  if (other || ps.length < 2) return 'n';
+  if (f === 0) return 'm';
+  if (m === 0) return 'f';
+  return 'x';
+}
 
 function renderQueue(){
   var wrap = $('#queue');
@@ -2644,6 +3145,7 @@ function renderQueue(){
       (queueWide
         ? '<br><button class="btn qemptyback" type="button" data-act="wideOff"><span aria-hidden="true">👥</span> 명단 보기로 돌아가기</button>'
         : '<br>대기 명단에서 4명을 골라 매칭하거나,<br>위의 <b>자동 매칭</b>을 눌러 주세요.') + '</div>';
+    try { updateQwideScrollHint(); } catch(e){}
     return;
   }
   wrap.innerHTML = state.queue.map(function(q, i){
@@ -2673,9 +3175,12 @@ function renderQueue(){
         (q.countGame ? '' : '<span class="qnc">게임수 제외</span>') + '</span>'
       : '';
     var tags = (!q.event && !q.countGame) ? '<span class="qtag nocount">게임수 제외</span>' : '';
-    return '<div class="qcard' + (i === 0 ? ' next' : '') + (q.event ? ' ev' : '') + '" data-qid="' + q.id + '">' +
+    var kk = evKindOfIds(q.teamA, q.teamB);   /* v79.6 — 종목(남복·여복·혼복) 색·칩 · '다음 입장' 배지는 자동 운영 화면에서만 보입니다 */
+    return '<div class="qcard k-' + kk + (i === 0 ? ' next' : '') + (q.event ? ' ev' : '') + '" data-qid="' + q.id + '">' +
+      '<span class="kchip">' + EVK_LABEL[kk] + '</span>' +
       '<span class="qord">' + (i+1) + '</span>' +
       '<span class="qmain">' +
+        (i === 0 ? '<span class="qnext">다음 입장</span>' : '') +
         '<span class="qnames">' + qrow(q.teamA, 'r1', 'A') +
           '<span class="vs">VS</span>' +
           qrow(q.teamB, 'r2', 'B') + '</span>' +
@@ -2689,9 +3194,10 @@ function renderQueue(){
     '</div>';
   }).join('');
   fitQueueNames();
+  try { updateQwideScrollHint(); } catch(e){}
   /* v59 — 버튼 줄·대타 칩으로 카드 폭이 바뀐 첫 프레임에 폭을 잘못 재면 이름이 잠깐 잘린 채 남을 수 있어
      한 프레임 뒤에 한 번 더 맞춘다(이미 맞으면 그대로) */
-  if (window.requestAnimationFrame) requestAnimationFrame(function(){ try { fitQueueNames(); } catch(e){} });
+  if (window.requestAnimationFrame) requestAnimationFrame(function(){ try { fitQueueNames(); } catch(e){} try { updateQwideScrollHint(); } catch(e){} });
 }
 
 function renderFeed(){
@@ -8649,9 +9155,11 @@ function openSubModal(pid){
          같은 자리에 다시 대타가 들어가면 최신 유형으로 갈아 끼운다 */
       var kind = (mode === 'leave') ? 'leave' : (mode === 'rest' ? 'rest' : 'late');
       q.subKinds = q.subKinds || {};
-      var a = q.teamA.indexOf(targetId); if (a >= 0){ q.teamA[a] = sub.id; q.subKinds['A' + a] = kind; }
-      var b = q.teamB.indexOf(targetId); if (b >= 0){ q.teamB[b] = sub.id; q.subKinds['B' + b] = kind; }
+      q.subFrom = q.subFrom || {};
+      var a = q.teamA.indexOf(targetId); if (a >= 0){ q.teamA[a] = sub.id; q.subKinds['A' + a] = kind; q.subFrom['A' + a] = { id: targetId, name: p.name }; }
+      var b = q.teamB.indexOf(targetId); if (b >= 0){ q.teamB[b] = sub.id; q.subKinds['B' + b] = kind; q.subFrom['B' + b] = { id: targetId, name: p.name }; }
       q.subKinds = normSubKinds(q.subKinds);
+      q.subFrom = normSubFrom(q.subFrom);
       sub.subCount = (parseInt(sub.subCount, 10) || 0) + 1;
       if (!subs[sub.id]){ subs[sub.id] = 1; names.push(sub.name); }
       cnt++;
@@ -10585,6 +11093,13 @@ function bindEvents(){
       openCourtMove(parseInt(mv.dataset.court, 10));
       return;
     }
+    /* v79.6 — 자동 운영 화면의 빈 코트 [대기열에서 투입 →] — 대기열 1번을 그 코트에 넣는다 */
+    var inj = e.target.closest('[data-act="inject"]');
+    if (inj){
+      if (wasCourtLong()) return;
+      injectFromQueueToCourt(parseInt(inj.dataset.court, 10));
+      return;
+    }
     var b = e.target.closest('[data-act="end"]');
     if (!b) return;
     if (wasCourtLong()) return;
@@ -10626,6 +11141,7 @@ function bindEvents(){
       }
     }
   });
+  $('#queue').addEventListener('scroll', updateQwideScrollHint, {passive:true});   /* v79.6 — '나머지 N장은 스크롤' 안내 */
 
   // 휴식/퇴장 서랍
   $('#drawer').addEventListener('click', function(e){
@@ -10730,6 +11246,8 @@ function bindEvents(){
     save(); readyPaint();
   });
   $('#btnQwide').addEventListener('click', function(){ setQueueWide(!queueWide); });
+  var tpanel = $('#todayPanel');
+  if (tpanel) tpanel.addEventListener('click', function(e){ if (e.target.closest('.tp-tile')) openStats(); });   /* v79.6 — 현황 타일 → 오늘의 통계 */
   $('#btnCheck').addEventListener('click', openCheckIn);
   $('#btnSubtitle').addEventListener('click', openMeetingName);
   $('#btnVoice').addEventListener('click', toggleVoice);
@@ -10755,7 +11273,7 @@ function bindEvents(){
   var rsT = null;
   window.addEventListener('resize', function(){
     clearTimeout(rsT);
-    rsT = setTimeout(function(){ renderCourts(); try { fitQueueNames(); } catch(e){} }, 120);
+    rsT = setTimeout(function(){ updateQwideScale(); renderCourts(); try { fitQueueNames(); } catch(e){} try { updateQwideScrollHint(); } catch(e){} }, 120);
   });
   $('#clock').textContent = fmtClock(new Date());
 }
@@ -10849,6 +11367,10 @@ function boot(){
   });
   // 10초마다 백그라운드 확인(화면이 보일 때만)
   setInterval(syncTick, 10000);
+  /* v79.6 — 자동 운영 화면 '예상 종료'는 시계가 흐르면 바뀌므로 30초마다 다시 계산 */
+  setInterval(function(){
+    if (!document.hidden && document.body.classList.contains('qwide')) renderTodayPanel();
+  }, 30000);
   setInterval(function(){
     if (!document.hidden && syncUrlNow()) publishLive(true);   // 1분에 한 번씩 "보드 살아 있음"을 알립니다
   }, 60000);
@@ -10882,6 +11404,7 @@ try {
                  d2StepCost: brkD2StepCost,
                  steps: function(){ return BRK_SET.steps; }, mixM: brkMixM,
                  subRows: subCandidateRows, subPool: subPool, normIntensity: normIntensity,
+                 estEnd: estimateEndAt, subToday: subTodayList, qwideScale: function(){ return qwideScale; },
                  rosterGender: function(){ var o = { M:0, F:0 }; BRK_ROSTER.forEach(function(r){ o[r[1] === 'F' ? 'F' : 'M']++; }); return o; } };
 } catch(e){}
 
