@@ -1719,6 +1719,46 @@ table.brk td.bc.x{background:var(--purpleL)}
     body.qwide .sp-head h3 .w.k-leave{color:#93c5fd}
 }
 
+/* ===== v79.12 — 종료 확인 창 크게 (.confirm-big · askConfirm big:true) =====
+   태블릿에서 `종료` → 확인 창의 [취소] / [경기 종료] 를 아주 크게 눌러 바로 끝낼 수 있게.
+   · confirmEndCourt 만 big: true 로 열고, 다른 확인 창은 기존 크기 그대로다. */
+.modal.confirm-big{max-width:min(680px, 92vw); border-radius:20px}
+.modal.confirm-big .mhead{padding:20px 24px 15px}
+.modal.confirm-big .mhead h2{font-size:32px; font-weight:900; letter-spacing:-1px; line-height:1.25; padding-right:54px}
+.modal.confirm-big .mx{width:42px; height:42px; border-radius:12px; font-size:19px; right:14px; top:14px}
+.modal.confirm-big .mbody{padding:18px 24px 16px; font-size:22px}
+.modal.confirm-big .mfoot{display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:14px 24px calc(20px + env(safe-area-inset-bottom)); justify-content:stretch; flex-wrap:nowrap}
+.modal.confirm-big .mfoot .btn{width:100%; justify-content:center; min-height:92px; padding:0 16px; border-radius:16px; font-size:34px; font-weight:900; letter-spacing:-.8px}
+.modal.confirm-big .mfoot .btn.ghost{background:var(--panel2); border:2px solid var(--line); color:var(--ink)}
+.modal.confirm-big .mfoot .btn.ghost:hover{border-color:var(--ink3)}
+.modal.confirm-big .mfoot .btn.danger{border-width:2px}
+.endcf{display:flex; flex-direction:column; gap:14px}
+.endcf-teams{display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap; background:var(--panel2); border:1px solid var(--line); border-radius:14px; padding:18px 12px}
+.endcf-team{font-size:25px; font-weight:800; color:var(--ink); white-space:nowrap; letter-spacing:-.5px}
+.endcf-vs{font-size:19px; font-weight:900; color:var(--ink3)}
+.endcf-meta{display:flex; justify-content:center; gap:8px 14px; flex-wrap:wrap; font-size:22px; font-weight:700; color:var(--ink2); line-height:1.45}
+.endcf-meta b{color:var(--ink)}
+.modal.confirm-big .endcf-note{font-size:22px; line-height:1.55; margin:0; text-align:center}
+@media (prefers-color-scheme: dark){
+  /* 다크 — 밝은 빨강 위 흰 글씨 대신 진한 글씨로 대비 확보(종료 버튼 · 화면 강조색과 같은 방식) */
+  .modal.confirm-big .mfoot .btn.danger{color:#0b1622}
+}
+@media (max-width:600px){
+  .modal.confirm-big{border-radius:16px}
+  .modal.confirm-big .mhead{padding:15px 16px 11px}
+  .modal.confirm-big .mhead h2{font-size:21px; padding-right:44px}
+  .modal.confirm-big .mx{width:36px; height:36px; border-radius:10px; font-size:16px; right:11px; top:11px}
+  .modal.confirm-big .mbody{padding:13px 16px 12px; font-size:16px}
+  .modal.confirm-big .mfoot{gap:10px; padding:10px 16px calc(14px + env(safe-area-inset-bottom))}
+  .modal.confirm-big .mfoot .btn{min-height:64px; padding:0 8px; border-radius:13px; font-size:20px; letter-spacing:-.3px}
+  .endcf{gap:10px}
+  .endcf-teams{gap:8px; padding:12px 8px}
+  .endcf-team{font-size:17px}
+  .endcf-vs{font-size:13px}
+  .endcf-meta{font-size:15px}
+  .modal.confirm-big .endcf-note{font-size:15px}
+}
+
 </style>
 </head>
 <body>
@@ -2574,7 +2614,7 @@ function openModal(opt){
   var mask = document.createElement('div');
   mask.className = 'mask';
   var box = document.createElement('div');
-  box.className = 'modal' + (opt.wide ? ' wide' : '');
+  box.className = 'modal' + (opt.wide ? ' wide' : '') + (opt.big ? ' confirm-big' : '');
   box.innerHTML =
     '<div class="mhead"><h2>' + esc(opt.title) + '</h2>' +
     (opt.sub ? '<p>' + opt.sub + '</p>' : '') +
@@ -2615,6 +2655,7 @@ function askConfirm(opt){
     var m = openModal({
       title: opt.title,
       body: opt.bodyHtml ? opt.bodyHtml : '<p class="note">' + opt.body + '</p>',
+      big: !!opt.big,   /* v79.12 — 종료 확인 창처럼 큰 글씨·큰 버튼(.confirm-big)으로 열 때 */
       actions: [
         { label: opt.cancel || '취소', kind:'ghost', onClick: function(c){ if(!done){done=true;resolve(false);} c(); } },
         { label: opt.ok || '확인', kind: opt.danger ? 'danger' : 'primary', onClick: function(c){ if(!done){done=true;resolve(true);} c(); } }
@@ -3966,21 +4007,23 @@ function confirmEndCourt(idx){
   var elapsedSec = Math.max(0, Math.floor((now() - (m.startedAt || now())) / 1000));
   var tooShort = elapsedSec < MIN_GAME_SEC;
   var rsvNext = courtReservationAt(idx);
+  /* v79.12 — 종료 확인 창은 태블릿에서 아주 누르기 편하게 큰 글씨·큰 버튼(.confirm-big)으로 연다.
+     다른 확인 창(askConfirm 기본)은 그대로 작게 유지되고, 이 확인 창만 big: true 다. */
   var html =
-    '<div style="display:flex;flex-direction:column;gap:10px">' +
-      '<div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);padding:13px 10px">' +
-        '<div style="font-size:16px;font-weight:800;color:var(--ink)">' + nm(m.teamA) + '</div>' +
-        '<div style="font-size:11px;font-weight:900;color:var(--ink3)">VS</div>' +
-        '<div style="font-size:16px;font-weight:800;color:var(--ink)">' + nm(m.teamB) + '</div>' +
+    '<div class="endcf">' +
+      '<div class="endcf-teams">' +
+        '<div class="endcf-team">' + nm(m.teamA) + '</div>' +
+        '<div class="endcf-vs">VS</div>' +
+        '<div class="endcf-team">' + nm(m.teamB) + '</div>' +
       '</div>' +
-      '<div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--ink2)">' +
-        '<span style="word-break:keep-all;text-align:center">⏱ 경과 <b style="color:var(--ink)">' + fmtElapsed(elapsedSec * 1000) + '</b>' +
+      '<div class="endcf-meta">' +
+        '<span style="word-break:keep-all;text-align:center">⏱ 경과 <b>' + fmtElapsed(elapsedSec * 1000) + '</b>' +
           (m.countGame === false ? ' · 게임 수 제외'
             : (tooShort ? '<br>5분 미만이라 게임 수에 포함되지 않아요' : ' · 게임 수 +1')) + '</span>' +
         (m.event ? '<span>⚡ 이벤트 경기</span>' : '') +
         (rsvNext ? '<span>⚡ 이벤트 예약 있음</span>' : '') +
       '</div>' +
-      '<p class="note" style="margin:0;text-align:center">' +
+      '<p class="note endcf-note">' +
         (rsvNext && !pauseOn() && !readyOn()
           ? '종료하면 <b>예약된 이벤트 경기</b>(' + esc(courtResName(rsvNext)) + ')가 <b>' + (idx+1) + '번 코트로 바로 입장</b>합니다. 일반 대기열은 그대로예요.'
           : (state.feedMode === 'auto' && state.queue.length
@@ -3993,7 +4036,7 @@ function confirmEndCourt(idx){
   askConfirm({
     title: (idx+1) + '번 코트 경기를 종료할까요?',
     bodyHtml: html,
-    ok: '경기 종료', cancel: '취소', danger: true
+    ok: '경기 종료', cancel: '취소', danger: true, big: true
   }).then(function(yes){ if (yes) endCourt(idx); });
 }
 
