@@ -1594,6 +1594,20 @@ table.brk td.bc.x{background:var(--purpleL)}
     font-variant-numeric:tabular-nums; white-space:nowrap}
   body.qwide .tp-v small{font-size:calc(var(--qu,1px) * 20); font-weight:900; margin-left:calc(var(--qu,1px) * 3); letter-spacing:-.3px}
   body.qwide .tp-s{font-size:calc(var(--qu,1px) * 13); font-weight:800; color:var(--ink3); letter-spacing:-.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  /* v79.8 — 한게임점수 토글 타일(누르면 25점 ↔ 21점 · 경기당 15분 ↔ 12분) */
+  body.qwide .tp-tile.tp-point{font:inherit; color:inherit; text-align:left; -webkit-appearance:none; appearance:none; margin:0;
+    border-color:var(--blue); background:var(--blueL); cursor:pointer;
+    transition:border-color .12s ease, box-shadow .12s ease, transform .08s ease}
+  body.qwide .tp-tile.tp-point:hover{border-color:var(--navy); box-shadow:0 calc(var(--qu,1px) * 3) calc(var(--qu,1px) * 10) rgba(30,58,138,.18)}
+  body.qwide .tp-tile.tp-point:active{transform:translateY(calc(var(--qu,1px) * 1))}
+  body.qwide .tp-tile.tp-point:focus-visible{outline:calc(var(--qu,1px) * 3) solid var(--blue); outline-offset:calc(var(--qu,1px) * 2)}
+  body.qwide .tp-point .tp-l{display:flex; align-items:center; gap:calc(var(--qu,1px) * 5); overflow:visible; text-overflow:clip}
+  body.qwide .tp-tg{margin-left:auto; display:inline-flex; align-items:center; gap:calc(var(--qu,1px) * 3); flex:0 0 auto;
+    height:calc(var(--qu,1px) * 22); padding:0 calc(var(--qu,1px) * 8); border-radius:999px;
+    border:1.5px solid var(--blue); background:var(--panel); color:var(--ink3);
+    font-size:calc(var(--qu,1px) * 12.5); font-weight:900; letter-spacing:-.2px; line-height:1; white-space:nowrap}
+  body.qwide .tp-tg b{font-weight:900; color:var(--line)}
+  body.qwide .tp-tg .on{color:var(--blue)}
 
   /* ── 오른쪽: 매칭 대기열 1열 (실시간 현황 v79.5 카드 디자인 · tablet 크기) ── */
   body.qwide aside.panel.queue{grid-column:4; grid-row:2; position:relative; display:flex; flex-direction:column; min-height:0; min-width:0;
@@ -2092,6 +2106,7 @@ function sampleState(){
     lastMode: 'level',
     meeting: '',
     settings: { voice: true, autoFill: false },
+    gamePoint: 25,   /* v79.8 — 한게임점수 25점(경기당 15분) / 21점(경기당 12분) */
     history: [],
     sheetId: '',
     ui: { sort:'games', gender:'all', level:'all', intensity:'all', drawerOpen:false }
@@ -2198,7 +2213,8 @@ function liveSnapshot(){
     return { id:e.id, players:(e.players||[]).slice(), countGame:e.countGame !== false, afterSet:parseInt(e.afterSet,10) || 0 };
   });
   return { v:1, at:localUpdatedAt || now(), pushedAt:now(), club:CLUB_NAME, meeting:state.meeting || '', courtCount:courts.length,
-           courts:courts, courtReserved:reserved, queue:queue, players:players, rw:rewardForSync(), preEvents:preEvents };   /* v67 — 1년 누적 보상 원장도 함께 */
+           courts:courts, courtReserved:reserved, queue:queue, players:players, rw:rewardForSync(), preEvents:preEvents,
+           gamePoint: state.gamePoint === 21 ? 21 : 25 };   /* v67 — 1년 누적 보상 원장도 함께 · v79.8 한게임점수 */
 }
 /* 이 기기 보드가 비어 있는지 — 빈 보드로 서버를 덮어쓰지 않을 때 씁니다 */
 function isEmptyBoard(){
@@ -2285,6 +2301,8 @@ function applyServerState(data, opt){
   var validIds = {};
   players.forEach(function(pp){ validIds[pp.id] = 1; });
   if (Array.isArray(data.preEvents)) state.preEvents = normPreEvents(data.preEvents, validIds);
+  /* v79.8 — 한게임점수(25·21)도 다른 기기에서 이어받는다(옛 현황에 없으면 이 기기 값을 유지) */
+  if (data.gamePoint === 25 || data.gamePoint === 21) state.gamePoint = data.gamePoint;
   state.meeting = (typeof data.meeting === 'string') ? data.meeting : (state.meeting || '');
   state = normalize(state);
   applyRewardsFromServer(data.rw);   /* v67 — 다른 기기의 1년 누적 보상 원장도 함께 이어받는다 */
@@ -2463,6 +2481,7 @@ function normalize(s){
   s.settings = s.settings || {};
   if (typeof s.settings.voice !== 'boolean') s.settings.voice = true;
   if (typeof s.settings.autoFill !== 'boolean') s.settings.autoFill = false;
+  s.gamePoint = (parseInt(s.gamePoint, 10) === 21) ? 21 : 25;   /* v79.8 — 한게임점수 25점(기본) · 21점, 옛 저장본에 없으면 25 */
   if (!Array.isArray(s.history)) s.history = [];
   s.rewards = normRewards(s.rewards || loadRewardMirror());   /* v67 — 2급수↓ 보상 1년 누적 원장 */
   s.ui = s.ui || {};
@@ -3043,18 +3062,36 @@ function openSubFromPanel(kind, chipPid){
   }
   openSubModal(tid, preset || undefined);
 }
-/* 예상 종료 = 지금 + ceil(남은 경기 ÷ 코트 수) × 15분 — 순수 계산(테스트용 window.BRK.estEnd 에도 노출) */
-function estimateEndAt(queueLen, courtCount, nowMs){
+/* v79.8 — 종료경기 수: state.history 에서 5분 미만 취소건(short === true)과 게임수 제외(counted === false)를 뺀 실제 완료 경기 */
+function completedGames(){
+  var hs = state.history || [], n = 0;
+  for (var i = 0; i < hs.length; i++){
+    var h = hs[i];
+    if (h && h.short !== true && h.counted !== false) n++;
+  }
+  return n;
+}
+/* 예상 종료 = 지금 + ceil(남은 경기 ÷ 코트 수) × 경기당 분(25점 15분 · 21점 12분)
+   — 순수 계산(테스트용 window.BRK.estEnd 에도 노출). perMin 생략 시 지금 한게임점수 기준(25점 15분 · 21점 12분) */
+function estimateEndAt(queueLen, courtCount, nowMs, perMin){
   var qn = Math.max(0, parseInt(queueLen, 10) || 0);
   var cn = Math.max(1, parseInt(courtCount, 10) || 1);
+  var pm = parseInt(perMin, 10);
+  if (!(pm > 0)) pm = (state && state.gamePoint === 21) ? 12 : 15;
   var blocks = Math.ceil(qn / cn);
-  var minutes = blocks * 15;
+  var minutes = blocks * pm;
   var base = (typeof nowMs === 'number') ? nowMs : now();
   var d = new Date(base + minutes * 60000);
   var hh = (d.getHours() < 10 ? '0' : '') + d.getHours();
   var mm = (d.getMinutes() < 10 ? '0' : '') + d.getMinutes();
-  return { queueLen: qn, courtCount: cn, blocks: blocks, minutes: minutes, ms: base + minutes * 60000,
-           hhmm: hh + ':' + mm, formula: '남은 ' + qn + '경기 ÷ ' + cn + '면 × 15분' };
+  return { queueLen: qn, courtCount: cn, blocks: blocks, perMin: pm, minutes: minutes, ms: base + minutes * 60000,
+           hhmm: hh + ':' + mm, formula: '남은 ' + qn + '경기 ÷ ' + cn + '면 × ' + pm + '분' };
+}
+/* v79.8 — 한게임점수 25점(15분) ↔ 21점(12분) 전환. 오늘의 통계 모달은 열지 않는다 */
+function toggleGamePoint(){
+  state.gamePoint = (state.gamePoint === 21) ? 25 : 21;
+  save();
+  renderTodayPanel();
 }
 function renderTodayPanel(){
   var el = $('#todayPanel'); if (!el) return;
@@ -3063,34 +3100,46 @@ function renderTodayPanel(){
   ps.forEach(function(p){ if (p.gender === 'F') wom++; else men++; });
   var total = ps.length;
   var womPct = total ? Math.round(wom / total * 100) : 0;
-  var playing = courtMatches().reduce(function(s, m){ return s + m.teamA.length + m.teamB.length; }, 0);
-  var activeCourts = courtMatches().length;
-  var empties = [];
-  for (var i = 0; i < (state.courtCount || 0); i++) if (!state.courts[i]) empties.push(i + 1);
-  var emptyTxt = empties.length
-    ? '코트 ' + (empties.length > 3 ? empties.slice(0, 2).join('·') + ' 외 ' + (empties.length - 2) + '면' : empties.join('·')) + ' 비어 있음'
-    : '빈 코트 없음';
+  var done = completedGames();
   var qn = state.queue.length;
-  var est = estimateEndAt(qn, state.courtCount, now());
-  var totalGames = ps.reduce(function(s, p){ return s + (p.games || 0); }, 0);
-  var avg = ps.length ? (totalGames / ps.length).toFixed(1) : '0.0';
+  var cc = state.courtCount || 0;
+  var activeCourts = courtMatches().length;
+  var emptyK = 0;
+  for (var i = 0; i < cc; i++) if (!state.courts[i]) emptyK++;
+  var courtTxt = '코트 ' + cc + '면 · 진행 중 ' + activeCourts + '면' + (emptyK ? ' · 빈 ' + emptyK + '면' : '');
+  var gp = state.gamePoint === 21 ? 21 : 25;
+  var perMin = gp === 21 ? 12 : 15;
+  var other = gp === 21 ? 25 : 21;
+  var otherMin = gp === 21 ? 15 : 12;
+  var est = estimateEndAt(qn, cc, now(), perMin);
+  var gpAria = '한게임점수 ' + gp + '점 · 경기당 ' + perMin + '분 — 누르면 ' + other + '점 · 경기당 ' + otherMin + '분으로 전환';
   var html = '<div class="tp-head"><h3>📊 오늘 현황</h3><span class="tp-hint">지금 보드 기준 · 자세히는 설정 [⋯] → 📊 오늘의 통계</span></div>' +
     '<div class="tp-tiles">' +
-      '<div class="tp-tile" title="오늘의 통계 열기"><div class="tp-l">참가 회원</div><div class="tp-v">' + total + '<small>명</small></div>' +
+      '<div class="tp-tile" title="오늘의 통계 열기"><div class="tp-l">참여인원</div><div class="tp-v">' + total + '<small>명</small></div>' +
         '<div class="tp-s">남 ' + men + ' · 여 ' + wom + ' (여 ' + womPct + '%)</div></div>' +
-      '<div class="tp-tile" title="오늘의 통계 열기"><div class="tp-l">코트에서 경기 중</div><div class="tp-v">' + playing + '<small>명</small></div>' +
-        '<div class="tp-s">' + activeCourts + '면 · ' + emptyTxt + '</div></div>' +
-      '<div class="tp-tile" title="오늘의 통계 열기"><div class="tp-l">대기열 경기</div><div class="tp-v">' + qn + '<small>경기</small></div>' +
-        '<div class="tp-s">1번부터 차례로 입장</div></div>' +
-      '<div class="tp-tile tp-end" title="지금 + ceil(남은 경기 ÷ 코트 수) × 15분"><div class="tp-l">예상 종료</div>' +
+      '<div class="tp-tile" title="오늘의 통계 열기"><div class="tp-l">종료경기</div><div class="tp-v">' + done + '<small>경기</small></div>' +
+        '<div class="tp-s">5분 미만·제외 뺌</div></div>' +
+      '<div class="tp-tile" title="오늘의 통계 열기"><div class="tp-l">남은경기</div><div class="tp-v">' + qn + '<small>경기</small></div>' +
+        '<div class="tp-s">' + esc(courtTxt) + '</div></div>' +
+      '<button type="button" class="tp-tile tp-point" id="tpGamePoint" data-point="' + gp + '" aria-label="' + esc(gpAria) + '" title="' + esc(gpAria) + '">' +
+        '<div class="tp-l"><span>한게임점수</span>' +
+          '<span class="tp-tg" aria-hidden="true"><span' + (gp === 25 ? ' class="on"' : '') + '>25</span><b>|</b><span' + (gp === 21 ? ' class="on"' : '') + '>21</span></span></div>' +
+        '<div class="tp-v">' + gp + '<small>점</small></div>' +
+        '<div class="tp-s">경기당 ' + perMin + '분 · 누르면 전환</div></button>' +
+      '<div class="tp-tile tp-end" title="지금 + ceil(남은 경기 ÷ 코트 수) × ' + perMin + '분"><div class="tp-l">예상종료</div>' +
         '<div class="tp-v">' + (qn ? esc(est.hhmm) : '지금') + '</div>' +
         '<div class="tp-s">' + (qn ? esc(est.formula) : '대기열이 비어 있어요') + '</div></div>' +
-      '<div class="tp-tile" title="오늘의 통계 열기"><div class="tp-l">누적 게임 수</div><div class="tp-v">' + totalGames + '<small>게임</small></div>' +
-        '<div class="tp-s">회원 평균 ' + avg + '게임</div></div>' +
     '</div>';
   if (el.getAttribute('data-sig') === html) return;
   el.setAttribute('data-sig', html);
+  /* v79.8 — 한게임점수 버튼을 키보드로 누른 뒤에도 포커스가 이어지게(다시 그려도 포커스 유지) */
+  var keepFocus = false;
+  try { keepFocus = !!(document.activeElement && document.activeElement.id === 'tpGamePoint'); } catch(e){}
   el.innerHTML = html;
+  if (keepFocus){
+    try { var nb = $('#tpGamePoint', el); if (nb) nb.focus({ preventScroll:true }); }
+    catch(e){ try { $('#tpGamePoint', el).focus(); } catch(e2){} }
+  }
 }
 function updateQwideScrollHint(){
   var q = $('#queue'), hint = $('#qwideScrollHint');
@@ -10909,10 +10958,10 @@ function openMoreMenu(){
           if (!yes) return;
           pushUndo();
           var keep = { sheetId: state.sheetId, meeting: state.meeting,
-                       courtCount: state.courtCount, settings: state.settings };
+                       courtCount: state.courtCount, settings: state.settings, gamePoint: state.gamePoint };
           state = normalize(sampleState());
           state.sheetId = keep.sheetId; state.meeting = keep.meeting;
-          state.courtCount = keep.courtCount; state.settings = keep.settings;
+          state.courtCount = keep.courtCount; state.settings = keep.settings; state.gamePoint = keep.gamePoint;
           state = normalize(state);
           save(); render(); syncControls();
         });
@@ -11278,7 +11327,12 @@ function bindEvents(){
   });
   $('#btnQwide').addEventListener('click', function(){ setQueueWide(!queueWide); });
   var tpanel = $('#todayPanel');
-  if (tpanel) tpanel.addEventListener('click', function(e){ if (e.target.closest('.tp-tile')) openStats(); });   /* v79.6 — 현황 타일 → 오늘의 통계 */
+  if (tpanel) tpanel.addEventListener('click', function(e){
+    /* v79.8 — 한게임점수 타일은 오늘의 통계가 아니라 25점 ↔ 21점(15분 ↔ 12분) 전환 */
+    var tg = e.target.closest('.tp-point');
+    if (tg && tpanel.contains(tg)){ toggleGamePoint(); return; }
+    if (e.target.closest('.tp-tile')) openStats();   /* v79.6 — 현황 타일 → 오늘의 통계 */
+  });
   /* v79.7 — ⏰ 지각 · 😴 휴식 · 🏃 조퇴 패널 카드·이름 칩 → 대타 처리 창(유형 미리 선택, 칩은 그 선수까지) */
   var spanel = $('#subPanel');
   if (spanel){
@@ -11381,7 +11435,8 @@ function emptyState(){
     schema: SCHEMA, courtCount: 6, courts: new Array(6).fill(null), courtReserved: new Array(6).fill(null), queue: [], players: [],
     preEvents: [],   /* v79 — 사전 이벤트 등록 */
     feedMode: 'auto', lastMode: 'level', meeting: '',
-    settings: { voice: true, autoFill: false }, history: [], sheetId: '',
+    settings: { voice: true, autoFill: false }, gamePoint: 25,   /* v79.8 — 한게임점수 25점(기본) / 21점 */
+    history: [], sheetId: '',
     ui: { sort:'games', gender:'all', level:'all', intensity:'all', drawerOpen:false }
   };
 }
@@ -11454,6 +11509,7 @@ try {
                  steps: function(){ return BRK_SET.steps; }, mixM: brkMixM,
                  subRows: subCandidateRows, subPool: subPool, normIntensity: normIntensity,
                  estEnd: estimateEndAt, subToday: subTodayList, qwideScale: function(){ return qwideScale; },
+                 doneGames: completedGames, gamePoint: function(){ return state ? state.gamePoint : 25; },
                  rosterGender: function(){ var o = { M:0, F:0 }; BRK_ROSTER.forEach(function(r){ o[r[1] === 'F' ? 'F' : 'M']++; }); return o; } };
 } catch(e){}
 
