@@ -299,6 +299,8 @@ h1,h2,h3,p{margin:0}
 .subq .sqwhy{flex:1 0 100%; text-align:right; font-size:13px; font-weight:900; letter-spacing:-.3px;
   color:#92400e; line-height:1.35; white-space:normal; word-break:keep-all}
 .subq.on .sqwhy{color:#92400e}
+/* v79.13 — 같은 성별 후보가 없어 다른 성별로 배정된 경기 경고 줄 */
+.subq .sqwhy.warn{color:var(--red); font-weight:900}
 /* 🔥 불끈 대타 후보 전체 명단은 v50에서 뺐다 — 필요하면 .biglist 선택 목록처럼 다시 넣을 수 있게 스타일만 남겨 둔다 */
 .subcand{margin:0 0 12px; padding:9px 11px 10px; border-radius:12px; background:var(--panel2); border:1.5px solid var(--line)}
 .subcand .subch{display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; margin-bottom:7px;
@@ -1668,8 +1670,19 @@ table.brk td.bc.x{background:var(--purpleL)}
   body.qwide .qnames .sep{display:none}
   body.qwide .qnames .vs{grid-column:2; grid-row:1 / span 2; align-self:center; justify-self:center; position:relative; z-index:1;
     display:inline-flex; align-items:center; justify-content:center; font-size:.80em; font-weight:900; letter-spacing:0; line-height:1;
-    color:#fff; background:var(--kc, var(--green)); border-radius:999px; padding:.30em .52em .26em; margin:0 .4em; white-space:nowrap;
+    color:#fff; background:var(--kc, var(--green)); border-radius:999px; padding:.30em .52em .26em; margin:0 .7em; white-space:nowrap;
     text-shadow:0 1px 0 rgba(0,0,0,.14); box-shadow:0 1px 3px rgba(15,23,42,.20), 0 0 0 2px rgba(255,255,255,.55) inset}
+  /* ===== v79.13 — 대타 칩(.nm.sub: ⏰ 지각 주황 · 😴 휴식 보라 · 🏃 조퇴 파랑) 글자끼리 정렬 =====
+     일반 이름은 패딩이 0이라 글자 상자 끝 = 칸 경계(가운데 VS 칸)에 닿는다. 대타 칩은 좌우 패딩 .34em 이
+     박스 안쪽에 있어 박스 테두리만 칸 경계에 닿고 글자는 .34em(1920 40px 기준 13.6px) 안쪽으로 밀렸다(사용자 사진: '심명진' 이 '박용준' 보다 오른쪽으로 밀림).
+     → 칩 박스만 좌우 패딩(.34em)만큼 VS 쪽으로 당겨(음수 마진) 칩 안 글자 바깥쪽 세로 기준선이 일반 이름 글자 끝과 같은 x 에 오게 한다.
+     · 팀A(왼칸 1열 = .r1) 는 오른쪽 기준선 → margin-right:-.34em · 팀B(오른칸 3열 = .r2) 는 왼쪽 기준선 → margin-left:-.34em
+     · 박스는 가운데 VS 칸 여백(.vs margin .7em) 안으로 .34em 들어오고 VS 캡슐과는 .7em×.8(글씨 0.8em) − .34em … 실측 1920 약 8.8px · 1280 약 5.7px 띄워진다.
+     · 세로: 일반 이름(줄 높이 1.22)의 글자 잉크 중심에 맞춰 위 패딩을 .08em · 아래를 .09em 로(위아래 합 .17em 은 그대로) — 한글 잉크가 위로 붙어 있어 위를 줄여 내림. */
+  body.qwide .qnames .nm.r1.sub{margin-right:-.34em}
+  body.qwide .qnames .nm.r2.sub{margin-left:-.34em}
+  /* 위 .08em − 1px · 아래 .09em + 1px (합 .17em 그대로) — 실측: 1920 글자 중심 −0.64px · 1280 +0.63px (같은 이름 일반 vs 칩) */
+  body.qwide .qnames .nm.sub{padding-top:calc(.08em - 1px); padding-bottom:calc(.09em + 1px)}
   body.qwide .qcard .qsub{min-height:0; margin-top:calc(var(--qu,1px) * 2); justify-content:center}
   body.qwide .qtag{font-size:calc(var(--qu,1px) * 13); padding:calc(var(--qu,1px) * 1) calc(var(--qu,1px) * 7); border-radius:999px}
   body.qwide .qcard .qevc{gap:calc(var(--qu,1px) * 3)}
@@ -8853,6 +8866,32 @@ function queueGamesOf(pid){
 function onCourtNow(pid){
   return state.courts.some(function(m){ return m && m.teamA.concat(m.teamB).indexOf(pid) >= 0; });
 }
+/* =====================================================================
+   v79.13 — 🔄 대타 자동 배정: ① 성별 맞춤 → ② 실력치 균형 우선 + 대타 칩 정렬
+   ---------------------------------------------------------------------
+   · 사용자(2026-12-25, 대기열 사진 4번 카드 조민성/김형진 VS 박용준/심명진):
+     "심명진 박스 친 게 센타가 안맞자나" · "대타가 들어갈 때 남복·여복·혼복 대타에 따라 …
+     대타를 맞춰서 넣는 거 다시 검토해줘" · "1번 성별 맞춘다. 2번 성별을 맞추면서 실력치를
+     맞춘다 이게 더 중요한 거 같아. 실력치를 안맞추면 게임이 엉망이댐."
+   · 원인: 대타 정렬이 연속 출전 → 오늘 대타 → 보상 → 필요량 → 게임 수 → 중복 → 그제서야
+     성별·급수 균형이라, 남복(김학영 M) 자리에 여자(심명진 F)가 들어가 혼복 vs 남복이 되었다.
+   · 변경(subCandidateRows · subFitInfo · subWhyLabel):
+     ① 성별 맞춤 — fit.same(빼려는 자리와 같은 성별) → fit.gender(두 팀 결: 남복·여복·혼복)
+     ② 실력치 균형 — 두 팀 급수 합 차이 |lv(A) − lv(B)| 최소
+     ③ 연속 출전 회피 → ④ 오늘 대타 적은 순 → ⑤ 2급수↓ 보상 대상(그 안에서만 힐링 미선택 먼저)
+     → ⑥ 보상 필요량 → ⑦ 총 게임 수 → ⑧ 파트너·상대 중복 최소 → ⑨ 다음 경기 거리 → 랜덤.
+     · 정규 경기(남복·여복·혼복)에서는 fit.same 과 fit.gender 가 같은 방향으로 움직인다.
+     · 원래 경기가 이미 비정규(예: 남복 vs 혼복)면 fit.same 을 먼저 본다(과거에 잘못 들어간 성별을
+       더 번지지 않게 — 빼려는 자리와 같은 성별을 넣어 팀 구성을 그대로 둔다).
+   · 같은 성별 후보가 없어 다른 성별로 배정되거나(fit.same !== 0) 두 팀 구성이 고를지 않으면
+     (fit.gender !== 0) 대타 창 경기 칸에 빨간 경고 `⚠️ 다른 성별 배정 (같은 성별 후보 없음)` 을 띄웁니다.
+     정상 배정에는 `🚻 같은 성별 · ⚖️ 실력차 N급 · …` 이유 줄.
+   · 대타 칩(.nm.sub) 정렬 — 칩 좌우 패딩(.34em)만큼 박스만 VS 쪽으로 당겨(음수 마진) 칩 안 글자
+     바깥쪽 기준선을 일반 이름 글자 끝과 같은 x에 맞추고 VS 여백을 .4em → .7em, 세로 패딩을 calc(.08em − 1px)/calc(.09em + 1px) 로.
+     status.html (page-version v36) 도 같은 규칙.
+   · [🎲 다시 뽑기](redraw(true)) 는 이 rows 순서 그대로 다음 순위 후보를 돈다 — 같은 성별·최소 실력차
+     후보부터 순환한다.
+   ===================================================================== */
 /* 대기열에 경기가 남아 있는 선수 = 지각·휴식·조퇴 처리 대상 */
 function subTargets(){
   var seen = {}, out = [];
@@ -8869,7 +8908,9 @@ function subTargets(){
    v71 — '불끈 신청자 우선' 조건을 없앴다(대타 우선권은 내려 뛴 친구 위주로만)
    v73 — 2급수↓ 보상을 받을 차례인(내려 뛴 기록 > 0) 친구 중에서는 힐링을 고르지 않은
          친구(미선택 · 불끈)를 힐링을 고른 친구보다 먼저. 안 내려 뛴 일반 선수끼리는 각오 차별 없음
-   v74 — 오늘 대타 적은 순(subCount)을 보상 대상보다 앞으로 — subCandidateRows와 같은 순서 */
+   v74 — 오늘 대타 적은 순(subCount)을 보상 대상보다 앞으로 — subCandidateRows와 같은 순서
+   v79.13 — ① 성별 맞춤 ② 실력치 균형은 경기마다 달라 subCandidateRows 에서 먼저 보고,
+            이 명단(경기 맥락 없는 후보 전체 목록)은 그 뒤의 순서(오늘 대타 적은 순 → 보상 대상 → 힐링 미선택 → 보상 필요량 → 게임 적은 순)를 그대로 따른다. */
 function subPool(){
   var totals = rewardTotals();
   return state.players.filter(function(p){
@@ -8919,7 +8960,7 @@ function subPoolHTML(){
   var pool = subPool();
   var totals = rewardTotals();
   var html = '<div class="subcand"><div class="subch">🎁 대타 후보 <b>' + pool.length + '</b>명 ' +
-    '<small>오늘 대타 적은 순 → 1년 누적 2급수↓ 보상(힐링 미선택 먼저) → 게임 적은 순</small></div><div class="subcb">';
+    '<small>경기별 성별·실력차 맞춤 다음 — 오늘 대타 적은 순 → 1년 누적 2급수↓ 보상(힐링 미선택 먼저) → 게임 적은 순</small></div><div class="subcb">';
   if (!pool.length){
     html += '<span class="scempty">출석한 대타 후보가 없어요 — 출석한 친구가 있어야 대타가 들어갑니다.</span>';
   } else {
@@ -8955,14 +8996,24 @@ function subRewardTally(){
   if (list.length > 5) html += '<span class="tchip">외 ' + (list.length - 5) + '명</span>';
   return html + '</div>';
 }
-/* 배정된 대타가 왜 뽑혔는지 한 줄 설명(v63 · v67 누적 · v73 힐링 여부) */
+/* 배정된 대타가 왜 뽑혔는지 한 줄 설명(v63 · v67 누적 · v73 힐링 여부 · v79.13 성별·실력치)
+   v79.13 — 맨 앞에 '같은 성별 · 실력차 N급'(두 팀 급수 합 차이)을 붙여 왜 이 후보가 뽑혔는지 한눈에 보이게 */
 function subWhyLabel(row){
   if (!row) return '';
+  var head = (row.same === 0 ? '🚻 같은 성별' : '⚠️ 다른 성별') + ' · ⚖️ 실력차 ' + (parseInt(row.bal, 10) || 0) + '급';
   if (row.d2 > 0){
-    if (row.need > 0) return '🎁 2급수↓ 누적 ' + row.d2 + '회 · ' + (row.heal ? '보상 대기(힐링 선택)' : '보상 최우선');
-    return '🎁 2급수↓ 누적 ' + row.d2 + '회 · 보상 완료';
+    if (row.need > 0) return head + ' · 🎁 2급수↓ 누적 ' + row.d2 + '회 · ' + (row.heal ? '보상 대기(힐링 선택)' : '보상 최우선');
+    return head + ' · 🎁 2급수↓ 누적 ' + row.d2 + '회 · 보상 완료';
   }
-  return '🔄 오늘 대타 ' + row.sub + '회 · 게임 ' + row.total + '경기';
+  return head + ' · 🔄 오늘 대타 ' + row.sub + '회 · 게임 ' + row.total + '경기';
+}
+/* v79.13 — 배정된 대타가 다른 성별이거나(fit.same !== 0) 두 팀 성별 구성이 고르지 않으면(fit.gender !== 0)
+   대타 창 경기 칸에 빨간 경고 줄을 띄운다. 정상이면 빈 문자열. */
+function subGenderWarnText(row){
+  if (!row) return '';
+  if (row.same !== 0) return '⚠️ 다른 성별 배정 (같은 성별 후보 없음)';
+  if (row.gender !== 0) return '⚠️ 남복·여복·혼복 구성이 고르지 않아요';
+  return '';
 }
 
 /* 후보가 그 경기 3명과 오늘 이미 파트너·상대로 만난 횟수 (대기열 + 최근 끝난 경기) */
@@ -8991,31 +9042,40 @@ function subRepeatScore(p, q, targetId){
   }
   return partnerRep * 2 + oppRep;      // 같은 편으로 또 만나는 쪽을 더 세게 본다
 }
-/* 후보를 대상 자리에 넣었을 때의 성별 구성(남복·여복·혼복)과 두 팀 급수 차 */
+/* 두 팀의 성별 결 — 'M' 남복(남남) · 'F' 여복(여여) · 'X' 혼복(남여) · '?' 인원 미달 */
+function subTeamKind(team){
+  var gs = (team || []).map(function(id){ var pp = P(id); return pp ? pp.gender : 'M'; });
+  if (gs.length !== 2) return '?';
+  return gs[0] === gs[1] ? gs[0] : 'X';
+}
+/* 후보를 대상 자리에 넣었을 때의 성별 구성(남복·여복·혼복)과 두 팀 급수 차
+   v79.13 — same 추가: 빼려는 자리(대상 선수)와 후보의 성별이 같으면 0, 다르면 1
+     → 남복이면 남 · 여복이면 여 · 혼복에서 남이 빠지면 남, 여가 빠지면 여 (성별 맞춤 1순위) */
 function subFitInfo(q, targetId, cand){
   function swapped(team){ return team.map(function(id){ return id === targetId ? cand.id : id; }); }
   var A = swapped(q.teamA), B = swapped(q.teamB);
-  function kind(team){
-    var gs = team.map(function(id){ var pp = P(id); return pp ? pp.gender : 'M'; });
-    if (gs.length !== 2) return '?';
-    return gs[0] === gs[1] ? gs[0] : 'X';        // M 남복 · F 여복 · X 혼복
-  }
   function lv(team){ return team.reduce(function(s,id){ var pp = P(id); return s + (pp ? lvl(pp) : 1); }, 0); }
-  var kA = kind(A), kB = kind(B);
-  /* 0 = 두 팀 구성이 같은 결(남복·여복·혼복) · 1 = 한쪽만 혼복이라 어정쩡 · 2 = 성별이 깨짐 */
+  var kA = subTeamKind(A), kB = subTeamKind(B);
+  /* 0 = 두 팀 구성이 같은 결(남복·여복·혼복) · 1 = 한쪽만 다른 결 · 2 = 인원 미달/성별 불명확 */
   var gender = (kA === '?' || kB === '?') ? 2 : (kA === kB ? 0 : 1);
-  return { gender: gender, bal: Math.abs(lv(A) - lv(B)) };
+  var tp = P(targetId);
+  var same = (tp && cand && tp.gender === cand.gender) ? 0 : 1;
+  return { gender: gender, bal: Math.abs(lv(A) - lv(B)), same: same };
 }
 
-/* 한 경기의 대타 후보를 우선순위대로 정렬해 돌려준다 (v63 — 완전 자동 배정 기준)
-   v74 — 한 사람에게 몰리지 않게 '오늘 대타 적은 순'을 보상 대상보다 앞으로
-   ① 연속 출전 회피(지금 코트·앞뒤 경기) — 해당 경기에 이미 있는 3명은 후보에서 뺀다
-   ② 오늘 대타 횟수(오늘 subCount + 이번 배정 extra) 적은 순 — 모든 후보가 한 번씩 들어간 뒤에 2회차
-   ③ v67/v73 — 2급수↓ 내려 뛴(보상 대상) 친구 먼저 → 그 안에서만 힐링을 고르지 않은 친구 먼저
-   ④ 올해 누적 보상 필요량 큰 순(올해 누적 2급수↓ − 올해 누적 대타, 최소 0 · 지난 모임 + 오늘 모임)
-   ⑤ 총 게임 수 적은 순 (v71 — '불끈 신청자 우선' 조건은 없앴다. 각오는 대타 순서와 무관)
-   ⑥ 그 경기 3명과 파트너·상대로 겹친 횟수 적은 순 → 성별 구성·급수 균형
-   ⑦ 다음 자기 경기까지 먼 순 → 동률은 랜덤 */
+/* 한 경기의 대타 후보를 우선순위대로 정렬해 돌려준다 (v63 — 완전 자동 배정 기준 · 사용자 사진 후 v79.13 개편)
+   v79.13 — '성별 맞춤 → 실력치 균형'이 먼저 (사용자: "1번 성별 맞춘다. 2번 성별을 맞추면서 실력치를 맞춘다 … 실력치를 안맞추면 게임이 엉망이댈")
+   ① 성별 맞춤 — 빼려는 자리(대상)와 같은 성별(fit.same) → 같은 성별 안에서 두 팀 구성 결(fit.gender: 남복·여복·혼복)이 맞는 쪽
+      · 정규 경기(남복·여복·혼복)에서는 두 값이 똑같이 움직인다 — 남복이면 남, 여복이면 여, 혼복에서 남이 빠지면 남·여가 빠지면 여.
+      · 원래 경기가 이미 비정규(예: 남복 vs 혼복)이면 fit.gender 가 1로 남는다 → 그때는 fit.same(대상과 같은 성별)을 먼저 본다(팀 구성 그대로 유지).
+   ② 실력치 균형 — 후보를 넣은 뒤 두 팀 급수 합 차이 |lv(A) − lv(B)| 최소
+   ③ 연속 출전 회피(지금 코트·앞뒤 경기) — 해당 경기에 이미 있는 3명·대상 선수 본인·퇴장·휴식·출석 대기는 후보에서 뺀다 (기존 그대로)
+   ④ 오늘 대타 횟수(오늘 subCount + 이번 배정 extra) 적은 순 — 모든 후보가 한 번씩 들어간 뒤에 2회차
+   ⑤ v67/v73 — 2급수↓ 내려 뛴(보상 대상) 친구 먼저 → 그 안에서만 힐링을 고르지 않은 친구 먼저
+   ⑥ 올해 누적 보상 필요량 큰 순(올해 누적 2급수↓ − 올해 누적 대타, 최소 0 · 지난 모임 + 오늘 모임)
+   ⑦ 총 게임 수 적은 순 (v71 — '불끈 신청자 우선' 조건은 없앴다. 각오는 대타 순서와 무관)
+   ⑧ 그 경기 3명과 파트너·상대로 겹친 횟수 적은 순
+   ⑨ 다음 자기 경기까지 먼 순 → 동률은 랜덤 */
 function subCandidateRows(qIdx, targetId, used){
   var q = state.queue[qIdx];
   if (!q) return [];
@@ -9024,12 +9084,12 @@ function subCandidateRows(qIdx, targetId, used){
   var prev = qIdx > 0 ? state.queue[qIdx-1] : null;
   var next = qIdx + 1 < state.queue.length ? state.queue[qIdx+1] : null;
   var totals = rewardTotals();               // v67 — 🎁 올해 누적(지난 모임 + 지금 모임) 2급수↓·대타 (한 번만 계산)
+  var nonStd = subTeamKind(q.teamA) !== subTeamKind(q.teamB);   // v79.13 — 원래 경기가 이미 비정규(예: 남복 vs 혼복)인가
   var rows = [];
   state.players.forEach(function(p){
     if (p.id === targetId) return;             // 대상 선수 본인 제외
     if (inGame.indexOf(p.id) >= 0) return;      // 그 경기에 이미 들어 있는 3명 제외
     if (p.status === 'away' || p.status === 'rest' || p.status === 'pending') return;   // 퇴장·휴식·출석 대기 제외
-    /* v63 — 대타 후보는 출석한 친구 전체. 2급수↓ 보상이 필요한 친구를 최우선 (v71 — 불끈 우선 조건 제거) */
     var adj = 0;
     if (prev && prev.teamA.concat(prev.teamB).indexOf(p.id) >= 0) adj = 1;
     if (next && next.teamA.concat(next.teamB).indexOf(p.id) >= 0) adj = 1;
@@ -9057,23 +9117,27 @@ function subCandidateRows(qIdx, targetId, used){
       gap: gap,
       total: total,
       rep: subRepeatScore(p, q, targetId),
-      gender: fit.gender,
+      gender: fit.gender,                        // 두 팀 구성 결 (0 남복·여복·혼복 유지)
+      same: fit.same,                            // v79.13 — 대상과 같은 성별 (0 같음)
+      g1: nonStd ? fit.same : fit.gender,        // v79.13 — ① 성별 맞춤 1단계
+      g2: nonStd ? fit.gender : fit.same,        //          같은 성별 안에서 두 팀 결이 맞는 쪽
       bal: fit.bal,
       r: Math.random()
     });
   });
   rows.sort(function(a,b){
-    if (a.adj !== b.adj) return a.adj - b.adj;              // ① 연속 출전·해당 경기 중복 회피
-    if (a.sub !== b.sub) return a.sub - b.sub;              // ② v74 — 오늘 대타 횟수(+이번 배정) 적은 순: 한 사람에게 몰리지 않게
-    if (a.reward !== b.reward) return b.reward - a.reward;  // ③ v67/v73 — 2급수↓ 내려 뛴(보상 대상) 친구 먼저
+    if (a.g1 !== b.g1) return a.g1 - b.g1;                  // ① v79.13 — 성별 맞춤: 빼려는 자리와 같은 성별 먼저
+    if (a.g2 !== b.g2) return a.g2 - b.g2;                  //    같은 성별 안에서 두 팀 결(남복·여복·혼복)이 맞는 쪽 먼저
+    if (a.bal !== b.bal) return a.bal - b.bal;              // ② v79.13 — 실력치 균형: 두 팀 급수 합 차이 최소
+    if (a.adj !== b.adj) return a.adj - b.adj;              // ③ 연속 출전·해당 경기 중복 회피
+    if (a.sub !== b.sub) return a.sub - b.sub;              // ④ v74 — 오늘 대타 횟수(+이번 배정) 적은 순: 한 사람에게 몰리지 않게
+    if (a.reward !== b.reward) return b.reward - a.reward;  // ⑤ v67/v73 — 2급수↓ 내려 뛴(보상 대상) 친구 먼저
     if (a.reward && a.reward === b.reward && a.heal !== b.heal) return a.heal - b.heal;
                                                             //    v73 — 그 안에서만: 힐링 안 고른(미선택·불끈) → 힐링 고른 친구
-    if (a.need !== b.need) return b.need - a.need;          // ④ 올해 누적 보상 필요량(누적 2급수↓ − 누적 대타) 큰 순
-    if (a.total !== b.total) return a.total - b.total;      // ⑤ 총 게임 수 적은 순
-    if (a.rep !== b.rep) return a.rep - b.rep;              // ⑥ 파트너·상대 중복 최소
-    if (a.gender !== b.gender) return a.gender - b.gender;  //    남복·여복·혼복 결 맞추기
-    if (a.bal !== b.bal) return a.bal - b.bal;              //    두 팀 급수 균형
-    if (a.gap !== b.gap) return b.gap - a.gap;              //    다음 자기 경기가 먼 사람
+    if (a.need !== b.need) return b.need - a.need;          // ⑥ 올해 누적 보상 필요량(누적 2급수↓ − 누적 대타) 큰 순
+    if (a.total !== b.total) return a.total - b.total;      // ⑦ 총 게임 수 적은 순
+    if (a.rep !== b.rep) return a.rep - b.rep;              // ⑧ 파트너·상대 중복 최소
+    if (a.gap !== b.gap) return b.gap - a.gap;              // ⑨ 다음 자기 경기가 먼 사람
     return a.r - b.r;                                        // 동률은 랜덤
   });
   return rows;
@@ -9104,7 +9168,7 @@ function openSubModal(pid, presetMode){
   var body = document.createElement('div');
   var m = openModal({
     title:'🔄 대타 처리',
-    sub:'지각·휴식·조퇴로 빈 대진을 <b>오늘 대타 적은 순</b> · 그중 <b>1년 누적 2급수↓ 보상</b>(힐링 미선택 먼저) 우선으로 <b>알아서</b> 메웁니다.',
+    sub:'지각·휴식·조퇴로 빈 대진을 <b>① 성별 맞춤</b> → <b>② 실력치 균형</b>(두 팀 급수 합 차 최소) → ③ 연속 출전 회피 → ④ 오늘 대타 적은 순 → ⑤ <b>1년 누적 2급수↓ 보상</b>(힐링 미선택 먼저) 순으로 <b>알아서</b> 메웁니다.',
     wide:true, body:body,
     actions:[
       { label:'🎲 다시 뽑기', kind:'', onClick:function(){ redraw(true); paint(); } },
@@ -9221,7 +9285,7 @@ function openSubModal(pid, presetMode){
     }
 
     html += '<div class="subqh"><b>대타 넣을 경기</b><small>체크한 경기의 ' + esc(p.name) + ' 님 자리에 대타를 <b>자동 배정</b>했습니다</small></div>';
-    html += '<p class="subnote">연속 출전을 피하고 → <b>오늘 대타 적은 순</b> → 그중 <b>1년 누적 2급수↓ 보상</b>이 필요한 친구(<b>힐링을 고르지 않은 친구 먼저</b>) → 게임 수 적은 순으로 알아서 골랐어요 — 다른 사람으로 바꾸려면 <b>[🎲 다시 뽑기]</b>.</p>';
+    html += '<p class="subnote">빼려는 자리와 <b>같은 성별</b> → 두 팀 <b>실력치(급수 합) 차가 가장 작은</b> 친구 → <b>연속 출전을 피하고</b> → <b>오늘 대타 적은 순</b> → 그중 <b>1년 누적 2급수↓ 보상</b>이 필요한 친구(<b>힐링을 고르지 않은 친구 먼저</b>) → 게임 수 적은 순으로 알아서 골랐어요 — 다른 사람으로 바꾸려면 <b>[🎲 다시 뽑기]</b>.</p>';
     gs.forEach(function(qi){
       var q = state.queue[qi];
       var others = q.teamA.concat(q.teamB).filter(function(id){ return id !== targetId; })
@@ -9248,6 +9312,9 @@ function openSubModal(pid, presetMode){
         /* v63 — 왜 이 후보가 뽑혔는지: 2급수↓ N회 보상 1순위 · 오늘 대타/게임 수 등 (v71 — 불끈 우선 없음) */
         var why = subWhyLabel(planRow[qi]);
         if (why) html += '<div class="sqwhy">' + esc(why) + '</div>';
+        /* v79.13 — 같은 성별 후보가 없어 다른 성별로 배정됐거나 성별 구성이 고르지 않으면 빨간 경고 */
+        var gwt = subGenderWarnText(planRow[qi]);
+        if (gwt) html += '<div class="sqwhy warn">' + esc(gwt) + '</div>';
       } else if (on){
         html += '<span class="sqto none">대타 후보 없음</span>';
       }
