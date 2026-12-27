@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="현황">
 <meta name="description" content="내멋대로78 배드민턴 모임 — 코트·대기열·대기자 명단을 폰에서 보기 전용으로 확인합니다">
-<meta name="page-version" content="v37">
+<meta name="page-version" content="v38">
 <style>
 /* ===== 내멋대로78 실시간 현황 — 보기 전용 (인디고 & 스카이) ===== */
 *,*::before,*::after{box-sizing:border-box}
@@ -625,6 +625,37 @@ html.mg-open, html.mg-open body{ overflow:hidden; }
 .mg-empty{ flex:1 1 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; text-align:center; padding:26px 12px; border:1.5px dashed var(--line); border-radius:12px; color:var(--ink3); font-size:12.5px; font-weight:700; line-height:1.5; }
 .mg-empty .em{ font-size:30px; line-height:1; }
 .mg-empty b{ font-size:15px; font-weight:900; color:var(--ink2); letter-spacing:-.3px; }
+/* ===== v38 (page-version v38) — 빈 상태를 선수 상태(status)별 안내로 · 팝업 기준 시각에 날짜 =====
+   · 진행 중·대기 0건이고 선수 명단에 있을 때만 .mg-empty.st 를 붙입니다.
+   · away(조퇴) 차분한 슬레이트/블루그레이 · rest(휴식) 기존 휴식 보라 톤 · pending(출석 전)·idle(대기) 중립.
+   · away/rest 인데 코트·대기열에 남은 경기가 있으면 카드 위에 작은 안내 줄(.mg-stbar)을 띄웁니다. */
+.mg-empty.st{ gap:6px; padding:30px 14px; border-style:solid; }
+.mg-empty.st .em{ width:64px; height:64px; margin-bottom:4px; display:grid; place-items:center; border-radius:50%; font-size:31px;
+  background:var(--panel2); box-shadow:inset 0 0 0 1.5px var(--line2); }
+.mg-empty.st b{ font-size:17px; letter-spacing:-.4px; }
+.mg-empty.st .sub{ max-width:280px; font-size:12.5px; font-weight:700; line-height:1.55; word-break:keep-all; }
+.mg-empty.st-away{ background:#f1f5f9; border-color:#b8c6d6; color:#52657b; }
+.mg-empty.st-away .em{ background:#e2e9f1; box-shadow:inset 0 0 0 1.5px #c4d1e0; }
+.mg-empty.st-away b{ color:#30445c; }
+.mg-empty.st-rest{ background:var(--mg-restBg); border-color:var(--mg-restBd); color:var(--mg-restTx); }
+.mg-empty.st-rest .em{ background:#fff; box-shadow:inset 0 0 0 1.5px var(--mg-restBd); }
+.mg-empty.st-rest b{ color:var(--mg-restTx); }
+.mg-empty.st-pending{ background:var(--panelTint); border-color:var(--line); color:var(--ink3); }
+.mg-empty.st-idle{ background:var(--panelTint); border-color:var(--line); color:var(--ink3); }
+.mg-empty.st-idle b{ color:var(--ink2); }
+@media (prefers-color-scheme: dark){
+  .mg-empty.st-away{ background:#182332; border-color:#3b4d64; color:#a7b8cb; }
+  .mg-empty.st-away .em{ background:#22303f; box-shadow:inset 0 0 0 1.5px #3b4d64; }
+  .mg-empty.st-away b{ color:#d3deea; }
+  .mg-empty.st-rest .em{ background:rgba(124,58,237,.18); }
+}
+.mg-stbar{ flex:0 0 auto; display:flex; align-items:center; gap:6px; padding:8px 11px; border-radius:10px;
+  font-size:12.5px; font-weight:900; letter-spacing:-.3px; line-height:1.3; word-break:keep-all; }
+.mg-stbar.st-away{ color:#30445c; background:#f1f5f9; border:1.5px solid #b8c6d6; }
+.mg-stbar.st-rest{ color:var(--mg-restTx); background:var(--mg-restBg); border:1.5px solid var(--mg-restBd); }
+@media (prefers-color-scheme: dark){
+  .mg-stbar.st-away{ color:#d3deea; background:#182332; border-color:#3b4d64; }
+}
 .mg-foot{ flex:0 0 auto; display:flex; gap:8px; padding:8px 12px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--line2); background:var(--panel); }
 .mg-btn{ flex:1 1 0; height:44px; display:inline-flex; align-items:center; justify-content:center; gap:6px; border-radius:11px; font-size:14px; font-weight:900; letter-spacing:-.3px; cursor:pointer; }
 .mg-btn.mg-refresh{ background:var(--greenL); border:1px solid var(--greenB); color:var(--greenD); }
@@ -1186,7 +1217,7 @@ function renderMeBadge(){
     t2 = (loc.player.games||0) + '게임 완료 · 태블릿에서 복귀하면 다시 들어갑니다';
   } else if (loc.where === 'away'){
     cls = 'bc-rest'; ic = '🚪';
-    t1 = '내 상태 · 자리 비움';
+    t1 = '내 상태 · 조퇴';   /* v38 — index.html 의 조퇴 처리(leave → status 'away')와 이름 통일 */
     t2 = (loc.player.games||0) + '게임 완료';
   } else if (loc.where === 'pending'){
     cls = 'bc-rest'; ic = '👥';
@@ -1436,7 +1467,7 @@ function renderWaiting(){
       rest.map(function(p){ return card(p, 'rest'); }).join('') + '</div></div>';
   }
   if (away.length){
-    html += '<div class="wgrp"><div class="wgrp-t">🚪 자리 비움 · 출석 전 <span>' + away.length + '명</span></div><div class="wlist">' +
+    html += '<div class="wgrp"><div class="wgrp-t">🚪 조퇴 · 출석 전 <span>' + away.length + '명</span></div><div class="wlist">' +
       away.map(function(p){ return card(p, 'away'); }).join('') + '</div></div>';
   }
   box.innerHTML = html;
@@ -1559,8 +1590,41 @@ function mgQueueCard(g, etaText){
       '<span class="mg-vs">VS</span>' + mgTeamHtml(q.teamB, 'B', q.subKinds) + '</div>' +
   '</div>';
 }
-function mgEmptyHtml(title, sub){
-  return '<div class="mg-empty"><span class="em" aria-hidden="true">🏸</span><b>' + esc(title) + '</b><span>' + sub + '</span></div>';
+function mgEmptyHtml(title, sub, st){
+  st = st || null;
+  return '<div class="mg-empty' + (st ? ' st ' + st.cls : '') + '">' +
+    '<span class="em" aria-hidden="true">' + (st ? st.icon : '🏸') + '</span>' +
+    '<b>' + esc(title) + '</b><span class="sub">' + sub + '</span></div>';
+}
+/* v38 — 빈 상태(진행·대기 0건) 안내를 선수 상태(status)별로: away(조퇴) · rest(휴식) · pending(출석 전) · idle(대기) */
+function mgEmptyForPlayer(pl){
+  var st = (pl && pl.status) || 'idle';
+  var games = pl ? (parseInt(pl.games, 10) || 0) : 0;
+  var done = games > 0 ? ' (완료 ' + games + '게임)' : '';
+  if (st === 'away'){
+    return { cls:'st-away', icon:'🚪', title:'조퇴 처리된 상태예요',
+      sub: games > 0 ? '오늘 경기는 여기서 마무리됐어요.' + done : '오늘 배정된 남은 경기가 없어요.' };
+  }
+  if (st === 'rest'){
+    return { cls:'st-rest', icon:'😴', title:'잠시 휴식 중이에요',
+      sub: '태블릿에서 복귀하면 다시 배정됩니다.' + done };
+  }
+  if (st === 'pending'){
+    return { cls:'st-pending', icon:'👥', title:'출석 체크 전이에요',
+      sub: '태블릿에서 출석하면 대기 명단에 올라갑니다.' };
+  }
+  if (st === 'idle'){
+    return { cls:'st-idle', icon:'🙋', title:'지금은 대기 중이에요',
+      sub: '진행 중·예정 경기가 아직 없어요. 곧 순서가 배정됩니다.' + done };
+  }
+  return null;
+}
+/* v38 — 팝업 헤더 기준 시각: 오늘이면 HH:MM 기준 · 다른 날(어제·그제 스냅숏)이면 MM/DD HH:MM 기준 */
+function mgStampText(ref){
+  var d = new Date(ref), now = new Date();
+  var hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  var sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+  return (sameDay ? hm : pad2(d.getMonth() + 1) + '/' + pad2(d.getDate()) + ' ' + hm) + ' 기준';
 }
 function renderMyGames(){
   var body = $('#mgBody');
@@ -1580,17 +1644,25 @@ function renderMyGames(){
   if (sumTx) sumTx.textContent = '완료 ' + (g.player ? (parseInt(g.player.games, 10) || 0) : 0) + '게임 · 진행 ' + g.court.length + ' · 대기 ' + g.queue.length;
   if (sumTm){
     var ref = syncedAt || (snap && (Number(snap.pushedAt) || Number(snap.at))) || Date.now();
-    var rd = new Date(ref);
-    sumTm.textContent = pad2(rd.getHours()) + ':' + pad2(rd.getMinutes()) + ' 기준';
+    sumTm.textContent = mgStampText(ref);   /* v38 — 오늘 HH:MM 기준 · 다른 날 MM/DD HH:MM 기준 */
   }
   var html = '';
   if (!snap){
     html = mgEmptyHtml('남은 예정 경기가 없어요', '아직 태블릿 보드의 현황을 받지 못했어요.<br>보드가 켜지면 내 경기가 여기에 나타납니다.');
   } else if (!g.court.length && !g.queue.length){
-    html = mgEmptyHtml('남은 예정 경기가 없어요', g.player
-      ? '진행 중인 코트와 남은 대기열에 아직 내 이름이 없어요.<br>코트에 들어가거나 대기열에 올라가면 여기에 바로 보입니다.'
-      : '이 이름은 아직 코트·대기열·선수 명단에 없어요.<br>이름을 다시 골라 주세요.');
+    var stInfo = g.player ? mgEmptyForPlayer(g.player) : null;
+    if (stInfo){
+      html = mgEmptyHtml(stInfo.title, stInfo.sub, stInfo);
+    } else {
+      html = mgEmptyHtml('남은 예정 경기가 없어요', g.player
+        ? '진행 중인 코트와 남은 대기열에 아직 내 이름이 없어요.<br>코트에 들어가거나 대기열에 올라가면 여기에 바로 보입니다.'
+        : '이 이름은 아직 코트·대기열·선수 명단에 없어요.<br>이름을 다시 골라 주세요.');
+    }
   } else {
+    /* v38 — 조퇴·휴식 상태라도 코트·대기열에 남은 경기가 있으면 카드 위에 작은 안내 줄 */
+    var pst = g.player && g.player.status;
+    if (pst === 'away') html += '<div class="mg-stbar st-away"><span aria-hidden="true">🚪</span>조퇴 처리된 상태예요 — 남은 경기 확인</div>';
+    else if (pst === 'rest') html += '<div class="mg-stbar st-rest"><span aria-hidden="true">😴</span>휴식 중이에요 — 남은 경기 확인</div>';
     g.court.forEach(function(gc){ html += mgCourtCard(gc); });
     g.queue.forEach(function(gq){ html += mgQueueCard(gq, mgEtaText(gq.idx, courts, mins, avgRemain)); });
     html += '<div class="mg-notes">' +
