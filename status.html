@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="현황">
 <meta name="description" content="내멋대로78 배드민턴 모임 — 코트·대기열·대기자 명단을 폰에서 보기 전용으로 확인합니다">
-<meta name="page-version" content="v36">
+<meta name="page-version" content="v37">
 <style>
 /* ===== 내멋대로78 실시간 현황 — 보기 전용 (인디고 & 스카이) ===== */
 *,*::before,*::after{box-sizing:border-box}
@@ -541,6 +541,111 @@ h1,h2,p{margin:0}
 .court.live .cnum{ background: var(--kc, var(--green)); }
 .qcard .qord{ background: #fff; color: var(--kc, var(--ink2)); box-shadow: inset 0 0 0 1.5px var(--kcB, var(--line2)); }
 .qcard.next .qord{ background: var(--kc, var(--green)); color: #fff; box-shadow: none; }
+
+/* =====================================================================
+   v37 (page-version v37) — 내 경기 모아보기 팝업 (A-1: 5게임 넉넉형 · 큰 이름 17.5px · 예상 시간)
+   ---------------------------------------------------------------------
+   · 실시간 현황에서 내 이름을 고르면(또는 상단 내 상태 배지를 누르면) 이 페이지 안의 모달로
+     '내가 들어간 경기'(진행 중 코트 → 남은 대기열 순)만 모아 보여 줍니다. (window.open 아님 — 카톡 인앱 호환)
+   · 390×844 · 360×740 폰 화면에서 5게임이 스크롤 없이 한 화면에 들어오게 카드 높이 95px · 간격 8px.
+   · 이름은 17.5px 기본, 좁은 폰·4글자 이름은 fitMyGameNames()가 실측해 17.5→10px 사이에서 축소.
+   · 종목색(--kc/--kcL/--kcB) · 대타 3색 · 내 이름 노란 강조 · 이벤트 연보라 카드는 기존 status.html 색 그대로.
+   ===================================================================== */
+.mg-ov{
+  position:fixed; inset:0; z-index:80; display:flex; align-items:center; justify-content:center;
+  padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
+  background:rgba(10,20,38,.64);
+  --mg-team:#ffffff; --mg-teamBd:#dde6f1;
+  --mg-meBg:#fffbeb; --mg-meBd:#f59e0b; --mg-meTx:#92400e;
+  --mg-liveBg:#dcfce7; --mg-liveTx:#15803d; --mg-liveBd:#86efac;
+  --mg-evBg:#ede9fe; --mg-evTx:#7c3aed; --mg-evBd:#c4b5fd;
+  --mg-lateBg:#fff4e6; --mg-lateTx:#b45309; --mg-lateBd:#f3c891;
+  --mg-restBg:#f3efff; --mg-restTx:#6d28d9; --mg-restBd:#cbb8f8;
+  --mg-leaveBg:#eaf1ff; --mg-leaveTx:#1d4ed8; --mg-leaveBd:#aec5f8;
+}
+@media (prefers-color-scheme: dark){
+  .mg-ov{
+    --mg-team:var(--panel); --mg-teamBd:var(--line2);
+    --mg-meBg:#2b2210; --mg-meBd:#fbbf24; --mg-meTx:#fcd34d;
+    --mg-liveBg:#0d3122; --mg-liveTx:#7be3ab; --mg-liveBd:#1c5a3d;
+    --mg-evBg:#26164a; --mg-evTx:#c4b5fd; --mg-evBd:#5b3fb0;
+    --mg-lateBg:rgba(217,119,6,.22); --mg-lateTx:#fcd34d; --mg-lateBd:rgba(217,119,6,.55);
+    --mg-restBg:rgba(124,58,237,.24); --mg-restTx:#c4b5fd; --mg-restBd:rgba(124,58,237,.55);
+    --mg-leaveBg:rgba(37,99,235,.24); --mg-leaveTx:#93c5fd; --mg-leaveBd:rgba(37,99,235,.55);
+  }
+  .mg-card.ev .mg-badge.c, .mg-card.ev .mg-badge.q{ color:#0b1622; }   /* 다크 모드 연보라 배지 위 글씨 대비 */
+}
+html.mg-open, html.mg-open body{ overflow:hidden; }
+.mg-modal{
+  width:min(100%,440px); max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  display:flex; flex-direction:column; overflow:hidden; background:var(--panel); color:var(--ink);
+  border:1px solid var(--line); border-radius:20px; box-shadow:0 24px 60px -18px rgba(2,6,23,.65);
+}
+.mg-head{ flex:0 0 auto; padding:11px 12px 10px; color:#fff; background:linear-gradient(180deg,#16295e 0%,#1e3a8a 100%); }
+.mg-hrow{ display:flex; align-items:center; gap:8px; min-width:0; }
+.mg-title{ min-width:0; font-size:22px; font-weight:900; letter-spacing:-.6px; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mg-who{ flex:0 0 auto; font-size:11.5px; font-weight:900; letter-spacing:-.2px; color:#e1eeff; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.34); border-radius:999px; padding:2px 9px 1px; white-space:nowrap; }
+.mg-x{ margin-left:auto; flex:0 0 auto; width:30px; height:30px; display:grid; place-items:center; padding:0; border-radius:50%; border:1px solid rgba(255,255,255,.42); background:rgba(255,255,255,.14); color:#fff; font-size:14px; font-weight:900; line-height:1; cursor:pointer; }
+.mg-x:hover{ background:rgba(255,255,255,.26); }
+.mg-sum{ margin-top:8px; display:flex; align-items:center; gap:8px; min-width:0; padding:6px 10px; border-radius:9px; background:rgba(255,255,255,.13); border:1px solid rgba(255,255,255,.3); }
+.mg-sumtx{ min-width:0; font-size:12.5px; font-weight:900; letter-spacing:-.2px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mg-sumtm{ margin-left:auto; flex:0 0 auto; font-size:11.5px; font-weight:900; color:#cce2ff; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.mg-body{ flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:10px 8px 8px; display:flex; flex-direction:column; gap:8px; }
+.mg-card{
+  position:relative; flex:0 0 auto; height:95px; display:flex; flex-direction:column; gap:5px;
+  padding:8px 8px 8px 12px; border:1.5px solid var(--kcB, var(--line)); border-radius:13px;
+  background:var(--kcL, var(--panel)); overflow:hidden;
+}
+.mg-card::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:5px; border-radius:12px 0 0 12px; background:var(--kc, var(--green)); }
+.mg-card.mg-court{ border-width:2px; border-color:var(--kc, var(--green)); padding:7.5px 7.5px 7.5px 12px; }
+.mg-card.ev{ background:var(--purpleL); border-color:#a78bfa; }
+.mg-card.ev::before{ background:var(--purple); }
+.mg-top{ flex:0 0 auto; height:22px; display:flex; align-items:center; gap:5px; min-width:0; }
+.mg-badge{ flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:900; letter-spacing:-.3px; line-height:1; white-space:nowrap; }
+.mg-badge.c{ padding:4px 8px 3px; border-radius:7px; background:var(--kc, var(--green)); color:#fff; }
+.mg-card.ev .mg-badge.c{ background:var(--purple); }
+.mg-badge.q{ padding:3px 7px 2px; border-radius:7px; background:var(--mg-team); color:var(--kc, var(--ink2)); border:1.5px solid var(--kcB, var(--line)); }
+.mg-card.ev .mg-badge.q{ background:var(--purple); border-color:var(--purple); color:#fff; }
+.mg-live{ flex:0 0 auto; padding:2px 7px 1px; border-radius:999px; font-size:11px; font-weight:900; line-height:1.15; color:var(--mg-liveTx); background:var(--mg-liveBg); border:1px solid var(--mg-liveBd); white-space:nowrap; }
+.mg-kind{ flex:0 0 auto; padding:2px 6px 1px; border-radius:7px; font-size:11px; font-weight:900; line-height:1.15; color:var(--kc, var(--ink2)); background:var(--mg-team); border:1.5px solid var(--kcB, var(--line)); white-space:nowrap; }
+.mg-ev{ flex:0 0 auto; padding:2px 7px 1px; border-radius:999px; font-size:10.5px; font-weight:900; line-height:1.15; color:var(--mg-evTx); background:var(--mg-evBg); border:1px solid var(--mg-evBd); white-space:nowrap; }
+.mg-time{ margin-left:auto; flex:0 0 auto; font-size:13.5px; font-weight:900; letter-spacing:-.2px; color:var(--mg-liveTx); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.mg-card.over .mg-time{ color:var(--red); }
+.mg-eta{ margin-left:auto; flex:0 0 auto; font-size:11.5px; font-weight:900; letter-spacing:-.2px; color:var(--ink3); white-space:nowrap; }
+.mg-teams{ flex:1 1 auto; min-height:0; display:flex; align-items:center; gap:4px; font-size:17.5px; }
+.mg-team{ flex:1 1 0; min-width:0; height:100%; display:flex; align-items:center; justify-content:center; gap:5px; padding:0 3px; border-radius:10px; border:1px solid var(--mg-teamBd); background:var(--mg-team); overflow:hidden; white-space:nowrap; }
+.mg-nm{ flex:0 0 auto; font-size:1em; font-weight:700; letter-spacing:-.5px; line-height:1; color:var(--ink); white-space:nowrap; }
+.mg-nm.sub{ font-weight:900; border-radius:7px; padding:3px 4px 2px; box-shadow:inset 0 0 0 1px var(--skLine, rgba(0,0,0,.1)); }
+.mg-nm.sub.k-late{ color:var(--mg-lateTx); background:var(--mg-lateBg); --skLine:var(--mg-lateBd); }
+.mg-nm.sub.k-rest{ color:var(--mg-restTx); background:var(--mg-restBg); --skLine:var(--mg-restBd); }
+.mg-nm.sub.k-leave{ color:var(--mg-leaveTx); background:var(--mg-leaveBg); --skLine:var(--mg-leaveBd); }
+.mg-nm.me{ font-weight:900; color:var(--mg-meTx); background:var(--mg-meBg); border:2px solid var(--mg-meBd); border-radius:8px; padding:3px 4px 2px; }
+.mg-vs{ flex:0 0 auto; font-size:.74em; font-weight:900; letter-spacing:0; line-height:1; color:var(--kc, var(--green)); white-space:nowrap; margin:0 2px; }
+.mg-notes{ flex:0 0 auto; margin:2px 2px 0; font-size:11px; font-weight:700; letter-spacing:-.2px; line-height:1.45; color:var(--ink3); word-break:keep-all; }
+.mg-empty{ flex:1 1 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; text-align:center; padding:26px 12px; border:1.5px dashed var(--line); border-radius:12px; color:var(--ink3); font-size:12.5px; font-weight:700; line-height:1.5; }
+.mg-empty .em{ font-size:30px; line-height:1; }
+.mg-empty b{ font-size:15px; font-weight:900; color:var(--ink2); letter-spacing:-.3px; }
+.mg-foot{ flex:0 0 auto; display:flex; gap:8px; padding:8px 12px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--line2); background:var(--panel); }
+.mg-btn{ flex:1 1 0; height:44px; display:inline-flex; align-items:center; justify-content:center; gap:6px; border-radius:11px; font-size:14px; font-weight:900; letter-spacing:-.3px; cursor:pointer; }
+.mg-btn.mg-refresh{ background:var(--greenL); border:1px solid var(--greenB); color:var(--greenD); }
+.mg-btn.mg-refresh .ico{ display:inline-block; font-size:15px; line-height:1; }
+.mg-btn.mg-refresh.spin .ico{ animation:spin .8s linear infinite; }
+.mg-btn.mg-close{ background:var(--navy); border:1px solid var(--navy); color:#fff; }
+.mg-btn:active{ transform:scale(.98); }
+/* 짧은 화면(360×740 등)에서도 5게임이 스크롤 없이 한 화면에 들어오게 카드 높이·간격을 한 단계 줄입니다 */
+@media (max-height: 800px){
+  .mg-card{ height:90px; }
+  .mg-body{ gap:7px; padding:8px 8px 6px; }
+}
+@media (max-height: 700px){
+  .mg-card{ height:84px; }
+  .mg-body{ gap:6px; padding:7px 8px 5px; }
+  .mg-notes{ font-size:10.5px; }
+}
+
+/* 상단 내 상태 배지 — 내 이름이 골라져 있을 때만 보이는 '내 경기 보기 ▸' 탭 힌트 */
+.mebadge.has-go{ cursor:pointer; }
+.mebadge .go{ margin-left:auto; flex:0 0 auto; padding:4px 8px 3px; border-radius:999px; font-size:10.5px; font-weight:900; letter-spacing:-.2px; line-height:1; color:#eaf4ff; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.3); white-space:nowrap; }
 </style>
 </head>
 <body>
@@ -615,6 +720,28 @@ h1,h2,p{margin:0}
   <p class="note" id="footNote">보기 전용 화면이에요 · 코트 배정과 경기 종료는 체육관 태블릿에서 합니다</p>
 </div>
 
+<!-- v37 — 내 경기 모아보기 팝업 (A-1: 5게임 넉넉형 · 큰 이름 17.5px · 예상 시간) -->
+<div class="mg-ov" id="mgOverlay" hidden>
+  <div class="mg-modal" id="mgModal" role="dialog" aria-modal="true" aria-labelledby="mgTitle">
+    <div class="mg-head">
+      <div class="mg-hrow">
+        <span class="mg-title" id="mgTitle">내 경기</span>
+        <span class="mg-who" id="mgWho" hidden></span>
+        <button class="mg-x" id="mgCloseX" type="button" aria-label="내 경기 모아보기 닫기">✕</button>
+      </div>
+      <div class="mg-sum">
+        <span class="mg-sumtx" id="mgSumTx"></span>
+        <span class="mg-sumtm" id="mgSumTm"></span>
+      </div>
+    </div>
+    <div class="mg-body" id="mgBody"></div>
+    <div class="mg-foot">
+      <button class="mg-btn mg-refresh" id="mgRefresh" type="button"><span class="ico" aria-hidden="true">↻</span> 새로고침</button>
+      <button class="mg-btn mg-close" id="mgClose" type="button">닫기</button>
+    </div>
+  </div>
+</div>
+
 <noscript><p style="padding:20px">이 화면은 스크립트가 필요합니다.</p></noscript>
 
 <script>
@@ -656,6 +783,7 @@ var tries = 0;
 var pollTimer = null;
 var busy = false;
 var sugOpen = false;
+var mgOpen = false;        // v37 — 내 경기 모아보기 팝업이 열려 있는지
 
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
 function pad2(n){ return (n<10?'0':'')+n; }
@@ -738,7 +866,7 @@ function snapshotFromBoard(s){
              games:parseInt(p.games,10)||0, status:p.status||'idle' };
   });
   return { v:1, at:Date.now(), club:'내멋대로78', meeting:s.meeting||'', courtCount:courts.length,
-           courts:courts, queue:queue, players:players };
+           courts:courts, queue:queue, players:players, gamePoint:(s.gamePoint === 21 ? 21 : 25) };
 }
 function readLocalLive(){
   try {
@@ -827,7 +955,8 @@ function poll(manual){
       }
     }
     markDone();
-    if (changed) render(); else renderStat();
+    /* v37 — 팝업이 열려 있으면 같은 응답(sig 같음)이라도 'HH:MM 기준'과 내용을 다시 그립니다 */
+    if (changed) render(); else { renderStat(); if (mgOpen) renderMyGames(); }
   });
   if (manual) { /* 응답 오면 markDone 에서 버튼이 풀립니다 */ }
 }
@@ -836,6 +965,18 @@ function markDone(){
   busy = false;
   var b = $('#btnRefresh');
   if (b) b.classList.remove('spin');
+  var b2 = $('#mgRefresh');
+  if (b2) b2.classList.remove('spin');
+}
+
+/* 상단 새로고침 버튼과 팝업 새로고침 버튼이 같은 동작을 쓰도록 모은 함수 */
+function manualRefresh(btn){
+  if (busy) return;
+  busy = true;
+  if (btn) btn.classList.add('spin');
+  poll(true);
+  if (!snap) loadRoster(true);
+  setTimeout(markDone, 6000);
 }
 
 function schedulePoll(){
@@ -990,6 +1131,7 @@ function render(){
   renderQueue();
   renderWaiting();
   renderSug();
+  if (mgOpen) renderMyGames();          /* v37 — 팝업이 열려 있으면 새 현황으로 바로 다시 그림 */
   $('#meeting').textContent = (snap && snap.meeting) ? snap.meeting : '';
 }
 
@@ -1059,9 +1201,18 @@ function renderMeBadge(){
     t1 = '명단에서 찾지 못했어요';
     t2 = '이름을 다시 골라 주세요 — 태블릿 명단에 있으면 자동으로 표시됩니다';
   }
-  b.className = 'mebadge ' + cls;
+  b.className = 'mebadge ' + cls + (me ? ' has-go' : '');
+  /* v37 — 내 이름이 골라져 있으면 배지를 누를 때 '내 경기 모아보기' 팝업을 다시 엽니다 */
+  if (me){
+    b.setAttribute('role','button');
+    b.setAttribute('tabindex','0');
+    b.setAttribute('aria-label','내 경기 모아보기 열기');
+  } else {
+    b.removeAttribute('role'); b.removeAttribute('tabindex'); b.removeAttribute('aria-label');
+  }
   b.innerHTML = '<span class="ic" aria-hidden="true">' + ic + '</span><div class="tx">' +
-    '<div class="t1">' + t1 + '</div><div class="t2">' + t2 + '</div></div>';
+    '<div class="t1">' + t1 + '</div><div class="t2">' + t2 + '</div></div>' +
+    (me ? '<span class="go" aria-hidden="true">내 경기 보기 ▸</span>' : '');
   var clr = $('#meClear');
   if (clr) clr.hidden = !me;
 }
@@ -1291,6 +1442,208 @@ function renderWaiting(){
   box.innerHTML = html;
 }
 
+/* =====================================================================
+   v37 — 내 경기 모아보기 팝업 (A-1: 5게임 넉넉형 · 큰 이름 17.5px · 예상 시간)
+   ---------------------------------------------------------------------
+   · 내가 들어간 경기만 — 진행 중 코트(코트 번호 순) → 남은 대기열(대기 순번 순) 으로 모읍니다.
+   · 완료 N게임 = 선수.games(이미 끝낸 게임 수) · 진행 M = 내가 있는 코트 수 · 대기 K = 내가 있는 대기열 경기 수
+   · 예상 시간(대기열만):
+       한 게임 = snap.gamePoint === 21 ? 12분 : 15분
+       코트 수 = snap.courtCount(설정 코트 수) · 없으면 snap.courts.length
+       지금 진행 중인 코트들의 평균 남은 시간(avgRemain)을 구해
+       - 대기 순번 qIdx 가 코트 수보다 작으면 '곧 차례'
+       - 그 밖에는 '약 (avgRemain + floor(qIdx / 코트수) × 한게임)분 뒤' (단순 추정, 1분 미만은 1분)
+   ===================================================================== */
+var MG_FIT_STEPS = [17.5,17,16.5,16,15.5,15,14.5,14,13.5,13,12.5,12,11.5,11,10.5,10];
+
+function mgMinsPerGame(){ return (snap && snap.gamePoint === 21) ? 12 : 15; }
+function mgCourtCount(){
+  if (!snap) return 1;
+  var cc = parseInt(snap.courtCount, 10) || (Array.isArray(snap.courts) ? snap.courts.length : 0);
+  return cc > 0 ? cc : 1;
+}
+/* 지금 진행 중인 코트들의 평균 남은 시간(분) — 경과가 한 게임 시간을 넘었으면 0 */
+function mgAvgRemainMin(mins){
+  var list = (snap && Array.isArray(snap.courts)) ? snap.courts : [];
+  var playing = 0, sum = 0, now = Date.now();
+  for (var i=0;i<list.length;i++){
+    var m = list[i];
+    if (!m) continue;
+    playing++;
+    var st = Number(m.startedAt) || now;
+    var left = mins - (now - st) / 60000;
+    if (left < 0) left = 0;
+    if (left > mins) left = mins;
+    sum += left;
+  }
+  return playing ? sum / playing : 0;
+}
+function mgEtaText(qIdx, courts, mins, avgRemain){
+  if (qIdx < courts) return '곧 차례';
+  var wait = Math.round(avgRemain + Math.floor(qIdx / courts) * mins);
+  if (wait < 1) wait = 1;
+  return '약 ' + wait + '분 뒤';
+}
+/* 내가 들어간 경기 — 진행 중 코트(번호 순) 먼저, 그 다음 남은 대기열(순번 순) */
+function collectMyGames(){
+  var out = { court:[], queue:[], player:null };
+  if (!snap || !me) return out;
+  var i, j, m, q, hit;
+  if (Array.isArray(snap.courts)){
+    for (i=0;i<snap.courts.length;i++){
+      m = snap.courts[i];
+      if (!m) continue;
+      hit = findMeIn(m.teamA || []) || findMeIn(m.teamB || []);
+      if (hit) out.court.push({ idx:i, match:m, hit:hit });
+    }
+  }
+  if (Array.isArray(snap.queue)){
+    for (j=0;j<snap.queue.length;j++){
+      q = snap.queue[j];
+      if (!q) continue;
+      hit = findMeIn(q.teamA || []) || findMeIn(q.teamB || []);
+      if (hit) out.queue.push({ idx:j, match:q, hit:hit });
+    }
+  }
+  if (Array.isArray(snap.players)){
+    for (i=0;i<snap.players.length;i++){
+      if (snap.players[i] && snap.players[i].name === me){ out.player = snap.players[i]; break; }
+    }
+  }
+  if (!out.player) out.player = (out.court[0] && out.court[0].hit) || (out.queue[0] && out.queue[0].hit) || null;
+  return out;
+}
+function mgNameHtml(p, subKind){
+  var cls = 'mg-nm';
+  var k = (subKind && SUB_KIND_SET[subKind]) ? subKind : '';
+  if (isMe(p)) cls += ' me';
+  if (k) cls += ' sub k-' + k;
+  return '<span class="' + cls + '"' + (k ? ' title="' + SUB_KIND_LABEL[k] + '"' : '') + '>' + esc(p && p.name) + '</span>';
+}
+function mgTeamHtml(team, side, subKinds){
+  var ks = subKinds ? sideKinds({ subKinds: subKinds }, side) : null;
+  return '<div class="mg-team">' + (team || []).map(function(p, i){
+    return mgNameHtml(p, ks ? ks[i] : '');
+  }).join('') + '</div>';
+}
+function mgCourtCard(g){
+  var m = g.match;
+  var kk = evKindOf(m.teamA, m.teamB);
+  var st = Number(m.startedAt) || Date.now();
+  var ms = Date.now() - st;
+  var ev = !!m.event;
+  return '<div class="mg-card mg-court k-' + kk + ' live' + (ev ? ' ev' : '') + (ms >= 15*60000 ? ' over' : '') + '">' +
+    '<div class="mg-top">' +
+      '<span class="mg-badge c">코트 ' + (g.idx + 1) + '</span>' +
+      '<span class="mg-live">경기 중</span>' +
+      '<span class="mg-kind">' + EVK_LABEL[kk] + '</span>' +
+      (ev ? '<span class="mg-ev">⚡ 이벤트</span>' : '') +
+      '<span class="mg-time" data-start="' + st + '">' + fmtElapsed(ms) + '</span>' +
+    '</div>' +
+    '<div class="mg-teams">' + mgTeamHtml(m.teamA, 'A', null) +
+      '<span class="mg-vs">VS</span>' + mgTeamHtml(m.teamB, 'B', null) + '</div>' +
+  '</div>';
+}
+function mgQueueCard(g, etaText){
+  var q = g.match;
+  var kk = evKindOf(q.teamA, q.teamB);
+  var ev = !!q.event;
+  return '<div class="mg-card mg-queue k-' + kk + (ev ? ' ev' : '') + '">' +
+    '<div class="mg-top">' +
+      '<span class="mg-badge q">대기 ' + (g.idx + 1) + '번</span>' +
+      '<span class="mg-kind">' + EVK_LABEL[kk] + '</span>' +
+      (ev ? '<span class="mg-ev">⚡ 이벤트</span>' : '') +
+      '<span class="mg-eta">' + esc(etaText) + '</span>' +
+    '</div>' +
+    '<div class="mg-teams">' + mgTeamHtml(q.teamA, 'A', q.subKinds) +
+      '<span class="mg-vs">VS</span>' + mgTeamHtml(q.teamB, 'B', q.subKinds) + '</div>' +
+  '</div>';
+}
+function mgEmptyHtml(title, sub){
+  return '<div class="mg-empty"><span class="em" aria-hidden="true">🏸</span><b>' + esc(title) + '</b><span>' + sub + '</span></div>';
+}
+function renderMyGames(){
+  var body = $('#mgBody');
+  if (!body) return;
+  var g = collectMyGames();
+  var mins = mgMinsPerGame();
+  var courts = mgCourtCount();
+  var avgRemain = mgAvgRemainMin(mins);
+  var titleEl = $('#mgTitle'), whoEl = $('#mgWho'), sumTx = $('#mgSumTx'), sumTm = $('#mgSumTm');
+  if (titleEl) titleEl.textContent = me || '내 경기';
+  if (whoEl){
+    if (g.player){
+      whoEl.textContent = (g.player.gender === 'F' ? '여' : '남') + ' · ' + normLevel(g.player.level) + '급';
+      whoEl.hidden = false;
+    } else { whoEl.hidden = true; }
+  }
+  if (sumTx) sumTx.textContent = '완료 ' + (g.player ? (parseInt(g.player.games, 10) || 0) : 0) + '게임 · 진행 ' + g.court.length + ' · 대기 ' + g.queue.length;
+  if (sumTm){
+    var ref = syncedAt || (snap && (Number(snap.pushedAt) || Number(snap.at))) || Date.now();
+    var rd = new Date(ref);
+    sumTm.textContent = pad2(rd.getHours()) + ':' + pad2(rd.getMinutes()) + ' 기준';
+  }
+  var html = '';
+  if (!snap){
+    html = mgEmptyHtml('남은 예정 경기가 없어요', '아직 태블릿 보드의 현황을 받지 못했어요.<br>보드가 켜지면 내 경기가 여기에 나타납니다.');
+  } else if (!g.court.length && !g.queue.length){
+    html = mgEmptyHtml('남은 예정 경기가 없어요', g.player
+      ? '진행 중인 코트와 남은 대기열에 아직 내 이름이 없어요.<br>코트에 들어가거나 대기열에 올라가면 여기에 바로 보입니다.'
+      : '이 이름은 아직 코트·대기열·선수 명단에 없어요.<br>이름을 다시 골라 주세요.');
+  } else {
+    g.court.forEach(function(gc){ html += mgCourtCard(gc); });
+    g.queue.forEach(function(gq){ html += mgQueueCard(gq, mgEtaText(gq.idx, courts, mins, avgRemain)); });
+    html += '<div class="mg-notes">' +
+      '<div>※ 끝난 경기 제외 · 진행 중 + 남은 대기열 기준 (예상 시간은 ' + mins + '분 기준 단순 추정)</div>' +
+      '<div>※ 대타 색: 주황=지각 · 보라=휴식 · 파랑=조퇴</div></div>';
+  }
+  var sc = body.scrollTop || 0;
+  body.innerHTML = html;
+  body.scrollTop = sc;
+  fitMyGameNames();
+  if (window.requestAnimationFrame) requestAnimationFrame(function(){ try { fitMyGameNames(); } catch(e){} });
+}
+/* 팀 박스 안 이름이 넘치면(4글자 이름 · 360px 좁은 폰) 넘치지 않을 때까지 글씨를 조금씩 줄입니다 */
+function mgTeamOverflows(teamEl){
+  var kids = teamEl.children, total = 0, i;
+  for (i=0;i<kids.length;i++) total += kids[i].getBoundingClientRect().width;
+  var cs = window.getComputedStyle(teamEl);
+  var gap = parseFloat(cs.columnGap) || parseFloat(cs.gap) || 0;
+  if (kids.length > 1) total += (kids.length - 1) * gap;
+  var pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
+  return total > (teamEl.clientWidth - pl - pr) + 0.5;
+}
+function fitMyGameNames(){
+  var body = $('#mgBody');
+  if (!body || !body.clientWidth) return;
+  var cards = $$('.mg-card .mg-teams', body);
+  cards.forEach(function(t){
+    var chosen = MG_FIT_STEPS[MG_FIT_STEPS.length - 1];
+    for (var i=0;i<MG_FIT_STEPS.length;i++){
+      t.style.fontSize = MG_FIT_STEPS[i] + 'px';
+      var over = false, teams = t.getElementsByClassName('mg-team');
+      for (var k=0;k<teams.length;k++){ if (mgTeamOverflows(teams[k])){ over = true; break; } }
+      if (!over){ chosen = MG_FIT_STEPS[i]; break; }
+    }
+    t.style.fontSize = chosen + 'px';
+  });
+}
+function openMyGames(){
+  if (!me) return;
+  var ov = $('#mgOverlay');
+  if (!ov) return;
+  mgOpen = true;
+  ov.hidden = false;
+  document.documentElement.classList.add('mg-open');
+  renderMyGames();
+}
+function closeMyGames(){
+  var ov = $('#mgOverlay');
+  mgOpen = false;
+  if (ov) ov.hidden = true;
+  document.documentElement.classList.remove('mg-open');
+}
+
 /* ------------------------------ 이름 고르기 ------------------------------ */
 function allNames(){
   var out = [], seen = {};
@@ -1324,7 +1677,9 @@ function pickName(name){
   $('#meInput').value = name;
   sugOpen = false;
   renderSug();
+  try { $('#meInput').blur(); } catch(e){}    /* 모바일 키보드 닫기 */
   render();
+  openMyGames();                              /* v37 — 이름을 고르면 내 경기 모아보기 팝업을 바로 엽니다 */
 }
 
 /* ------------------------------ 시계 ------------------------------ */
@@ -1335,7 +1690,7 @@ function tick(){
     var ms = Date.now() - parseInt(el.dataset.start, 10);
     if (isNaN(ms)) return;
     el.textContent = fmtElapsed(ms);
-    var card = el.closest('.court');
+    var card = el.closest('.court, .mg-card');
     if (card) card.classList.toggle('over', ms >= 15*60000);
   });
   /* 내 코트 경과 시간도 1초마다 */
@@ -1350,14 +1705,23 @@ function tick(){
 
 /* ------------------------------ 시작 ------------------------------ */
 function bind(){
-  $('#btnRefresh').addEventListener('click', function(){
-    if (busy) return;
-    busy = true;
-    this.classList.add('spin');
-    poll(true);
-    if (!snap) loadRoster(true);
-    setTimeout(markDone, 6000);
+  $('#btnRefresh').addEventListener('click', function(){ manualRefresh(this); });
+
+  /* ===== v37 — 내 경기 모아보기 팝업: 열기/닫기 ===== */
+  var badge = $('#meBadge');
+  if (badge){
+    badge.addEventListener('click', function(){ if (me) openMyGames(); });
+    badge.addEventListener('keydown', function(e){
+      if (me && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); openMyGames(); }
+    });
+  }
+  $('#mgCloseX').addEventListener('click', closeMyGames);
+  $('#mgClose').addEventListener('click', closeMyGames);
+  $('#mgOverlay').addEventListener('click', function(e){ if (e.target === this) closeMyGames(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && mgOpen){ e.preventDefault(); closeMyGames(); }
   });
+  $('#mgRefresh').addEventListener('click', function(){ manualRefresh(this); });
 
   var input = $('#meInput');
   input.value = me;
@@ -1379,7 +1743,9 @@ function bind(){
     pickName(b.dataset.name);
   });
   $('#meClear').addEventListener('click', function(){
-    saveMe(''); input.value = ''; sugOpen = false; renderSug(); render(); input.focus();
+    saveMe(''); input.value = ''; sugOpen = false; renderSug();
+    if (mgOpen) closeMyGames();
+    render(); input.focus();
   });
   document.addEventListener('pointerdown', function(e){
     if (!sugOpen) return;
@@ -1392,7 +1758,7 @@ function bind(){
       var local = readLocalLive();
       if (local && !syncUrlNow()){ applyLive(local); src = 'local'; render(); }
     }
-    if (e.key === LS_ME){ readMe(); $('#meInput').value = me; render(); }
+    if (e.key === LS_ME){ readMe(); $('#meInput').value = me; if (!me && mgOpen) closeMyGames(); render(); }
   });
   try {
     if ('BroadcastChannel' in window){
@@ -1408,7 +1774,7 @@ function bind(){
     if (!document.hidden){ poll(false); }
   });
   window.addEventListener('online', function(){ poll(false); });
-  window.addEventListener('resize', function(){ try { fitQueueNames(); } catch(e){} try { fitCourtNames(); } catch(e){} });
+  window.addEventListener('resize', function(){ try { fitQueueNames(); } catch(e){} try { fitCourtNames(); } catch(e){} if (mgOpen) { try { fitMyGameNames(); } catch(e){} } });
 }
 
 function boot(){
