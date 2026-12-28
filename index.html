@@ -9987,6 +9987,22 @@ function importAfter(res, src){
   toast((src ? src + ' ' : '') + importMsg(res), { kind:'warn', ms:4000 });
 }
 
+/* 응답 시트가 아직 0건일 때 — 구글 폼 응답 시트는 HTTP 200 으로 머리글 한 줄만 돌려준다
+   ("타임스탬프","이름","성별","급수" …). 첫 줄(비어 있지 않은 첫 행) 칸에 그런 머리글 단어가
+   있으면 진짜 빈 시트(응답 0건)로 보고 true, 머리글조차 없는 이상한 텍스트면 false. */
+function isSheetHeaderLine(text){
+  var lines = String(text).split(/\r?\n/);
+  var first = '';
+  for (var i = 0; i < lines.length; i++){ if (lines[i].trim()){ first = lines[i]; break; } }
+  if (!first) return false;
+  var cells = splitRow(first).filter(function(c){ return !!c; });
+  if (cells.length < 2) return false;
+  var re = /^(타임\s*스탬프|timestamp|이름|성명|성함|참가자|선수|name|성별|gender|급수|level|실력|전화|연락처|뒤\s*4|휴대폰|phone|강도|intensity|각오|파트너|partner|회비|납부|뒷풀이|뒤풀이|after)/i;
+  var hit = 0;
+  for (var j = 0; j < cells.length; j++){ if (re.test(cells[j])) hit++; }
+  return hit >= 1;
+}
+
 /* 공개 시트에서 CSV를 읽어 명단 줄로 돌려준다 — [시트 연동] 모달과 상단 [↻ 명단 업데이트]가 함께 쓴다.
    · 1) 브라우저에서 공개 시트 CSV 직접 읽기(CORS 허용 시)
    · 2) 같은 서버에 백엔드(app.py)가 있으면 그쪽으로(로컬 실행용) */
@@ -10010,7 +10026,11 @@ function fetchSheetRows(id){
       .then(function(text){
         if (/^\s*<(!doctype|html)/i.test(text)) throw new Error('not csv');
         var rows = parseRoster(text);
-        if (!rows.length) throw new Error('empty');
+        if (!rows.length){
+          /* v79.15 — 응답 0건 시트: 머리글만 있는 정상 CSV면 에러 대신 빈 명단([])으로 돌려준다 */
+          if (isSheetHeaderLine(text)) return [];
+          throw new Error('empty');
+        }
         return rows;
       })
       .catch(function(){ return tryCsv(i + 1); });
@@ -10044,7 +10064,10 @@ function refreshRoster(){
   fetchSheetRows(id).then(function(rows){
     var res = importRows(rows);
     done();
-    if (res.added){
+    if (!rows.length){
+      /* v79.15 — 시트에 머리글만 있고 응답이 0건일 때 */
+      toast('아직 제출된 설문이 없어요 (0명)', { kind:'warn', ms:3000 });
+    } else if (res.added){
       if (btn){ btn.classList.add('updated'); setTimeout(function(){ btn.classList.remove('updated'); }, 600); }
       toast('새 신청자 ' + res.added + '명을 출석 대기에 넣었어요', { kind:'warn', ms:4000 });
     } else {
@@ -10106,6 +10129,11 @@ function openSheetModal(){
       if (msg) toast(msg, {kind: kind || '', ms: 4200});
     };
     var useRows = function(rows, src){
+      if (!rows.length){
+        /* v79.15 — 시트에 머리글만 있고 응답이 0건일 때 */
+        done('아직 제출된 설문이 없어요 (0명). 새 응답이 들어오면 [↻ 명단 업데이트] 한 번으로 불러올 수 있어요.', 'warn');
+        return;
+      }
       var out = importRows(rows);
       done(null);
       importAfter(out, src);
