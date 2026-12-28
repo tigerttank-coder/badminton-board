@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="현황">
 <meta name="description" content="내멋대로78 배드민턴 모임 — 코트·대기열·대기자 명단을 폰에서 보기 전용으로 확인합니다">
-<meta name="page-version" content="v38">
+<meta name="page-version" content="v39">
 <style>
 /* ===== 내멋대로78 실시간 현황 — 보기 전용 (인디고 & 스카이) ===== */
 *,*::before,*::after{box-sizing:border-box}
@@ -1271,6 +1271,8 @@ function courtRow(ids, cls, subs){
   return html;
 }
 
+/* ===== v39 (page-version v39) — 보드 v79.16 전체 초기화 빈 스냅숏({empty:true, resetAt, courts:[], players:[]})에서도
+   0코트·0대기·0대기자로 깨끗하게 표시 (코트 칸이 0개일 때 안내 문구) ===== */
 function renderCourts(){
   var wrap = $('#courts');
   var n = snap ? (snap.courtCount || snap.courts.length || 0) : 0;
@@ -1279,6 +1281,12 @@ function renderCourts(){
     $('#courtCnt').textContent = '0';
     wrap.innerHTML = '<div class="empty-note">아직 코트 정보가 없어요.<br>' +
       (roster ? '태블릿에서 게임보드를 열면 <b>코트·대기열</b>이 여기에 실시간으로 나타납니다.' : '모임이 시작되면 코트 현황이 여기에 나타납니다.') + '</div>';
+    return;
+  }
+  /* v39 — 전체 초기화된 빈 현황(courts:[]) — 코트 칸 없이 0으로 안내 */
+  if (!n){
+    $('#courtCnt').textContent = '0';
+    wrap.innerHTML = '<div class="empty-note">아직 진행 중인 코트가 없어요.<br>모임이 시작되면 코트 현황이 여기에 나타납니다.</div>';
     return;
   }
   var mineCourt = 0;
@@ -1456,6 +1464,13 @@ function renderWaiting(){
       '<span class="games' + ((p.games||0)===0?' zero':'') + '">' + (p.games||0) + '게임</span></span></div>';
   };
   var html = '';
+  /* v39 — 전체 초기화된 빈 현황(인원·코트·대기열 모두 0)은 '참가자 없음' 안내 */
+  if (!snap.players.length && !snap.queue.length && !snap.courts.some(function(m){ return !!m; })){
+    $('#waitCnt').textContent = '0';
+    $('#waitHint').textContent = '';
+    box.innerHTML = '<div class="empty-note">아직 참가자가 없어요.<br>모임이 시작되고 태블릿 보드에 명단이 들어오면 여기에 보입니다.</div>';
+    return;
+  }
   if (idle.length){
     html += '<div class="wgrp"><div class="wgrp-t">🙋 기다리는 중 <span>' + idle.length + '명</span></div><div class="wlist">' +
       idle.map(function(p){ return card(p); }).join('') + '</div></div>';

@@ -1775,6 +1775,47 @@ table.brk td.bc.x{background:var(--purpleL)}
   .modal.confirm-big .endcf-note{font-size:15px}
 }
 
+/* ===== v79.16 — 🧨 전체 초기화(보상 기록 포함) 확인 창 (.modal.resetx)
+   태블릿·폰에서 읽기 좋고 누르기 좋게 — 경고 상자 · 체크박스 1개 · [취소] / [전체 초기화 실행]. */
+.modal.resetx{max-width:min(720px, 94vw); border-radius:20px}
+.modal.resetx .mhead{padding:20px 24px 14px}
+.modal.resetx .mhead h2{font-size:28px; font-weight:900; letter-spacing:-.8px; line-height:1.25; padding-right:50px}
+.modal.resetx .mhead p{font-size:15px; margin-top:5px; line-height:1.5}
+.modal.resetx .mx{width:42px; height:42px; border-radius:12px; font-size:19px; right:14px; top:14px}
+.modal.resetx .mbody{padding:16px 24px 14px; font-size:17px; line-height:1.55}
+.modal.resetx .mfoot{display:grid; grid-template-columns:1fr 1.15fr; gap:12px; padding:13px 24px calc(18px + env(safe-area-inset-bottom)); flex-wrap:nowrap}
+.modal.resetx .mfoot .btn{width:100%; justify-content:center; min-height:68px; padding:0 14px; border-radius:14px; font-size:22px; font-weight:900; letter-spacing:-.5px}
+.modal.resetx .mfoot .btn.ghost{background:var(--panel2); border:2px solid var(--line); color:var(--ink)}
+.modal.resetx .mfoot .btn.ghost:hover{border-color:var(--ink3)}
+.modal.resetx .mfoot .btn.danger{border-width:2px; background:var(--red); color:#fff}
+.modal.resetx .frwarn{background:var(--redL); border:2px solid var(--red); border-radius:14px; padding:13px 15px; color:var(--ink)}
+.modal.resetx .frwarn .frt{font-size:18px; font-weight:900; color:var(--red); letter-spacing:-.4px; margin-bottom:7px; line-height:1.3}
+.modal.resetx .frwarn ul{margin:0; padding-left:19px; display:flex; flex-direction:column; gap:5px}
+.modal.resetx .frwarn li{font-size:16px; font-weight:700; line-height:1.45; word-break:keep-all}
+.modal.resetx .frwarn b{font-weight:900}
+.modal.resetx .frwarn p{margin:9px 0 0; font-size:15px; font-weight:700; line-height:1.5; word-break:keep-all}
+.modal.resetx .frkeep{font-size:14.5px; font-weight:700; color:var(--ink2); line-height:1.5; margin:11px 2px 0; word-break:keep-all}
+.modal.resetx .frcheck{display:flex; align-items:center; gap:10px; margin-top:12px; padding:12px 13px; border:2px solid var(--line); border-radius:13px; background:var(--panel2); cursor:pointer; font-size:16px; font-weight:800; line-height:1.4; word-break:keep-all}
+.modal.resetx .frcheck input{flex:0 0 auto; width:26px; height:26px; accent-color:var(--red); margin:0}
+.modal.resetx .frcheck.on{border-color:var(--red); background:var(--redL)}
+@media (prefers-color-scheme: dark){ .modal.resetx .mfoot .btn.danger{color:#0b1622} }
+@media (max-width:600px){
+  .modal.resetx{border-radius:16px}
+  .modal.resetx .mhead{padding:15px 15px 11px}
+  .modal.resetx .mhead h2{font-size:20px; padding-right:42px}
+  .modal.resetx .mhead p{font-size:12.5px}
+  .modal.resetx .mx{width:36px; height:36px; border-radius:10px; font-size:16px; right:11px; top:11px}
+  .modal.resetx .mbody{padding:12px 14px 10px; font-size:14.5px}
+  .modal.resetx .frwarn .frt{font-size:15px}
+  .modal.resetx .frwarn li{font-size:13.5px}
+  .modal.resetx .frwarn p{font-size:13px}
+  .modal.resetx .frkeep{font-size:12.5px}
+  .modal.resetx .frcheck{font-size:13.5px; padding:10px 10px; gap:8px}
+  .modal.resetx .frcheck input{width:22px; height:22px}
+  .modal.resetx .mfoot{gap:8px; padding:10px 14px calc(13px + env(safe-area-inset-bottom))}
+  .modal.resetx .mfoot .btn{min-height:54px; font-size:17px; padding:0 8px}
+}
+
 </style>
 </head>
 <body>
@@ -2206,6 +2247,7 @@ function save(opt){
 var LS_LIVE = 'badminton.live.v1';
 var LS_SYNC_URL = 'badminton.sync.url';
 var LS_TOUCH = 'badminton.board.updatedAt';   // 이 기기 보드를 마지막으로 실제 조작한 시각
+var LS_RESET = 'badminton.board.resetAt.v1';  // v79.16 — 이 기기에 저장된 전체 초기화 시각(ms). 서버 resetAt 보다 작으면 옛 기록으로 보고 서버 덮어쓰기를 막는다
 var SYNC_URL = 'https://script.google.com/macros/s/AKfycbzkQ4DpWvdxiK584p0PzimnVRWpgrYWVjw31C_c84PYM_T-b7q7aPAo8n7QaH2OZWKSDw/exec';   // 배포한 Apps Script 웹앱(모든 기기 기본 연결)
 var PAGES_BASE = 'https://tigerttank-coder.github.io/badminton-board/';   // 회원에게 보내는 현황 페이지 주소
 var bcLive = null;
@@ -2218,6 +2260,10 @@ var localUpdatedAt = 0;    // 이 기기에서 마지막으로 보드를 바꾼 
 var lastServerAt = 0;      // 서버에서 확인한 마지막 수정 시각
 var pendingServer = null;  // 선택·모달 편집 중이라 잠시 미뤄 둔 서버 현황
 var pushAfterPull = false; // 확인 중에 생긴 변경을 확인이 끝난 뒤 서버로 보냅니다
+var boardResetAt = 0;      // v79.16 — 이 기기의 전체 초기화 시각(ms). 서버 resetAt 보다 작으면 이 기기 기록은 옛 기록
+var serverResetAt = 0;     // v79.16 — 서버에서 마지막으로 확인한 전체 초기화 시각(ms)
+var resetChecked = false;  // v79.16 — 서버 resetAt 을 한 번이라도 확인했는지(확인 전에는 서버로 아무것도 올리지 않는다)
+var legacyEmptyBlock = false; // v79.16 — resetAt 없는 옛 빈 서버({v:1,empty:true})를 옛 기록으로 덮지 않도록 막는 표시
 try { if ('BroadcastChannel' in window) bcLive = new BroadcastChannel('badminton.board'); } catch(e){ bcLive = null; }
 
 /* 이 기기의 마지막 수정 시각 — 저장/불러오기 */
@@ -2235,6 +2281,18 @@ function loadTouch(){
   localUpdatedAt = v || 0;
 }
 loadTouch();
+
+/* v79.16 — 전체 초기화 시각(resetAt) 읽기/저장.
+   서버 스냅숏의 resetAt 보다 이 값이 작으면 이 기기의 localStorage 는 초기화 전 옛 기록이다. */
+function loadResetAt(){
+  try { boardResetAt = parseInt(localStorage.getItem(LS_RESET), 10) || 0; } catch(e){ boardResetAt = 0; }
+  return boardResetAt;
+}
+function saveResetAt(v){
+  boardResetAt = parseInt(v, 10) || 0;
+  try { if (boardResetAt) localStorage.setItem(LS_RESET, String(boardResetAt)); else localStorage.removeItem(LS_RESET); } catch(e){}
+}
+loadResetAt();
 
 function syncUrlNow(){
   try { var v = localStorage.getItem(LS_SYNC_URL); if (v && /^https:\/\//.test(v)) return v.trim(); } catch(e){}
@@ -2277,9 +2335,21 @@ function liveSnapshot(){
   var preEvents = (state.preEvents || []).map(function(e){
     return { id:e.id, players:(e.players||[]).slice(), countGame:e.countGame !== false, afterSet:parseInt(e.afterSet,10) || 0 };
   });
-  return { v:1, at:localUpdatedAt || now(), pushedAt:now(), club:CLUB_NAME, meeting:state.meeting || '', courtCount:courts.length,
-           courts:courts, courtReserved:reserved, queue:queue, players:players, rw:rewardForSync(), preEvents:preEvents,
+  /* v79.16 — 아무것도 없는 빈 보드(인원·대기열·코트·모임명·보상 원장 모두 없음)는
+     서버의 '전체 초기화 빈 스냅숏'과 같은 모양(empty:true · courts:[])으로 보낸다.
+     → 다른 기기·현황판(status.html)이 0명·0코트·0대기로 깨끗하게 보인다. */
+  var bare = isEmptyBoard() && !state.meeting && !hasRewardEntries();
+  return { v:1, at:localUpdatedAt || now(), pushedAt:now(), resetAt:boardResetAt, empty: bare, club:CLUB_NAME,
+           meeting: bare ? '' : (state.meeting || ''), courtCount: bare ? 0 : courts.length,
+           courts: bare ? [] : courts, courtReserved: bare ? [] : reserved, queue: bare ? [] : queue,
+           players: bare ? [] : players, rw:rewardForSync(), preEvents: bare ? [] : preEvents,
            gamePoint: state.gamePoint === 21 ? 21 : 25 };   /* v67 — 1년 누적 보상 원장도 함께 · v79.8 한게임점수 */
+}
+/* 보상 원장(올해 누적 base · 지금 모임 cur.m)에 기록이 하나라도 있는지 — v79.16 */
+function hasRewardEntries(){
+  var rw = state && state.rewards;
+  if (!rw) return false;
+  return Object.keys(rw.base || {}).length > 0 || Object.keys((rw.cur && rw.cur.m) || {}).length > 0;
 }
 /* 이 기기 보드가 비어 있는지 — 빈 보드로 서버를 덮어쓰지 않을 때 씁니다 */
 function isEmptyBoard(){
@@ -2300,6 +2370,12 @@ function publishLocalOnly(){
 function publishLive(immediate, force){
   if (!bootDone || !state) return;
   if (pullPending){ if (immediate) pushAfterPull = true; return; }
+  /* v79.16 — 서버 resetAt 을 확인하기 전에는 아무것도 올리지 않는다(확인 전 옛 localStorage 가 서버를 덮어쓰지 않게) */
+  if (!resetChecked) return;
+  /* v79.16 — 서버가 이 기기보다 새로 전체 초기화됐으면(서버 resetAt > 로컬 resetAt) 옛 기록을 절대 올리지 않는다 */
+  if (serverResetAt > boardResetAt) return;
+  /* v79.16 — resetAt 없는 옛 빈 서버에는 옛 기록을 자동으로 올리지 않는다 */
+  if (!force && legacyEmptyBlock) return;
   if (isEmptyBoard() && !pullOk) return;
   if (!force && lastServerAt && lastServerAt > localUpdatedAt + NEWER_MS) return;   // 서버가 더 최신 — 다음 동기화에서 이어받습니다
   var snap;
@@ -2369,6 +2445,8 @@ function applyServerState(data, opt){
   /* v79.8 — 한게임점수(25·21)도 다른 기기에서 이어받는다(옛 현황에 없으면 이 기기 값을 유지) */
   if (data.gamePoint === 25 || data.gamePoint === 21) state.gamePoint = data.gamePoint;
   state.meeting = (typeof data.meeting === 'string') ? data.meeting : (state.meeting || '');
+  var sResetIn = parseInt(data.resetAt, 10) || 0;   /* v79.16 — 서버가 확인해 준 전체 초기화 시각 */
+  if (sResetIn) serverResetAt = Math.max(serverResetAt, sResetIn);
   state = normalize(state);
   applyRewardsFromServer(data.rw);   /* v67 — 다른 기기의 1년 누적 보상 원장도 함께 이어받는다 */
   rebuildIndex();
@@ -2380,6 +2458,84 @@ function applyServerState(data, opt){
   pauseQuiet = false;
   render();
   if (opt.toast !== false) toast(opt.toast || '다른 기기의 최신 현황을 불러왔어요', { kind:'warn', ms:3000 });
+}
+/* ===== v79.16 — 🧹 전체 초기화(resetAt) · 다른 기기의 옛 localStorage 덮어쓰기 방지 =====
+   · 전체 초기화할 때 resetAt = Date.now() 를 로컬(LS_RESET)과 서버 스냅숏(resetAt)에 함께 박는다.
+   · 다른 기기(태블릿·폰·카톡 인앱)는 열 때·10초마다 서버 스냅숏의 resetAt 을 보고, 이 기기 값보다 새로우면
+     로컬의 인원·코트·대기열·모임명·2급수↓ 보상 원장을 비우고 resetAt 을 서버 값으로 맞춘다(서버로 아무것도 안 올림).
+   · resetAt 을 서버와 맞춘 뒤 생긴 새 변경은 그대로 서버에 올라간다. */
+function emptyRewards(){ return normRewards({ year: (new Date()).getFullYear() }); }
+function clearRewardsArchive(){ try { localStorage.removeItem(LS_REWARDS_ARCHIVE); } catch(e){} }
+/* 설정값(코트 수·시트 주소·음성/자동 채우기·한게임점수)만 남기고 보드를 빈 상태로 된다.
+   되돌리기(undoStack)도 비워 전체 초기화 뒤 옛 기록이 살아나지 않게 한다. */
+function wipeBoardKeepSettings(){
+  var keep = { courtCount: (state ? state.courtCount : 6),
+               settings: (state ? state.settings : null),
+               sheetId: (state ? state.sheetId : ''),
+               gamePoint: (state ? state.gamePoint : 25) };
+  state = normalize(emptyState());
+  state.courtCount = clamp(parseInt(keep.courtCount, 10) || 6, 1, 12);
+  state.courts = new Array(state.courtCount).fill(null);
+  state.courtReserved = new Array(state.courtCount).fill(null);
+  if (keep.settings && typeof keep.settings === 'object') state.settings = keep.settings;
+  state.sheetId = keep.sheetId || '';
+  state.gamePoint = keep.gamePoint === 21 ? 21 : 25;
+  state.rewards = emptyRewards();
+  state = normalize(state);
+  rewardsAdoptedSid = '';
+  undoStack.length = 0;
+  pendingServer = null;
+  pushAfterPull = false;
+  try { clearSeqFill(); } catch(e){}
+  try { clearSel(); } catch(e){}
+  rebuildIndex();
+  saveRewardMirror();
+  clearRewardsArchive();
+}
+/* 서버가 이 기기보다 새로 초기화됨 — 옛 기록을 서버로 올리지 않고 이 기기도 빈 상태로 맞춘다 */
+function adoptServerReset(resetAt, data, opt){
+  opt = opt || {};
+  var had = !!(state && (state.players.length || state.queue.length || courtMatches().length ||
+              hasRewardEntries() || state.meeting || boardResetAt));
+  try { Array.prototype.slice.call(document.querySelectorAll('#modalRoot .mask')).forEach(function(x){ x.remove(); }); } catch(e){}
+  wipeBoardKeepSettings();
+  saveResetAt(resetAt);
+  serverResetAt = Math.max(serverResetAt, resetAt);
+  legacyEmptyBlock = false;
+  resetChecked = true;
+  pullOk = true;
+  saveTouch(parseInt(data && data.at, 10) || resetAt);
+  pauseQuiet = true;
+  save({ noTouch:true, noPush:true });
+  pauseQuiet = false;
+  render();
+  if (opt.toast !== false && had) toast(opt.toast || '다른 기기(또는 서버)에서 초기화되어 이 기기 기록도 비웠어요.', {kind:'warn', ms:4200});
+  return true;
+}
+/* 전체 초기화 때 서버로 보내는 빈 스냅숏 — 현황판(status.html)은 0코트·0대기·0명으로 그린다 */
+function resetEmptySnapshot(t){
+  var rw = emptyRewards();
+  return { v:1, empty:true, resetAt:t, club:CLUB_NAME, meeting:'',
+           courts:[], courtReserved:[], queue:[], players:[], preEvents:[],
+           rw:{ v:1, year:rw.year, base:{}, cur:{ sid:rw.cur.sid, date:'', t:0, m:{} } },
+           at:t, pushedAt:t };
+}
+function sendEmptyReset(t){
+  var snap = resetEmptySnapshot(t);
+  try { localStorage.setItem(LS_LIVE, JSON.stringify(snap)); } catch(e){}
+  try { if (bcLive) bcLive.postMessage({ type:'live', state:snap }); } catch(e){}
+  var url = syncUrlNow();
+  if (!url){ toast('전체 초기화 완료 — 이 기기 기록을 모두 비쉈어요.', {kind:'ok', ms:3200}); return; }
+  fetch(url, { method:'POST', mode:'no-cors', cache:'no-store',
+               headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body:JSON.stringify(snap) })
+    .then(function(){
+      lastPushAt = now(); lastPushErr = '';
+      toast('전체 초기화 완료 — 서버에도 빈 상태로 반영했어요.', {kind:'ok', ms:3400});
+    })
+    .catch(function(){
+      lastPushErr = '전송 실패';
+      toast('이 기기는 비쉈지만 서버 반영에 실패했어요 — 잠시 뒤 [⋯ → 📡 현황 동기화 → 지금 보내기]를 눌러 다시 보내 주세요.', {kind:'err', ms:5200});
+    });
 }
 /* 미뤄 둔 서버 현황을 지금 반영해도 되면 반영합니다(편집이 끝난 뒤) */
 function flushPendingServer(){
@@ -2421,24 +2577,52 @@ function pullFromServer(opts){
       if (should){ try { publishLive(true); } catch(e){} }
       after(res);
     };
+    /* v79.16 — 서버 스냅숏의 resetAt 을 먼저 본다. 서버가 이 기기보다 새로 초기화됐으면(서버 resetAt > 로컬 resetAt)
+       옛 기록을 서버로 절대 올리지 않고 이 기기도 빈 상태로 맞춘다. */
+    var validSnap = !!(data && data.v);
+    var sReset = validSnap ? (parseInt(data.resetAt, 10) || 0) : 0;
+    if (validSnap){
+      resetChecked = true;
+      if (sReset > serverResetAt) serverResetAt = sReset;
+    }
+    if (validSnap && sReset > boardResetAt){
+      adoptServerReset(sReset, data, opts);
+      pushAfterPull = false;
+      renderIfShown();
+      after({ ok:true, reason:'reset', players:0 }); return;
+    }
     /* 서버도 비어 있음({v:1,empty:true} 또는 선수 0명) — 이 기기의 보드를 그대로 씁니다 */
     var serverEmpty = false;
-    if (data && data.v){
+    if (validSnap){
       if (!Array.isArray(data.players)) serverEmpty = !!data.empty;
       else serverEmpty = !data.players.length;
     }
     if (serverEmpty){
       pullOk = true; renderIfShown();
+      /* v79.16 — resetAt 이 없는 옛 빈 서버({v:1,empty:true})에는 옛 기록을 자동으로 올리지 않는다 */
+      if (!sReset && !boardResetAt){
+        legacyEmptyBlock = true;
+        pushAfterPull = false;
+        after({ ok:true, reason:'empty', players:0 }); return;
+      }
+      legacyEmptyBlock = false;
+      /* v79.16 — 이 기기도 완전히 빈 상태(인원·보상·모임명 없음)이고 resetAt 도 같으면 서버 빈 스냅숏을 그대로 둔다 */
+      if (isEmptyBoard() && !state.meeting && !hasRewardEntries()){
+        pushAfterPull = false;
+        after({ ok:true, reason:'empty', players:0 }); return;
+      }
       out({ ok:true, reason:'empty', players:0 }, opts.pushAfter); return;
     }
-    if (!data || !data.v || !Array.isArray(data.players)){
+    if (!validSnap || !Array.isArray(data.players)){
       renderIfShown();
       out({ ok:false, reason: reason || 'error' }); return;
     }
     var serverAt = parseInt(data.at, 10) || 0;
     if (serverAt) lastServerAt = serverAt;
-    /* 서버가 더 최신인가 — 이 기기가 비어 있으면 서버 모임을 바로 이어받습니다 */
-    var newer = !!opts.force || (serverAt > localUpdatedAt + NEWER_MS) || (isEmptyBoard() && !!data.players.length);
+    /* 서버가 더 최신인가 — 이 기기가 비어 있으면 서버 모임을 바로 이어받습니다.
+       v79.16 — 이 기기 resetAt 이 서버보다 새로우면(초기화 직후 서버 반영 전) 옛 서버 상태를 되돌아오지 않는다 */
+    var localNewerReset = boardResetAt > sReset;
+    var newer = !localNewerReset && (!!opts.force || (serverAt > localUpdatedAt + NEWER_MS) || (isEmptyBoard() && !!data.players.length));
     if (!newer){
       pullOk = true; renderIfShown();
       out({ ok:false, reason:'kept', players:state.players.length }, opts.pushAfter); return;
@@ -2630,7 +2814,7 @@ function openModal(opt){
   var mask = document.createElement('div');
   mask.className = 'mask';
   var box = document.createElement('div');
-  box.className = 'modal' + (opt.wide ? ' wide' : '') + (opt.big ? ' confirm-big' : '');
+  box.className = 'modal' + (opt.wide ? ' wide' : '') + (opt.big ? ' confirm-big' : '') + (opt.cls ? ' ' + opt.cls : '');
   box.innerHTML =
     '<div class="mhead"><h2>' + esc(opt.title) + '</h2>' +
     (opt.sub ? '<p>' + opt.sub + '</p>' : '') +
@@ -10877,6 +11061,66 @@ function endMeeting(){
     save(); render();
   });
 }
+/* ------------------------------ v79.16 🧨 전체 초기화 (보상 기록 포함) ------------------------------
+   모임 종료와 달리 2급수↓ 보상 원장(올해 누적 base · 지금 모임 cur)과 모임명까지 전부 비우고,
+   서버(공유 저장소)에도 빈 스냅숏(empty:true · resetAt)을 바로 보낸다.
+   이중 확인: 체크박스 1개를 체크해야 [전체 초기화 실행] 버튼이 켜진다(오터치 방지). 되돌릴 수 없다. */
+function openFullResetConfirm(){
+  var n = state.players.length;
+  var playing = courtMatches().length;
+  var q = state.queue.length;
+  var hist = (state.history || []).length;
+  var rw = normRewards(state.rewards);
+  var nb = Object.keys(rw.base || {}).length;
+  var nc = Object.keys((rw.cur && rw.cur.m) || {}).length;
+  var body = document.createElement('div');
+  body.innerHTML =
+    '<div class="frwarn">' +
+      '<div class="frt">⚠️ 되돌릴 수 없어요 — 지금 모두 지워집니다</div>' +
+      '<ul>' +
+        '<li>현재 인원 <b>' + n + '명</b> · 진행 코트 <b>' + playing + '면</b> · 대기열 <b>' + q + '팀</b> · 종료 기록 <b>' + hist + '건</b></li>' +
+        '<li>모임명(부제목) <b>' + (state.meeting ? esc(state.meeting) : '(없음)') + '</b> → 지워짐</li>' +
+        '<li>🎁 <b>2급수↓ 보상 기록</b> — 올해 누적 <b>' + nb + '명</b> · 지금 모임 <b>' + nc + '명</b> → 모두 0으로 비움</li>' +
+      '</ul>' +
+      '<p>빈 보드가 <b>서버(공유 저장소)에도 그대로 반영</b>되어, 다른 기기에 남아 있던 옛 기록도 함께 비워집니다.</p>' +
+    '</div>' +
+    '<p class="frkeep">남는 것 — 시트 주소 · 코트 수(' + state.courtCount + '면) · 한게임점수(' + state.gamePoint + '점) · 음성/자동 채우기 설정</p>' +
+    '<label class="frcheck" id="frAckLab" for="frAck"><input type="checkbox" id="frAck"><span>보상 기록까지 모두 지워지며 <b>되돌릴 수 없다</b>는 것을 확인했어요</span></label>';
+  var m = openModal({
+    title:'🧨 전체 초기화 (보상 기록 포함)',
+    sub:'인원 · 코트 · 대기열 · 모임명 · 2급수↓ 보상 기록을 전부 비우고 서버에도 반영합니다.',
+    cls:'resetx',
+    body: body,
+    actions:[
+      { label:'취소', kind:'ghost' },
+      { label:'전체 초기화 실행', kind:'danger', disabled:true, onClick:function(c){ c(); fullResetNow(); } }
+    ]
+  });
+  var btn = m.foot.querySelectorAll('button')[1];
+  var ack = $('#frAck', body);
+  var lab = $('#frAckLab', body);
+  ack.addEventListener('change', function(){
+    btn.disabled = !ack.checked;
+    if (lab) lab.classList.toggle('on', ack.checked);
+  });
+  void m;
+}
+function fullResetNow(){
+  var t = Date.now();
+  wipeBoardKeepSettings();
+  saveResetAt(t);
+  serverResetAt = t;
+  resetChecked = true;
+  legacyEmptyBlock = false;
+  pullOk = true;
+  lastServerAt = t;
+  saveTouch(t);
+  pauseQuiet = true;
+  save({ noTouch:true, noPush:true });   // 로컬 저장 + 같은 기기 미리보기만(서버에는 아래 빈 스냅숏을 바로 보냄)
+  pauseQuiet = false;
+  render(); syncControls();
+  sendEmptyReset(t);
+}
 /* ------------------------------ 옛 예시 24명 자동 정리 ------------------------------ */
 /* 옛 버전이 처음 열 때 넣던 예시 명단. 이 이름들이 보드 대부분을 차지하면
    '아직 손대지 않은 시험용 샘플 보드'로 본다. */
@@ -11057,6 +11301,7 @@ function openMoreMenu(){
   body.innerHTML =
     '<div style="display:flex;flex-direction:column;gap:7px">' +
       '<button class="btn" data-mo="endMeeting" style="justify-content:flex-start;border:2px solid var(--red);background:var(--redL);color:var(--red);font-weight:800;font-size:13px;padding:11px 12px">🧹 모임 종료 · 명단 전체 비우기 <small style="font-weight:700;color:var(--red)">(명단·기록 삭제)</small></button>' +
+      '<button class="btn" data-mo="fullReset" style="justify-content:flex-start;border:2px solid #7f1d1d;background:#b91c1c;color:#fff;font-weight:900;font-size:15px;padding:14px 14px;min-height:56px;white-space:normal;text-align:left;line-height:1.3">🧨 전체 초기화 (보상 기록 포함) <small style="font-weight:800;color:#fecaca">(인원·코트·모임명·2급수↓ 보상까지 전부 · 서버 반영)</small></button>' +
       '<div style="border-top:1px solid var(--line2);margin:1px 0 2px"></div>' +
       '<label class="swrow" for="swAutoFill"><span class="sw-t">🎯 코트가 비면 대기열 자동 채우기<small>코트가 비어 있을 때 대기열을 6경기까지 미리 만들어 둡니다</small></span><input type="checkbox" id="swAutoFill"><span class="sw-u" aria-hidden="true"></span></label>' +
       '<button class="btn" data-mo="courts" style="justify-content:flex-start;border-color:var(--greenB)">🏟️ 코트 수 설정 <small style="font-weight:700;color:var(--greenD)">(현재 ' + state.courtCount + '면 · 1~12면)</small></button>' +
@@ -11078,7 +11323,8 @@ function openMoreMenu(){
     '</div>' +
     '<p class="note" style="margin-top:10px;border-top:1px solid var(--line2);padding-top:9px">' +
       '기록은 이 화면에만 저장돼요(새로고침해도 유지). 코트 수·명단·대기열 모두 그대로 남습니다.<br>' +
-      '맨 위 <b>🧹 모임 종료 · 명단 전체 비우기</b> — 시트 주소·부제목·코트 수는 그대로 두고 명단만 비웁니다.</p>';
+      '맨 위 <b>🧹 모임 종료 · 명단 전체 비우기</b> — 시트 주소·부제목·코트 수는 그대로 두고 명단만 비웁니다.<br>' +
+      '그 아래 <b>🧨 전체 초기화 (보상 기록 포함)</b> — 2급수↓ 보상 기록·모임명까지 모두 비우고 서버에도 빈 상태로 반영합니다(되돌릴 수 없음).</p>';
   var m = openModal({ title:'설정', body:body, actions:[{ label:'닫기', kind:'ghost' }] });
   var swFill = $('#swAutoFill', body);
   if (swFill){
@@ -11108,6 +11354,7 @@ function openMoreMenu(){
     if (act === 'sheet'){ openSheetModal(); return; }
     if (act === 'sync'){ openSyncModal(); return; }
     if (act === 'undo'){ undoLast(); return; }
+    if (act === 'fullReset'){ openFullResetConfirm(); return; }
     if (act === 'help'){ openHelp(); return; }
     if (act === 'history'){ openHistory(); return; }
     if (act === 'sample'){
@@ -11181,6 +11428,14 @@ function openSyncModal(){
       try { delete window[cb]; } catch(e){ window[cb] = undefined; }
       if (s.parentNode) s.parentNode.removeChild(s);
       if (data === undefined){ setStat('응답이 없어요 — 배포 액세스가 <b>모든 사용자</b>인지, 주소가 <b>/exec</b>로 끝나는지 확인해 주세요.', 'err'); return; }
+      resetChecked = true;   /* v79.16 — 서버 응답을 확인했으니 이제 푸시 가능 */
+      var sr0 = parseInt(data.resetAt, 10) || 0;
+      if (sr0 > serverResetAt) serverResetAt = sr0;
+      if (sr0 > boardResetAt){
+        setStat('서버가 더 최근에 전체 초기화됐어요 — 이 화면 기록도 곧 비웁니다.', 'ok');
+        pullFromServer({ quiet:true });
+        return;
+      }
       setStat('연결됐어요. 지금 상태를 보냅니다…', 'ok');
       publishLive(true);
       setTimeout(function(){
@@ -11196,7 +11451,9 @@ function openSyncModal(){
   });
   $('#syNow', body).addEventListener('click', function(){
     if (!syncUrlNow()){ setStat('먼저 공유 저장소 주소를 넣고 [저장하고 연결 확인]을 눌러 주세요.', 'err'); return; }
-    publishLive(true);
+    if (!resetChecked){ setStat('서버 상태를 먼저 확인하는 중이에요 — 잠시 뒤 다시 눌러 주세요.', 'err'); pullFromServer({ quiet:true }); return; }
+    if (serverResetAt > boardResetAt){ setStat('서버가 더 최근에 전체 초기화됐어요 — 이 화면 기록도 곧 비웁니다.', 'err'); pullFromServer({ quiet:true }); return; }
+    publishLive(true, true);
     setStat('보내는 중…');
     setTimeout(function(){
       setStat(lastPushErr ? '보내지 못했어요(' + esc(lastPushErr) + ')' : '보냈어요 — ' + fmtClock(new Date()) + ' 기준 상태입니다.', lastPushErr ? 'err' : 'ok');
